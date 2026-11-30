@@ -13,6 +13,8 @@ import {
   type Product,
 } from "@/components/ProductCard"
 import { useProductAvailability } from "@/hooks/useProductAvailability"
+import { useSubscriberPlan } from "@/hooks/useSubscriberPlan"
+import { isProductReleased } from "@/lib/release"
 
 const SORT_OPTIONS = [
   { value: "popular", label: "Populiariausi" },
@@ -74,6 +76,8 @@ export default function FeaturedProducts() {
   const [rows, setRows] = useState<Record<string, unknown>[]>([])
   const [loading, setLoading] = useState(true)
   const { available } = useProductAvailability()
+  const userPlan = useSubscriberPlan()
+  const [now] = useState(() => Date.now())
   const [sortBy, setSortBy] = useState<SortValue>("newest")
   const [seriesFilter, setSeriesFilter] = useState<string[]>([])
   const categories = useCategories()
@@ -94,8 +98,11 @@ export default function FeaturedProducts() {
   }, [])
 
   const products = useMemo(
-    () => rows.map((row) => dbToProduct(row, available.get(row.id as number))),
-    [rows, available]
+    () =>
+      rows
+        .filter((row) => isProductReleased(row, userPlan, now))
+        .map((row) => dbToProduct(row, available.get(row.id as number))),
+    [rows, available, userPlan, now]
   )
 
   const visible = useMemo(() => {

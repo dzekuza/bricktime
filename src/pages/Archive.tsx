@@ -15,6 +15,8 @@ import { Seo } from "@/components/Seo"
 import { useProductAvailability } from "@/hooks/useProductAvailability"
 import { PageHeaderImage } from "@/components/PageHeaderImage"
 import { usePageHeaderImage } from "@/hooks/usePageHeaderImage"
+import { useSubscriberPlan } from "@/hooks/useSubscriberPlan"
+import { isProductReleased } from "@/lib/release"
 
 // ── filter constants ────────────────────────────────────────────────────────
 const SORT_OPTIONS = [
@@ -45,7 +47,7 @@ export default function Archive() {
   const [sortBy, setSortBy] = useState<SortValue>("newest")
   const [query, setQuery] = useState("")
   const [rows, setRows] = useState<Record<string, unknown>[]>([])
-  const [userTier, setUserTier] = useState<string | null>(null)
+  const userTier = useSubscriberPlan()
   const [loading, setLoading] = useState(true)
   const [now] = useState(() => Date.now())
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
@@ -63,40 +65,10 @@ export default function Archive() {
       })
   }, [])
 
-  useEffect(() => {
-    async function fetchUserTier() {
-      const { data: authData } = await supabase.auth.getUser()
-      if (!authData.user) return
-      const { data: sub } = await supabase
-        .from("subscribers")
-        .select("plan")
-        .eq("id", authData.user.id)
-        .single()
-      if (sub) setUserTier(sub.plan)
-    }
-    fetchUserTier()
-  }, [])
-
-  // A future release_date means the drop is still scheduled — keep it out of
-  // the archive until it lands, and let early-access tiers in once their
-  // window opens.
   const products = useMemo(
     () =>
       rows
-        .filter((row) => {
-          const releaseDate = row.release_date as string | null
-          if (!releaseDate) return true
-          const releaseAt = new Date(releaseDate).getTime()
-          if (now >= releaseAt) return true
-
-          const earlyHours = (row.early_access_hours as number) ?? 0
-          const earlyTiers = (row.early_access_tiers as string[]) ?? []
-          return (
-            userTier !== null &&
-            earlyTiers.includes(userTier) &&
-            now >= releaseAt - earlyHours * 3600 * 1000
-          )
-        })
+        .filter((row) => isProductReleased(row, userTier, now))
         .map((row) => dbToProduct(row, available.get(row.id as number))),
     [rows, userTier, now, available]
   )
