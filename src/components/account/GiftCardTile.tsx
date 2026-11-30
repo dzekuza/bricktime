@@ -2,6 +2,7 @@ interface GiftCard {
   id: string
   code: string
   amount_cents: number
+  balance_cents: number
   recipient_email: string
   buyer_email: string
   message: string | null
@@ -75,8 +76,13 @@ export function GiftCardTile({
 
       <div>
         <p className="font-display text-[44px] leading-none text-ink">
-          €{card.amount_cents / 100}
+          €{card.balance_cents / 100}
         </p>
+        {card.balance_cents < card.amount_cents && (
+          <p className="mt-2 font-mono text-[12px] text-ink/50">
+            Likutis iš €{card.amount_cents / 100}
+          </p>
+        )}
         <p className="mt-2 font-mono text-[12px] text-ink/50">
           Galioja iki {expires}
         </p>

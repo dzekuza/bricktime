@@ -344,6 +344,7 @@ export default function Account() {
       id: string
       code: string
       amount_cents: number
+      balance_cents: number
       recipient_email: string
       buyer_email: string
       message: string | null
@@ -563,9 +564,13 @@ export default function Account() {
     supabase
       .from("gift_cards")
       .select(
-        "id, code, amount_cents, recipient_email, buyer_email, message, status, expires_at, created_at"
+        "id, code, amount_cents, balance_cents, recipient_email, buyer_email, message, status, expires_at, created_at"
       )
-      .or(`recipient_email.ilike.${user.email},buyer_email.ilike.${user.email}`)
+      // A card spent from this account shows here even if it was sent to
+      // another address.
+      .or(
+        `recipient_email.ilike.${user.email},buyer_email.ilike.${user.email},redeemed_by_user_id.eq.${user.id}`
+      )
       .order("created_at", { ascending: false })
       .then(({ data }) => {
         setGiftCards((data as typeof giftCards) ?? [])

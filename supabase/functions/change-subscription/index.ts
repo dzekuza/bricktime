@@ -53,7 +53,8 @@ async function resolveDiscountCode(
   // deno-lint-ignore no-explicit-any
   supabase: any,
   raw: string,
-  target: CouponTarget
+  target: CouponTarget,
+  userId: string
 ): Promise<DiscountCode> {
   const code = String(raw).trim().toUpperCase()
   const invalid = new Error("Kodas negalioja")
@@ -85,17 +86,20 @@ async function resolveDiscountCode(
 
   const { data: card } = await supabase
     .from("gift_cards")
-    .select("code, amount_cents, status, expires_at")
+    .select("code, balance_cents, status, expires_at, redeemed_by_user_id")
     .eq("code", code)
     .maybeSingle()
   if (
     !card ||
     card.status !== "active" ||
-    new Date(card.expires_at) < new Date()
+    card.balance_cents <= 0 ||
+    new Date(card.expires_at) < new Date() ||
+    // A card already spent once belongs to that account only.
+    (card.redeemed_by_user_id && card.redeemed_by_user_id !== userId)
   ) {
     throw invalid
   }
-  return { kind: "gift", code: card.code, cents: card.amount_cents }
+  return { kind: "gift", code: card.code, cents: card.balance_cents }
 }
 
 // Stripe Checkout normally leaves a default payment method on the customer,
@@ -293,6 +297,8 @@ async function previewUpgrade(args: {
     preview: true,
     amountCents,
     creditCents: Math.min(creditCents, grossCents),
+    // What a gift card would pay once the Stripe credit is used up.
+    giftNeededCents: Math.max(0, grossCents - balanceCents),
     isProration: flatDiffCents == null,
     oldPlanCreditCents,
     newPlanChargeCents,
@@ -462,7 +468,8 @@ Deno.serve(async (req) => {
       ? await resolveDiscountCode(
           supabase,
           code,
-          billing === "annual" ? "annual" : "monthly"
+          billing === "annual" ? "annual" : "monthly",
+          user.id
         )
       : null
     if (discount?.kind === "gift") {
@@ -538,9 +545,10 @@ Deno.serve(async (req) => {
       homeDelivery: homeDelivery ? "true" : "false",
     }
 
-    // A gift card becomes Stripe customer balance, which is applied to the swap
-    // invoice automatically (and carries over if it exceeds it). Claim the card
-    // first so two requests can't spend it twice; undo both if the swap fails.
+    // The part of the gift card the swap needs becomes Stripe customer balance,
+    // which the swap invoice uses automatically; the rest stays on the card.
+    // Spend it first so two requests can't use it twice; undo both if the
+    // swap fails.
     const customerId =
       typeof subscription.customer === "string"
         ? subscription.customer
@@ -550,46 +558,66 @@ Deno.serve(async (req) => {
     await stripe.customers.update(customerId, { preferred_locales: ["lt"] })
     const vatTaxRateId = await getVatTaxRateId(stripe)
 
-    let creditApplied = false
+    let giftSpentCents = 0
+    const giftSpendRef = `plan_change:${crypto.randomUUID()}`
     if (discount?.kind === "gift") {
-      const { data: claimed } = await supabase
-        .from("gift_cards")
-        .update({
-          status: "used",
-          redeemed_at: new Date().toISOString(),
-          redeemed_by_user_id: user.id,
-        })
-        .eq("code", discount.code)
-        .eq("status", "active")
-        .gt("expires_at", new Date().toISOString())
-        // A card held by an open checkout elsewhere can't be spent here too.
-        .or(
-          `reserved_until.is.null,reserved_until.lte.${new Date().toISOString()}`
-        )
-        .select("code")
-        .maybeSingle()
-      if (!claimed) {
-        // Tell a held card apart from a bad one: it frees up on its own, so
-        // the member should retry rather than think the card is worthless.
-        const { data: held } = await supabase
-          .from("gift_cards")
-          .select("code")
-          .eq("code", discount.code)
-          .eq("status", "active")
-          .gt("reserved_until", new Date().toISOString())
-          .maybeSingle()
-        throw new Error(
-          held
-            ? "Ši dovanų kortelė jau naudojama kitame neužbaigtame užsakyme. Pabandyk po 35 min."
-            : "Kodas negalioja"
-        )
-      }
-      await stripe.customers.createBalanceTransaction(customerId, {
-        amount: -discount.cents,
-        currency: "eur",
-        description: `Dovanų kortelė ${discount.code}`,
+      const quote = await previewUpgrade({
+        subscription,
+        plan,
+        planKey,
+        billing,
+        homeDelivery,
+        discount,
       })
-      creditApplied = true
+      const wantedCents = Math.min(discount.cents, quote.giftNeededCents)
+      if (wantedCents > 0) {
+        const { data: spent, error: spendError } = await supabase.rpc(
+          "spend_gift_card",
+          {
+            p_code: discount.code,
+            p_user_id: user.id,
+            p_amount: wantedCents,
+            p_kind: "plan_change",
+            p_ref: giftSpendRef,
+          }
+        )
+        if (spendError) {
+          console.error(
+            `change-subscription: spend_gift_card ${discount.code} failed:`,
+            spendError.message
+          )
+          throw new Error(
+            "Dovanų kortelės patikrinti nepavyko. Bandyk dar kartą."
+          )
+        }
+        giftSpentCents = Number(spent)
+        if (giftSpentCents <= 0) {
+          // Tell a held card apart from a bad one: it frees up on its own, so
+          // the member should retry rather than think the card is worthless.
+          const { data: held } = await supabase
+            .from("gift_cards")
+            .select("code")
+            .eq("code", discount.code)
+            .eq("status", "active")
+            .gt("reserved_until", new Date().toISOString())
+            .maybeSingle()
+          throw new Error(
+            held
+              ? "Ši dovanų kortelė jau naudojama kitame neužbaigtame užsakyme. Pabandyk po 35 min."
+              : "Kodas negalioja"
+          )
+        }
+        try {
+          await stripe.customers.createBalanceTransaction(customerId, {
+            amount: -giftSpentCents,
+            currency: "eur",
+            description: `Dovanų kortelė ${discount.code}`,
+          })
+        } catch (creditErr) {
+          await supabase.rpc("refund_gift_card_spend", { p_ref: giftSpendRef })
+          throw creditErr
+        }
+      }
     }
 
     // A monthly upgrade bills the flat price gap now; anything else falls back
@@ -701,22 +729,18 @@ Deno.serve(async (req) => {
           )
         }
       }
-      if (creditApplied && discount?.kind === "gift") {
+      if (giftSpentCents > 0 && discount?.kind === "gift") {
         try {
           await stripe.customers.createBalanceTransaction(customerId, {
-            amount: discount.cents,
+            amount: giftSpentCents,
             currency: "eur",
             description: `Dovanų kortelė ${discount.code} (atšaukta)`,
           })
-          await supabase
-            .from("gift_cards")
-            .update({
-              status: "active",
-              redeemed_at: null,
-              redeemed_by_user_id: null,
-            })
-            .eq("code", discount.code)
-            .eq("redeemed_by_user_id", user.id)
+          const { error: refundError } = await supabase.rpc(
+            "refund_gift_card_spend",
+            { p_ref: giftSpendRef }
+          )
+          if (refundError) throw refundError
         } catch (undoErr) {
           console.error(
             `change-subscription: failed to undo gift card ${discount.code}:`,

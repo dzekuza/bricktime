@@ -216,6 +216,8 @@ Deno.serve(async (req) => {
           }),
           ...(discount?.kind === "gift_card" && {
             giftCardCode: discount.code,
+            // The webhook spends exactly this from the card's balance.
+            giftCardCents: String(discount.amountOffCents),
           }),
         },
         phone_number_collection: { enabled: true },
@@ -353,7 +355,7 @@ const OWN_OPEN_CHECKOUT =
   "Šį kodą jau naudoji kitame neužbaigtame užsakyme. Pabandyk po 35 min."
 
 // Coupons are checked first; a code that isn't one is tried as a gift card.
-// A gift card is single-use, so any value above the item price is not kept.
+// A gift card pays up to its balance; what the order doesn't use stays on it.
 async function resolveDiscount(
   supabase: SupabaseClient,
   rawCode: string,
@@ -431,8 +433,11 @@ async function resolveDiscount(
     .eq("code", code)
     .eq("status", "active")
     .gt("expires_at", now.toISOString())
+    .gt("balance_cents", 0)
     .or(`reserved_until.is.null,reserved_until.lte.${now.toISOString()}`)
-    .select("amount_cents")
+    // A card already spent once belongs to that account only.
+    .or(`redeemed_by_user_id.is.null,redeemed_by_user_id.eq.${userId}`)
+    .select("balance_cents")
     .maybeSingle()
   if (holdError) {
     console.error(`Gift card hold failed: ${holdError.message}`)
@@ -452,7 +457,7 @@ async function resolveDiscount(
   return {
     kind: "gift_card",
     code,
-    amountOffCents: Math.min(card.amount_cents, priceCents),
+    amountOffCents: Math.min(card.balance_cents, priceCents),
   }
 }
 

@@ -268,12 +268,12 @@ Deno.serve(async (req) => {
       ? String(giftCardCode).toUpperCase()
       : null
     if (heldGiftCardCode) {
-      const amountCents = await holdGiftCard(supabase, heldGiftCardCode, userId)
+      const balanceCents = await holdGiftCard(supabase, heldGiftCardCode, userId)
 
       // Cap at the first invoice so Stripe never sees an oversized coupon.
       const firstInvoiceCents =
         unitAmount + (chargeHomeDeliveryFee ? HOME_DELIVERY_FEE_CENTS * monthsPerInterval : 0)
-      giftCardDiscountCents = Math.min(amountCents, firstInvoiceCents)
+      giftCardDiscountCents = Math.min(balanceCents, firstInvoiceCents)
     }
 
     // From here on a gift card is held; let it go again if Stripe fails, so a
@@ -334,6 +334,8 @@ Deno.serve(async (req) => {
           homeDelivery: homeDelivery ? "true" : "false",
           ...(giftCardCoupon && {
             giftCardCode: String(giftCardCode).toUpperCase(),
+            // The webhook spends exactly this from the card's balance.
+            giftCardCents: String(giftCardDiscountCents),
           }),
           ...(appliedCouponCode && { couponCode: appliedCouponCode }),
         },
@@ -408,7 +410,8 @@ Deno.serve(async (req) => {
 })
 
 // Check and claim in one conditional UPDATE, so two checkouts racing for the
-// same card can't both get it. Returns the card's value in cents.
+// same card can't both get it. Returns the card's remaining balance in cents.
+// A card already spent once belongs to that account only.
 async function holdGiftCard(
   supabase: SupabaseClient,
   code: string,
@@ -422,14 +425,16 @@ async function holdGiftCard(
     .eq("code", code)
     .eq("status", "active")
     .gt("expires_at", now.toISOString())
+    .gt("balance_cents", 0)
     .or(`reserved_until.is.null,reserved_until.lte.${now.toISOString()}`)
-    .select("amount_cents")
+    .or(`redeemed_by_user_id.is.null,redeemed_by_user_id.eq.${userId}`)
+    .select("balance_cents")
     .maybeSingle()
   if (error) {
     console.error(`Gift card hold failed for ${code}: ${error.message}`)
     throw new Error("Dovanų kortelės patikrinti nepavyko. Bandyk dar kartą.")
   }
-  if (card) return card.amount_cents
+  if (card) return card.balance_cents
 
   const { data: existing } = await supabase
     .from("gift_cards")

@@ -2,6 +2,7 @@ import Stripe from "https://esm.sh/stripe@14.21.0"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { enqueueAdminNotification } from "../_shared/admin-notifications.ts"
 import { omnisendFetch } from "../_shared/omnisend.ts"
+import { getVatTaxRateId } from "../_shared/vat.ts"
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
   apiVersion: "2024-06-20",
@@ -270,32 +271,45 @@ function readMerchLines(session: Stripe.Checkout.Session): MerchLine[] | null {
   return null
 }
 
-// The card was held for this session at checkout, so finding it already used
-// means something bypassed the hold — flag it for review rather than retry.
 async function redeemMerchGiftCard(session: Stripe.Checkout.Session) {
   const giftCardCode = session.metadata?.giftCardCode
-  if (giftCardCode) {
-    const { data: redeemed, error } = await supabase
-      .from("gift_cards")
-      .update({
-        status: "used",
-        redeemed_at: new Date().toISOString(),
-        redeemed_by_user_id: session.metadata?.userId || null,
-        reserved_until: null,
-      })
-      .eq("code", giftCardCode)
-      .eq("status", "active")
-      .select("code")
-    if (error) {
-      throw new Error(
-        `Gift card ${giftCardCode} not redeemed for merch session ${session.id}: ${error.message}`
-      )
-    }
-    if (!redeemed?.length) {
-      console.error(
-        `Gift card ${giftCardCode} was not active when merch session ${session.id} completed`
-      )
-    }
+  const userId = session.metadata?.userId
+  if (giftCardCode && userId) {
+    await spendCheckoutGiftCard(session, giftCardCode, userId, "merch")
+  }
+}
+
+// The card was held for this session at checkout, so spending less than the
+// session discounted means something bypassed the hold: flag it for review
+// rather than retry, since the customer already got the discount.
+async function spendCheckoutGiftCard(
+  session: Stripe.Checkout.Session,
+  code: string,
+  userId: string,
+  kind: "subscription" | "merch"
+) {
+  // Sessions opened before balances existed carry no amount; their discount is
+  // the whole session discount.
+  const discountedCents = session.metadata?.giftCardCents
+    ? Number(session.metadata.giftCardCents)
+    : (session.total_details?.amount_discount ?? 0)
+  if (!(discountedCents > 0)) return
+  const { data: spent, error } = await supabase.rpc("spend_gift_card", {
+    p_code: code,
+    p_user_id: userId,
+    p_amount: discountedCents,
+    p_kind: kind,
+    p_ref: `checkout:${session.id}`,
+  })
+  if (error) {
+    throw new Error(
+      `Gift card ${code} not spent for ${kind} session ${session.id}: ${error.message}`
+    )
+  }
+  if (Number(spent) < discountedCents) {
+    console.error(
+      `Gift card ${code} covered ${spent} of ${discountedCents} cents for ${kind} session ${session.id}`
+    )
   }
 }
 
@@ -423,7 +437,9 @@ async function handleMysteryCourierCheckout(session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid") return
   const userId = session.metadata?.userId
   if (!userId) {
-    throw new Error(`Mystery courier session ${session.id} is missing userId metadata`)
+    throw new Error(
+      `Mystery courier session ${session.id} is missing userId metadata`
+    )
   }
 
   const { error } = await supabase.rpc("record_paid_mystery_courier", {
@@ -458,7 +474,9 @@ async function handleMysteryCourierCheckout(session: Stripe.Checkout.Session) {
     )
   }
   if (typeof session.payment_intent !== "string") {
-    throw new Error(`Mystery courier session ${session.id} has no payment intent`)
+    throw new Error(
+      `Mystery courier session ${session.id} has no payment intent`
+    )
   }
   await stripe.refunds.create(
     { payment_intent: session.payment_intent },
@@ -737,6 +755,115 @@ async function updateSubscriberByStripeIds(
   await supabase.from("subscribers").update(update).eq("id", subscriber.id)
 }
 
+// A member's gift cards that renewals can draw from, soonest expiry first so
+// the card about to lapse is spent before the others.
+async function listSpendableGiftCards(userId: string) {
+  const now = new Date().toISOString()
+  const { data, error } = await supabase
+    .from("gift_cards")
+    .select("code, balance_cents")
+    .eq("redeemed_by_user_id", userId)
+    .eq("status", "active")
+    .gt("balance_cents", 0)
+    .gt("expires_at", now)
+    // A card held by an open checkout is spoken for until that settles.
+    .or(`reserved_until.is.null,reserved_until.lte.${now}`)
+    .order("expires_at", { ascending: true })
+  if (error) {
+    throw new Error(`Gift cards for ${userId} not loaded: ${error.message}`)
+  }
+  return data ?? []
+}
+
+async function getGiftCardBalanceCents(userId: string): Promise<number> {
+  const cards = await listSpendableGiftCards(userId)
+  return cards.reduce((sum, card) => sum + card.balance_cents, 0)
+}
+
+async function getSubscriptionUserId(
+  subscription: string | Stripe.Subscription | null
+): Promise<string | null> {
+  if (!subscription) return null
+  const live =
+    typeof subscription === "string"
+      ? await stripe.subscriptions.retrieve(subscription)
+      : subscription
+  return live.metadata?.userId || null
+}
+
+// Renewal invoices stay drafts for about an hour before Stripe finalizes them;
+// in that window the member's gift card balance is spent and added as a
+// negative line, so the card pays before their payment method does.
+async function coverRenewalFromGiftCards(invoice: Stripe.Invoice) {
+  if (
+    invoice.status !== "draft" ||
+    invoice.billing_reason !== "subscription_cycle"
+  ) {
+    return
+  }
+  const userId = await getSubscriptionUserId(invoice.subscription)
+  if (!userId) return
+  const customerId =
+    typeof invoice.customer === "string"
+      ? invoice.customer
+      : invoice.customer?.id
+  if (!customerId) return
+
+  let remainingCents = invoice.total ?? 0
+  if (remainingCents <= 0) return
+  const cards = await listSpendableGiftCards(userId)
+  if (!cards.length) return
+  const vatTaxRateId = await getVatTaxRateId(stripe)
+
+  for (const card of cards) {
+    if (remainingCents <= 0) break
+    const ref = `renewal:${invoice.id}:${card.code}`
+    const { data: spent, error } = await supabase.rpc("spend_gift_card", {
+      p_code: card.code,
+      p_user_id: userId,
+      p_amount: remainingCents,
+      p_kind: "renewal",
+      p_ref: ref,
+    })
+    if (error) {
+      throw new Error(
+        `Gift card ${card.code} not spent on ${invoice.id}: ${error.message}`
+      )
+    }
+    const spentCents = Number(spent)
+    if (spentCents <= 0) continue
+    try {
+      await stripe.invoiceItems.create(
+        {
+          customer: customerId,
+          invoice: invoice.id,
+          amount: -spentCents,
+          currency: "eur",
+          description: `Dovanų kupono likutis (${card.code})`,
+          tax_rates: [vatTaxRateId],
+        },
+        { idempotencyKey: `gift-renewal-${invoice.id}-${card.code}` }
+      )
+    } catch (itemError) {
+      // Most likely the invoice was finalized before this ran; keep the
+      // balance for the next renewal instead of losing it.
+      const { error: refundError } = await supabase.rpc(
+        "refund_gift_card_spend",
+        { p_ref: ref }
+      )
+      console.error(
+        `Gift card ${card.code} credit not added to ${invoice.id}` +
+          (refundError
+            ? `; refund failed: ${refundError.message}`
+            : "; balance restored"),
+        (itemError as Error).message
+      )
+      return
+    }
+    remainingCents -= spentCents
+  }
+}
+
 async function handleSubscriptionCheckout(session: Stripe.Checkout.Session) {
   if (
     session.payment_status !== "paid" &&
@@ -745,29 +872,15 @@ async function handleSubscriptionCheckout(session: Stripe.Checkout.Session) {
     return
   }
 
-  // Redeem only once the session completes — creating it must not burn the card.
+  // Spend only once the session completes — creating it must not burn the card.
   const giftCardCode = session.metadata?.giftCardCode
-  if (giftCardCode) {
-    const { data: redeemed, error: redeemError } = await supabase
-      .from("gift_cards")
-      .update({
-        status: "used",
-        redeemed_at: new Date().toISOString(),
-        redeemed_by_user_id: session.client_reference_id,
-        reserved_until: null,
-        reserved_by: null,
-      })
-      .eq("code", giftCardCode)
-      .eq("status", "active")
-      .select("code")
-    if (redeemError) throw redeemError
-    // Zero rows means another checkout redeemed the card first; the
-    // discount was already granted, so flag it for manual review.
-    if (!redeemed?.length) {
-      console.error(
-        `Gift card ${giftCardCode} already redeemed; session ${session.id} was discounted`
-      )
-    }
+  if (giftCardCode && session.client_reference_id) {
+    await spendCheckoutGiftCard(
+      session,
+      giftCardCode,
+      session.client_reference_id,
+      "subscription"
+    )
   }
 
   // Count the coupon use only once the session completes. Failure means
@@ -1081,7 +1194,7 @@ Deno.serve(async (req) => {
           })
           isReplaced = Boolean(
             owner &&
-              (await isStoredSubscriptionOtherLive(owner.id, subscription.id))
+            (await isStoredSubscriptionOtherLive(owner.id, subscription.id))
           )
         }
 
@@ -1117,19 +1230,33 @@ Deno.serve(async (req) => {
         break
       }
 
+      case "invoice.created": {
+        await coverRenewalFromGiftCards(event.data.object as Stripe.Invoice)
+        break
+      }
+
       // Stripe sends this ahead of a renewal (lead time set in Billing
       // settings); the reminder email itself lives in Omnisend.
       case "invoice.upcoming": {
         const invoice = event.data.object as Stripe.Invoice
         if (!invoice.customer_email || !invoice.subscription) break
-        if ((invoice.amount_due ?? 0) <= 0) break
+        // The renewal will draw on the member's gift card balance first.
+        const upcomingUserId = await getSubscriptionUserId(invoice.subscription)
+        const giftCents = upcomingUserId
+          ? await getGiftCardBalanceCents(upcomingUserId)
+          : 0
+        const amountDueCents = Math.max(
+          0,
+          (invoice.amount_due ?? 0) - giftCents
+        )
+        if (amountDueCents <= 0) break
         const chargeAtSeconds =
           invoice.next_payment_attempt ?? invoice.period_end
         const isSent = await pushOmnisendEvent(
           "subscription payment upcoming",
           invoice.customer_email,
           {
-            amountDue: ((invoice.amount_due ?? 0) / 100).toFixed(2),
+            amountDue: (amountDueCents / 100).toFixed(2),
             chargeAt: formatLtDate(new Date(chargeAtSeconds * 1000)),
             accountUrl: "https://www.bricktime.lt/paskyra",
           }
@@ -1173,7 +1300,10 @@ Deno.serve(async (req) => {
               const customer = await stripe.customers.retrieve(customerId)
               if (!customer.deleted) alertEmail = customer.email
             } catch (error) {
-              console.error(`Customer ${customerId} email lookup failed:`, error)
+              console.error(
+                `Customer ${customerId} email lookup failed:`,
+                error
+              )
             }
           }
           await enqueueAdminNotification(
