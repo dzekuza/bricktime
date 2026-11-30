@@ -615,9 +615,48 @@ export type Database = {
           },
         ]
       }
+      gift_card_transactions: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          gift_card_id: string
+          id: string
+          kind: string
+          ref: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          gift_card_id: string
+          id?: string
+          kind: string
+          ref: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          gift_card_id?: string
+          id?: string
+          kind?: string
+          ref?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gift_card_transactions_gift_card_id_fkey"
+            columns: ["gift_card_id"]
+            isOneToOne: false
+            referencedRelation: "gift_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gift_cards: {
         Row: {
           amount_cents: number
+          balance_cents: number
           buyer_email: string
           code: string
           created_at: string
@@ -634,6 +673,7 @@ export type Database = {
         }
         Insert: {
           amount_cents: number
+          balance_cents: number
           buyer_email: string
           code: string
           created_at?: string
@@ -650,6 +690,7 @@ export type Database = {
         }
         Update: {
           amount_cents?: number
+          balance_cents?: number
           buyer_email?: string
           code?: string
           created_at?: string
@@ -2114,6 +2155,7 @@ export type Database = {
       }
     }
     Functions: {
+      account_exists: { Args: { p_email: string }; Returns: boolean }
       apply_member_rental_rules: {
         Args: {
           p_is_courier_paid: boolean
@@ -2276,6 +2318,18 @@ export type Database = {
           unit_price: number
         }[]
       }
+      get_my_gift_cards: {
+        Args: never
+        Returns: {
+          amount_cents: number
+          balance_cents: number
+          code: string
+          created_at: string
+          expires_at: string
+          id: string
+          status: string
+        }[]
+      }
       held_brick_value: { Args: { p_subscriber: string }; Returns: number }
       is_admin_session: { Args: never; Returns: boolean }
       record_merch_cart_order: {
@@ -2344,6 +2398,7 @@ export type Database = {
       }
       redeem_coupon: { Args: { p_code: string }; Returns: undefined }
       refresh_my_achievements: { Args: never; Returns: undefined }
+      refund_gift_card_spend: { Args: { p_ref: string }; Returns: undefined }
       request_mystery_box: {
         Args: { p_terminal_id?: string; p_terminal_name?: string }
         Returns: string
@@ -2353,6 +2408,17 @@ export type Database = {
         Returns: number
       }
       slugify: { Args: { value: string }; Returns: string }
+      spend_gift_card: {
+        Args: {
+          p_amount: number
+          p_code: string
+          p_kind: string
+          p_ref: string
+          p_settles_hold?: boolean
+          p_user_id: string
+        }
+        Returns: number
+      }
       toggle_like: {
         Args: { p_feed_item_id: string; p_subscriber_id: string }
         Returns: undefined
