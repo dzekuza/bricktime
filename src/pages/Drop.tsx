@@ -202,6 +202,7 @@ export default function Drop() {
       .from("products")
       .select("*")
       .neq("id", productId)
+      .or(`release_date.is.null,release_date.lte.${new Date().toISOString()}`)
       .limit(8)
       .then(({ data }) => {
         if (data) setRelatedRows(data)
