@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav"
 import Footer from "@/components/Footer"
+import { LegalParagraph } from "@/components/LegalParagraph"
 import { Seo } from "@/components/Seo"
 import { useLegalPage } from "@/hooks/useLegalPage"
 
@@ -36,9 +37,11 @@ export default function PrivacyPolicy() {
                   <br />
                   politika
                 </h1>
-                <p className="mt-6 max-w-[62ch] text-[17px] leading-[1.7] text-ink/70">
-                  {page?.intro}
-                </p>
+                {page?.intro && (
+                  <p className="mt-6 max-w-[62ch] text-[17px] leading-[1.7] text-ink/70">
+                    {page.intro}
+                  </p>
+                )}
               </div>
 
               <aside className="brick-card self-start bg-ink p-6 text-paper md:p-8">
@@ -105,12 +108,7 @@ export default function PrivacyPolicy() {
 
                 <div id={section.id} className="mt-5 space-y-4">
                   {section.body.map((paragraph) => (
-                    <p
-                      key={paragraph}
-                      className="text-[15px] leading-7 text-ink/74 md:text-[16px]"
-                    >
-                      {paragraph}
-                    </p>
+                    <LegalParagraph key={paragraph} text={paragraph} />
                   ))}
 
                   {section.bullets && (
