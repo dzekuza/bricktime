@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+
 import { omnisendFetch } from "../_shared/omnisend.ts"
 
 const corsHeaders = {
@@ -10,7 +12,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Where the sign-up came from: the coming-soon waitlist or the newsletter
 // box on registration. Each gets its own tag, and only the waitlist fires the
-// event that starts the coming-soon automation.
+// event that starts the coming-soon automation (its confirmation email).
 const SOURCES = {
   "coming-soon": { tag: "coming-soon", eventName: "coming soon subscribed" },
   registration: { tag: "registered", eventName: null },
@@ -19,7 +21,30 @@ const SOURCES = {
 type Source = keyof typeof SOURCES
 
 function isSource(value: unknown): value is Source {
-  return typeof value === "string" && value in SOURCES
+  return typeof value === "string" && Object.hasOwn(SOURCES, value)
+}
+
+// The registration path sends no confirmation email, so it only subscribes an
+// address whose account exists and recorded the opt-in at sign-up. Otherwise
+// anyone could put any address on the list without its owner knowing.
+async function hasRegistrationOptIn(email: string): Promise<boolean> {
+  const admin = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+  )
+  const { data: subscriber, error } = await admin
+    .from("subscribers")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle()
+  if (error) throw error
+  if (!subscriber) return false
+
+  const { data, error: userError } = await admin.auth.admin.getUserById(
+    subscriber.id
+  )
+  if (userError) throw userError
+  return data.user?.user_metadata?.newsletter_opt_in === true
 }
 
 Deno.serve(async (req) => {
@@ -52,6 +77,25 @@ Deno.serve(async (req) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase()
+
+    if (
+      source === "registration" &&
+      !(await hasRegistrationOptIn(normalizedEmail))
+    ) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: "no_opt_in",
+            message: "No opt-in recorded for this email",
+          },
+        }),
+        {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      )
+    }
+
     const res = await omnisendFetch(apiKey, "/contacts", {
       method: "POST",
       body: {
@@ -118,7 +162,10 @@ Deno.serve(async (req) => {
     if (!isTagged) {
       return new Response(
         JSON.stringify({
-          error: { code: "omnisend_tag_error", message: "Subscribed, but not tagged" },
+          error: {
+            code: "omnisend_tag_error",
+            message: "Subscribed, but not tagged",
+          },
         }),
         {
           status: 502,
