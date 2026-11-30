@@ -65,15 +65,8 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
           "Paskyra su šiuo el. paštu jau egzistuoja. Prisijunk arba atstatyk slaptažodį."
         )
       } else {
-        if (isNewsletterOptIn) {
-          // A failed newsletter sign-up must not block the account itself.
-          const { error: subscribeError } = await supabase.functions.invoke(
-            "omnisend-subscribe",
-            { body: { email, source: "registration" } }
-          )
-          if (subscribeError)
-            console.error("Newsletter opt-in failed:", subscribeError)
-        }
+        // The newsletter subscription itself happens on the first sign-in
+        // after the email is confirmed (see AuthContext).
         setLoading(false)
         setSuccess(
           "Paskyra sukurta! Atidaryk gautą laišką ir paspausk patvirtinimo nuorodą – tada galėsi prisijungti."

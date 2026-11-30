@@ -72,6 +72,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loadProfile(user.id)
   }, [user, loadProfile])
 
+  // The newsletter box on registration subscribes only once the email is
+  // confirmed, so it runs on the first sign-in after that, not at sign-up.
+  // The function reads the address from the session and marks it done.
+  const shouldSyncNewsletter =
+    user?.user_metadata?.newsletter_opt_in === true &&
+    !user.user_metadata.newsletter_synced_at &&
+    Boolean(user.email_confirmed_at)
+  const syncUserId = shouldSyncNewsletter ? user?.id : undefined
+  useEffect(() => {
+    if (!syncUserId) return
+    supabase.functions
+      .invoke("omnisend-subscribe", { body: { source: "registration" } })
+      .then(({ error: syncError }) => {
+        if (syncError) console.error("Newsletter opt-in failed:", syncError)
+      })
+  }, [syncUserId])
+
   // Keyed on the id, not the user object: Supabase hands out a new object for
   // the same person at load, which would otherwise cancel callers' effects.
   const userId = user?.id

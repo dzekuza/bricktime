@@ -24,27 +24,46 @@ function isSource(value: unknown): value is Source {
   return typeof value === "string" && Object.hasOwn(SOURCES, value)
 }
 
-// The registration path sends no confirmation email, so it only subscribes an
-// address whose account exists and recorded the opt-in at sign-up. Otherwise
-// anyone could put any address on the list without its owner knowing.
-async function hasRegistrationOptIn(email: string): Promise<boolean> {
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-  )
-  const { data: subscriber, error } = await admin
-    .from("subscribers")
-    .select("id")
-    .eq("email", email)
-    .maybeSingle()
-  if (error) throw error
-  if (!subscriber) return false
+// The registration path sends no confirmation email of its own, so it only
+// ever subscribes the caller's own address, and only once that address is
+// confirmed and the account opted in at sign-up. The email comes from the
+// caller's session, never from the request body.
+type RegistrationCheck =
+  | {
+      ok: true
+      email: string
+      userId: string
+      metadata: Record<string, unknown>
+    }
+  | { ok: false; status: number; code: string }
 
-  const { data, error: userError } = await admin.auth.admin.getUserById(
-    subscriber.id
+async function checkRegistrationOptIn(
+  authHeader: string | null
+): Promise<RegistrationCheck> {
+  if (!authHeader) return { ok: false, status: 401, code: "not_signed_in" }
+
+  const userClient = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } }
   )
-  if (userError) throw userError
-  return data.user?.user_metadata?.newsletter_opt_in === true
+  const { data, error } = await userClient.auth.getUser()
+  const user = data.user
+  if (error || !user?.email) {
+    return { ok: false, status: 401, code: "not_signed_in" }
+  }
+  if (!user.email_confirmed_at) {
+    return { ok: false, status: 403, code: "email_not_confirmed" }
+  }
+  if (user.user_metadata?.newsletter_opt_in !== true) {
+    return { ok: false, status: 403, code: "no_opt_in" }
+  }
+  return {
+    ok: true,
+    email: user.email,
+    userId: user.id,
+    metadata: user.user_metadata ?? {},
+  }
 }
 
 Deno.serve(async (req) => {
@@ -53,9 +72,37 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { email, source: rawSource } = await req.json()
-    const source: Source = isSource(rawSource) ? rawSource : "coming-soon"
+    const body = await req.json()
+    const source: Source = isSource(body.source) ? body.source : "coming-soon"
     const { tag, eventName } = SOURCES[source]
+
+    let email: unknown = body.email
+    let registration: Extract<RegistrationCheck, { ok: true }> | null = null
+    if (source === "registration") {
+      const check = await checkRegistrationOptIn(
+        req.headers.get("Authorization")
+      )
+      if (!check.ok) {
+        return new Response(
+          JSON.stringify({
+            error: { code: check.code, message: "Not allowed" },
+          }),
+          {
+            status: check.status,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        )
+      }
+      // Already on the list from an earlier sign-in: nothing to do.
+      if (check.metadata.newsletter_synced_at) {
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        })
+      }
+      registration = check
+      email = check.email
+    }
+
     if (!email || typeof email !== "string" || !EMAIL_RE.test(email)) {
       return new Response(
         JSON.stringify({
@@ -77,24 +124,6 @@ Deno.serve(async (req) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase()
-
-    if (
-      source === "registration" &&
-      !(await hasRegistrationOptIn(normalizedEmail))
-    ) {
-      return new Response(
-        JSON.stringify({
-          error: {
-            code: "no_opt_in",
-            message: "No opt-in recorded for this email",
-          },
-        }),
-        {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        }
-      )
-    }
 
     const res = await omnisendFetch(apiKey, "/contacts", {
       method: "POST",
@@ -172,6 +201,25 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         }
       )
+    }
+
+    if (registration) {
+      const admin = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+      )
+      const { error: markError } = await admin.auth.admin.updateUserById(
+        registration.userId,
+        {
+          user_metadata: {
+            ...registration.metadata,
+            newsletter_synced_at: new Date().toISOString(),
+          },
+        }
+      )
+      // Subscribing again later is harmless (the upsert is idempotent), so a
+      // failed marker is only logged.
+      if (markError) console.error("Failed to mark newsletter sync:", markError)
     }
 
     return new Response(JSON.stringify({ ok: true }), {
