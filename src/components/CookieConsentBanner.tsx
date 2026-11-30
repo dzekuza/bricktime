@@ -40,7 +40,8 @@ export default function CookieConsentBanner() {
           <p className="label-mono mb-1 text-ink/60">Slapukai</p>
           <p className="text-[14px] leading-[1.5] text-ink/80">
             Naudojame būtinuosius slapukus svetainės veikimui bei, jums sutikus,
-            analitinius slapukus (Google Analytics, Meta Pixel). Daugiau —{" "}
+            analitinius ir rinkodaros slapukus (Google Analytics, Meta Pixel,
+            Omnisend). Daugiau —{" "}
             <a
               href="/privatumo-politika"
               className="font-bold text-ink underline underline-offset-4"
