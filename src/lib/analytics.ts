@@ -2,6 +2,9 @@ const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID as
   | string
   | undefined
 const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID as string | undefined
+// Public container and brand ids (they were in index.html before consent gating).
+const GTM_CONTAINER_ID = "GTM-K85CBBBC"
+const OMNISEND_BRAND_ID = "6a735d82a589dfe14c452b99"
 
 declare global {
   interface Window {
@@ -14,11 +17,14 @@ declare global {
       version?: string
     }
     _fbq?: Window["fbq"]
+    omnisend?: unknown[]
   }
 }
 
 let gaLoaded = false
 let pixelLoaded = false
+let gtmLoaded = false
+let omnisendLoaded = false
 
 export function loadGoogleAnalytics() {
   if (gaLoaded || !GA_MEASUREMENT_ID) return
@@ -60,9 +66,39 @@ export function loadMetaPixel() {
   window.fbq("track", "PageView")
 }
 
+export function loadGoogleTagManager() {
+  if (gtmLoaded) return
+  gtmLoaded = true
+
+  window.dataLayer = window.dataLayer ?? []
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" })
+
+  const script = document.createElement("script")
+  script.async = true
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`
+  document.head.appendChild(script)
+}
+
+// Omnisend's web tracking (page views, browse behaviour for automations) sets
+// its own cookies, so it waits for the same consent as analytics.
+export function loadOmnisend() {
+  if (omnisendLoaded) return
+  omnisendLoaded = true
+
+  window.omnisend = window.omnisend ?? []
+  window.omnisend.push(["brandID", OMNISEND_BRAND_ID])
+  window.omnisend.push(["track", "$pageViewed"])
+
+  const script = document.createElement("script")
+  script.async = true
+  script.src = "https://omnisnippet1.com/inshop/launcher-v2.js"
+  document.head.appendChild(script)
+}
+
 export function trackPageview(path: string) {
   if (gaLoaded) window.gtag?.("event", "page_view", { page_path: path })
   if (pixelLoaded) window.fbq?.("track", "PageView")
+  if (omnisendLoaded) window.omnisend?.push(["track", "$pageViewed"])
 }
 
 export function trackEvent(name: string, params?: Record<string, unknown>) {

@@ -5,7 +5,12 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { loadGoogleAnalytics, loadMetaPixel } from "@/lib/analytics"
+import {
+  loadGoogleAnalytics,
+  loadGoogleTagManager,
+  loadMetaPixel,
+  loadOmnisend,
+} from "@/lib/analytics"
 
 const CONSENT_COOKIE = "bricktime_cookie_consent"
 const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 365
@@ -43,7 +48,9 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (consent === "all") {
       loadGoogleAnalytics()
+      loadGoogleTagManager()
       loadMetaPixel()
+      loadOmnisend()
     }
   }, [consent])
 
