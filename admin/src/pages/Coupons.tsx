@@ -47,7 +47,22 @@ type CouponForm = {
   max_uses: string
   expires_at: string
   active: boolean
+  applies_to_merch: boolean
+  applies_to_monthly: boolean
+  applies_to_annual: boolean
 }
+
+// Annual subscriptions already get the annual discount, so a code stacks on
+// top of it only when it is switched on here for a promotion.
+const SCOPES = [
+  { key: 'applies_to_merch', label: 'Merch', badge: 'Merch' },
+  { key: 'applies_to_monthly', label: 'Monthly subscriptions', badge: 'Monthly' },
+  {
+    key: 'applies_to_annual',
+    label: 'Annual subscriptions (stacks with the annual discount)',
+    badge: 'Annual',
+  },
+] as const
 
 const emptyForm = (): CouponForm => ({
   code: '',
@@ -57,6 +72,9 @@ const emptyForm = (): CouponForm => ({
   max_uses: '',
   expires_at: '',
   active: true,
+  applies_to_merch: true,
+  applies_to_monthly: true,
+  applies_to_annual: false,
 })
 
 function couponToForm(c: Coupon): CouponForm {
@@ -68,6 +86,9 @@ function couponToForm(c: Coupon): CouponForm {
     max_uses: c.max_uses != null ? String(c.max_uses) : '',
     expires_at: c.expires_at ? c.expires_at.slice(0, 10) : '',
     active: c.active,
+    applies_to_merch: c.applies_to_merch,
+    applies_to_monthly: c.applies_to_monthly,
+    applies_to_annual: c.applies_to_annual,
   }
 }
 
@@ -115,6 +136,9 @@ export function Coupons() {
         max_uses: form.max_uses ? parseInt(form.max_uses) : null,
         expires_at: form.expires_at ? new Date(form.expires_at).toISOString() : null,
         active: form.active,
+        applies_to_merch: form.applies_to_merch,
+        applies_to_monthly: form.applies_to_monthly,
+        applies_to_annual: form.applies_to_annual,
       }
       const { error } = editTarget
         ? await supabase.from('coupons').update(payload).eq('id', editTarget.id)
@@ -197,6 +221,17 @@ export function Coupons() {
         const c = row.original
         return `${c.uses_count} / ${c.max_uses ?? '∞'}`
       },
+    },
+    {
+      id: 'scope',
+      header: 'Applies to',
+      cell: ({ row }) => (
+        <div className="flex flex-wrap gap-1">
+          {SCOPES.filter(s => row.original[s.key]).map(s => (
+            <Badge key={s.key} variant="outline">{s.badge}</Badge>
+          ))}
+        </div>
+      ),
     },
     {
       accessorKey: 'expires_at',
@@ -326,6 +361,19 @@ export function Coupons() {
                 />
               </div>
             </div>
+            <div className="flex flex-col gap-2">
+              <Label>Applies to</Label>
+              {SCOPES.map(s => (
+                <div key={s.key} className="flex items-center gap-3">
+                  <Switch
+                    id={`scope-${s.key}`}
+                    checked={form[s.key]}
+                    onCheckedChange={v => setForm(f => ({ ...f, [s.key]: v }))}
+                  />
+                  <Label htmlFor={`scope-${s.key}`}>{s.label}</Label>
+                </div>
+              ))}
+            </div>
             <div className="flex items-center gap-3">
               <Switch
                 id="active-toggle"
@@ -339,7 +387,12 @@ export function Coupons() {
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button
               onClick={handleSave}
-              disabled={saving || !form.code.trim() || !form.discount_value}
+              disabled={
+                saving ||
+                !form.code.trim() ||
+                !form.discount_value ||
+                !SCOPES.some(s => form[s.key])
+              }
             >
               {saving ? 'Saving…' : 'Save'}
             </Button>

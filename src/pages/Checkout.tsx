@@ -45,6 +45,12 @@ import {
 } from "@/components/checkout/PlanChangeConfirm"
 import type { Tier } from "@/components/ProductCard"
 import { COURIER_FEE, HOME_DELIVERY_MONTHLY_FEE } from "@/lib/courier"
+import {
+  COUPON_NOT_APPLICABLE,
+  COUPON_SCOPE_COLUMNS,
+  couponAppliesTo,
+  type CouponScope,
+} from "@/lib/coupon-scope"
 
 const CANCELLATION_GRACE_DAYS = 14
 
@@ -192,11 +198,14 @@ export default function Checkout() {
   const [giftCardError, setGiftCardError] = useState<string | null>(null)
   const [giftCardLoading, setGiftCardLoading] = useState(false)
   const [couponInput, setCouponInput] = useState("")
-  const [appliedCoupon, setAppliedCoupon] = useState<{
-    code: string
-    discount_type: "percentage" | "fixed"
-    discount_value: number
-  } | null>(null)
+  const [appliedCoupon, setAppliedCoupon] = useState<
+    | ({
+        code: string
+        discount_type: "percentage" | "fixed"
+        discount_value: number
+      } & CouponScope)
+    | null
+  >(null)
   const [couponError, setCouponError] = useState<string | null>(null)
   const [couponLoading, setCouponLoading] = useState(false)
   const [billing, setBilling] = useState<"monthly" | "annual">(billingParam)
@@ -466,7 +475,7 @@ export default function Checkout() {
     const { data, error } = await supabase
       .from("coupons")
       .select(
-        "code, discount_type, discount_value, max_uses, uses_count, expires_at, active"
+        `code, discount_type, discount_value, max_uses, uses_count, expires_at, active, ${COUPON_SCOPE_COLUMNS}`
       )
       .eq("code", code)
       .single()
@@ -487,10 +496,17 @@ export default function Checkout() {
       setCouponError("Kodas jau panaudotas")
       return
     }
+    if (!couponAppliesTo(data, billing)) {
+      setCouponError(COUPON_NOT_APPLICABLE)
+      return
+    }
     setAppliedCoupon({
       code: data.code,
       discount_type: data.discount_type as "fixed" | "percentage",
       discount_value: Number(data.discount_value),
+      applies_to_merch: data.applies_to_merch,
+      applies_to_monthly: data.applies_to_monthly,
+      applies_to_annual: data.applies_to_annual,
     })
     setCouponInput("")
   }
@@ -513,6 +529,15 @@ export default function Checkout() {
         requiredPlan?.price ??
         requiredTier.price)
       : (requiredPlan?.price ?? requiredTier.price)
+
+  // Switching billing after applying a code can leave it outside its scope;
+  // drop it then rather than show a discount the checkout would refuse.
+  useEffect(() => {
+    if (appliedCoupon && !couponAppliesTo(appliedCoupon, billing)) {
+      setAppliedCoupon(null)
+      setCouponError(COUPON_NOT_APPLICABLE)
+    }
+  }, [appliedCoupon, billing])
 
   const discountedPrice = useMemo(() => {
     if (!appliedCoupon) return basePrice

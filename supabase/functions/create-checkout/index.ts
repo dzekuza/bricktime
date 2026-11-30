@@ -4,7 +4,12 @@ import {
   type SupabaseClient,
 } from "https://esm.sh/@supabase/supabase-js@2"
 
-import { applyCoupon } from "../_shared/coupon.ts"
+import {
+  applyCoupon,
+  COUPON_NOT_APPLICABLE,
+  COUPON_SCOPE_COLUMNS,
+  couponAppliesTo,
+} from "../_shared/coupon.ts"
 import { assertNoDowngradeWhileHolding } from "../_shared/downgrade-guard.ts"
 import { getVatTaxRateId } from "../_shared/vat.ts"
 import { HOME_DELIVERY_FEE_CENTS } from "../_shared/courier.ts"
@@ -226,7 +231,7 @@ Deno.serve(async (req) => {
       const { data: coupon } = await supabase
         .from("coupons")
         .select(
-          "discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active"
+          `discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active, ${COUPON_SCOPE_COLUMNS}`
         )
         .eq("code", String(couponCode).trim().toUpperCase())
         .maybeSingle()
@@ -236,6 +241,9 @@ Deno.serve(async (req) => {
         coupon?.max_uses != null && coupon.uses_count >= coupon.max_uses
       if (!coupon || !coupon.active || expired || exhausted) {
         throw new Error("Kodas negalioja")
+      }
+      if (!couponAppliesTo(coupon, isAnnual ? "annual" : "monthly")) {
+        throw new Error(COUPON_NOT_APPLICABLE)
       }
       const priced = await applyCoupon(
         stripe,

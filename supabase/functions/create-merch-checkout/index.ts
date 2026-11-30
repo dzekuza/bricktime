@@ -5,6 +5,11 @@ import {
 } from "https://esm.sh/@supabase/supabase-js@2"
 
 import { getVatTaxRateId } from "../_shared/vat.ts"
+import {
+  COUPON_NOT_APPLICABLE,
+  COUPON_SCOPE_COLUMNS,
+  couponAppliesTo,
+} from "../_shared/coupon.ts"
 import { MERCH_COURIER_FEE_CENTS } from "../_shared/courier.ts"
 import {
   isAllowedReturnUrl,
@@ -359,10 +364,17 @@ async function resolveDiscount(
 
   const { data: coupon } = await supabase
     .from("coupons")
-    .select("discount_type, discount_value, max_uses, active, expires_at")
+    .select(
+      `discount_type, discount_value, max_uses, active, expires_at, ${COUPON_SCOPE_COLUMNS}`
+    )
     .eq("code", code)
     .maybeSingle()
   if (coupon) {
+    // Checked before any hold, so a code that doesn't cover merch never
+    // reserves one of its uses.
+    if (!couponAppliesTo(coupon, "merch")) {
+      throw new Error(COUPON_NOT_APPLICABLE)
+    }
     let holdId: string | null = null
     if (coupon.max_uses == null) {
       // Unlimited: nothing to run out of, so nothing to reserve.

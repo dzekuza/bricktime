@@ -1,7 +1,13 @@
 import Stripe from "https://esm.sh/stripe@14.21.0"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
-import { applyCoupon } from "../_shared/coupon.ts"
+import {
+  applyCoupon,
+  COUPON_NOT_APPLICABLE,
+  COUPON_SCOPE_COLUMNS,
+  couponAppliesTo,
+  type CouponTarget,
+} from "../_shared/coupon.ts"
 import { flatUpgradeDiffCents } from "../_shared/plan-change.ts"
 import { getVatTaxRateId } from "../_shared/vat.ts"
 import { HOME_DELIVERY_FEE_CENTS } from "../_shared/courier.ts"
@@ -46,7 +52,8 @@ type DiscountCode =
 async function resolveDiscountCode(
   // deno-lint-ignore no-explicit-any
   supabase: any,
-  raw: string
+  raw: string,
+  target: CouponTarget
 ): Promise<DiscountCode> {
   const code = String(raw).trim().toUpperCase()
   const invalid = new Error("Kodas negalioja")
@@ -54,7 +61,7 @@ async function resolveDiscountCode(
   const { data: coupon } = await supabase
     .from("coupons")
     .select(
-      "code, discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active"
+      `code, discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active, ${COUPON_SCOPE_COLUMNS}`
     )
     .eq("code", code)
     .maybeSingle()
@@ -64,6 +71,9 @@ async function resolveDiscountCode(
     const exhausted =
       coupon.max_uses != null && coupon.uses_count >= coupon.max_uses
     if (!coupon.active || expired || exhausted) throw invalid
+    if (!couponAppliesTo(coupon, target)) {
+      throw new Error(COUPON_NOT_APPLICABLE)
+    }
     return {
       kind: "coupon",
       code,
@@ -448,7 +458,13 @@ Deno.serve(async (req) => {
     // Validate the code before touching the schedule: a rejected code must not
     // cost the member their scheduled downgrade. The gift card is still
     // claimed atomically further down; this only catches a live hold early.
-    const discount = code ? await resolveDiscountCode(supabase, code) : null
+    const discount = code
+      ? await resolveDiscountCode(
+          supabase,
+          code,
+          billing === "annual" ? "annual" : "monthly"
+        )
+      : null
     if (discount?.kind === "gift") {
       const { data: held } = await supabase
         .from("gift_cards")
