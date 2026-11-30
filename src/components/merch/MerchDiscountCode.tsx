@@ -1,6 +1,11 @@
 import { useState } from "react"
 
 import { supabase } from "@/lib/supabase"
+import {
+  COUPON_NOT_APPLICABLE,
+  COUPON_SCOPE_COLUMNS,
+  couponAppliesTo,
+} from "@/lib/coupon-scope"
 
 export interface AppliedMerchCode {
   code: string
@@ -113,13 +118,15 @@ async function checkCode(
   const { data: coupon } = await supabase
     .from("coupons")
     .select(
-      "code, discount_type, discount_value, max_uses, uses_count, expires_at, active"
+      `code, discount_type, discount_value, max_uses, uses_count, expires_at, active, ${COUPON_SCOPE_COLUMNS}`
     )
     .eq("code", code)
     .maybeSingle()
 
   if (coupon) {
     if (!coupon.active) return { error: "Kodas neaktyvus" }
+    if (!couponAppliesTo(coupon, "merch"))
+      return { error: COUPON_NOT_APPLICABLE }
     if (coupon.expires_at && new Date(coupon.expires_at) < new Date())
       return { error: "Kodas nebegalioja" }
     if (coupon.max_uses != null && coupon.uses_count >= coupon.max_uses)

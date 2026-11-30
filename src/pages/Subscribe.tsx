@@ -19,6 +19,11 @@ import { Seo } from "@/components/Seo"
 import { TermsAgreement } from "@/components/TermsAgreement"
 import { VatNote } from "@/components/VatNote"
 import { HOME_DELIVERY_MONTHLY_FEE } from "@/lib/courier"
+import {
+  COUPON_NOT_APPLICABLE,
+  COUPON_SCOPE_COLUMNS,
+  couponAppliesTo,
+} from "@/lib/coupon-scope"
 
 // ── static data ────────────────────────────────────────────────────────────
 
@@ -126,12 +131,12 @@ export default function Subscribe() {
       supabase
         .from("coupons")
         .select(
-          "code, discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active"
+          `code, discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active, ${COUPON_SCOPE_COLUMNS}`
         )
         .eq("code", couponCode.toUpperCase())
         .single()
         .then(({ data }) => {
-          if (data?.active) {
+          if (data?.active && couponAppliesTo(data, billing)) {
             setAppliedCoupon({
               code: data.code,
               discount_type: data.discount_type as "percentage" | "fixed",
@@ -210,7 +215,7 @@ export default function Subscribe() {
     const { data, error } = await supabase
       .from("coupons")
       .select(
-        "code, discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active"
+        `code, discount_type, discount_value, duration_months, max_uses, uses_count, expires_at, active, ${COUPON_SCOPE_COLUMNS}`
       )
       .eq("code", code)
       .single()
@@ -249,6 +254,10 @@ export default function Subscribe() {
     }
     if (data.max_uses != null && data.uses_count >= data.max_uses) {
       setCouponError("This code has reached its usage limit")
+      return
+    }
+    if (!couponAppliesTo(data, billing)) {
+      setCouponError(COUPON_NOT_APPLICABLE)
       return
     }
     setAppliedCoupon({

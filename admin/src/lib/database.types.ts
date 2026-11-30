@@ -272,6 +272,9 @@ export type Database = {
       coupons: {
         Row: {
           active: boolean
+          applies_to_annual: boolean
+          applies_to_merch: boolean
+          applies_to_monthly: boolean
           code: string
           created_at: string
           discount_type: string
@@ -284,6 +287,9 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          applies_to_annual?: boolean
+          applies_to_merch?: boolean
+          applies_to_monthly?: boolean
           code: string
           created_at?: string
           discount_type: string
@@ -296,6 +302,9 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          applies_to_annual?: boolean
+          applies_to_merch?: boolean
+          applies_to_monthly?: boolean
           code?: string
           created_at?: string
           discount_type?: string
@@ -307,6 +316,59 @@ export type Database = {
           uses_count?: number
         }
         Relationships: []
+      }
+      credits_reset_log: {
+        Row: {
+          created_at: string
+          freed_credits: number
+          id: string
+          reset_by: string | null
+          subscriber_id: string
+        }
+        Insert: {
+          created_at?: string
+          freed_credits: number
+          id?: string
+          reset_by?: string | null
+          subscriber_id: string
+        }
+        Update: {
+          created_at?: string
+          freed_credits?: number
+          id?: string
+          reset_by?: string | null
+          subscriber_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credits_reset_log_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["subscriber_id"]
+          },
+          {
+            foreignKeyName: "credits_reset_log_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credits_reset_log_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "subscribers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credits_reset_log_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "user_profile_view"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cron_secrets: {
         Row: {
@@ -1102,8 +1164,8 @@ export type Database = {
           delivery_street: string | null
           due_date: string
           home_delivery: boolean
-          is_mystery: boolean
           id: string
+          is_mystery: boolean
           lp_barcode: string | null
           lp_label_created_at: string | null
           lp_parcel_id: string | null
@@ -1139,8 +1201,8 @@ export type Database = {
           delivery_street?: string | null
           due_date: string
           home_delivery?: boolean
-          is_mystery?: boolean
           id?: string
+          is_mystery?: boolean
           lp_barcode?: string | null
           lp_label_created_at?: string | null
           lp_parcel_id?: string | null
@@ -1153,7 +1215,7 @@ export type Database = {
           lp_terminal_id?: string | null
           lp_terminal_name?: string | null
           lp_tracking_state?: string | null
-          product_id: number | null
+          product_id?: number | null
           return_note?: string | null
           return_requested_at?: string | null
           returned_at?: string | null
@@ -1176,8 +1238,8 @@ export type Database = {
           delivery_street?: string | null
           due_date?: string
           home_delivery?: boolean
-          is_mystery?: boolean
           id?: string
+          is_mystery?: boolean
           lp_barcode?: string | null
           lp_label_created_at?: string | null
           lp_parcel_id?: string | null
@@ -1497,7 +1559,7 @@ export type Database = {
           rating?: string | null
           release_date?: string | null
           shipping_size?: string
-          slug?: string
+          slug: string
           status?: Database["public"]["Enums"]["product_status"]
           stock?: number
           story?: Json | null
@@ -1556,6 +1618,24 @@ export type Database = {
             referencedColumns: ["name"]
           },
         ]
+      }
+      rejected_checkout_sessions: {
+        Row: {
+          created_at: string
+          reason: string
+          session_id: string
+        }
+        Insert: {
+          created_at?: string
+          reason: string
+          session_id: string
+        }
+        Update: {
+          created_at?: string
+          reason?: string
+          session_id?: string
+        }
+        Relationships: []
       }
       reports: {
         Row: {
@@ -1630,6 +1710,24 @@ export type Database = {
           },
         ]
       }
+      site_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
       subscriber_penalties: {
         Row: {
           amount: number
@@ -1660,24 +1758,6 @@ export type Database = {
         }
         Relationships: []
       }
-      site_settings: {
-        Row: {
-          key: string
-          updated_at: string
-          value: Json
-        }
-        Insert: {
-          key: string
-          updated_at?: string
-          value: Json
-        }
-        Update: {
-          key?: string
-          updated_at?: string
-          value?: Json
-        }
-        Relationships: []
-      }
       subscribers: {
         Row: {
           avatar_bg: string
@@ -1687,9 +1767,9 @@ export type Database = {
           cancel_requested: boolean
           city: string | null
           country: string
+          credits_reset_at: string | null
           current_period_end: string | null
           current_period_start: string | null
-          credits_reset_at: string | null
           email: string
           flat: string | null
           home_delivery: boolean
@@ -1723,9 +1803,9 @@ export type Database = {
           cancel_requested?: boolean
           city?: string | null
           country?: string
+          credits_reset_at?: string | null
           current_period_end?: string | null
           current_period_start?: string | null
-          credits_reset_at?: string | null
           email: string
           flat?: string | null
           home_delivery?: boolean
@@ -1759,9 +1839,9 @@ export type Database = {
           cancel_requested?: boolean
           city?: string | null
           country?: string
+          credits_reset_at?: string | null
           current_period_end?: string | null
           current_period_start?: string | null
-          credits_reset_at?: string | null
           email?: string
           flat?: string | null
           home_delivery?: boolean
@@ -2053,9 +2133,11 @@ export type Database = {
           due_date: string
           home_delivery: boolean
           id: string
+          is_mystery: boolean
           lp_barcode: string | null
           lp_label_created_at: string | null
           lp_parcel_id: string | null
+          lp_parcel_size: string | null
           lp_return_barcode: string | null
           lp_return_label_created_at: string | null
           lp_return_parcel_id: string | null
@@ -2064,7 +2146,7 @@ export type Database = {
           lp_terminal_id: string | null
           lp_terminal_name: string | null
           lp_tracking_state: string | null
-          product_id: number
+          product_id: number | null
           return_note: string | null
           return_requested_at: string | null
           returned_at: string | null
@@ -2086,6 +2168,58 @@ export type Database = {
         Args: { p_subscriber: string; p_until: string }
         Returns: boolean
       }
+      billing_window: {
+        Args: { p_subscriber_id: string }
+        Returns: {
+          window_end: string
+          window_start: string
+        }[]
+      }
+      check_mystery_box_request: {
+        Args: { p_subscriber_id: string }
+        Returns: {
+          avatar_bg: string
+          avatar_id: number
+          avatar_url: string | null
+          cancel_at: string | null
+          cancel_requested: boolean
+          city: string | null
+          country: string
+          credits_reset_at: string | null
+          current_period_end: string | null
+          current_period_start: string | null
+          email: string
+          flat: string | null
+          home_delivery: boolean
+          house_no: string | null
+          id: string
+          joined_at: string
+          last_name: string | null
+          lp_terminal_id: string | null
+          lp_terminal_name: string | null
+          name: string
+          paused_until: string | null
+          penalty_amount: number | null
+          penalty_reason: string | null
+          pending_home_delivery: boolean | null
+          pending_plan: Database["public"]["Enums"]["plan_tier"] | null
+          pending_schedule_id: string | null
+          phone: string | null
+          plan: Database["public"]["Enums"]["plan_tier"]
+          postal_code: string | null
+          status: Database["public"]["Enums"]["subscriber_status"]
+          street: string | null
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "subscribers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       claim_coupon_hold: {
         Args: { p_code: string; p_minutes: number; p_user_id: string }
         Returns: string
@@ -2097,6 +2231,18 @@ export type Database = {
           p_terminal_id?: string
           p_terminal_name?: string
         }
+        Returns: undefined
+      }
+      credits_pending_reset: {
+        Args: { p_subscriber_id: string }
+        Returns: number
+      }
+      credits_window_start: {
+        Args: { p_subscriber_id: string }
+        Returns: string
+      }
+      enqueue_admin_notification: {
+        Args: { p_dedupe_key: string; p_kind: string; p_payload: Json }
         Returns: undefined
       }
       evaluate_achievements: {
@@ -2131,6 +2277,7 @@ export type Database = {
         }[]
       }
       held_brick_value: { Args: { p_subscriber: string }; Returns: number }
+      is_admin_session: { Args: never; Returns: boolean }
       record_merch_cart_order: {
         Args: {
           p_amount: number
@@ -2201,6 +2348,11 @@ export type Database = {
         Args: { p_terminal_id?: string; p_terminal_name?: string }
         Returns: string
       }
+      reset_member_credits: {
+        Args: { p_subscriber_id: string }
+        Returns: number
+      }
+      slugify: { Args: { value: string }; Returns: string }
       toggle_like: {
         Args: { p_feed_item_id: string; p_subscriber_id: string }
         Returns: undefined
@@ -2208,18 +2360,6 @@ export type Database = {
       toggle_like_anon: {
         Args: { p_feed_item_id: string; p_session_id: string }
         Returns: undefined
-      }
-      reset_member_credits: {
-        Args: { p_subscriber_id: string }
-        Returns: number
-      }
-      credits_pending_reset: {
-        Args: { p_subscriber_id: string }
-        Returns: number
-      }
-      billing_window: {
-        Args: { p_subscriber_id: string }
-        Returns: { window_end: string | null; window_start: string }[]
       }
       used_credits: { Args: { p_subscriber_id: string }; Returns: number }
     }
@@ -2234,13 +2374,13 @@ export type Database = {
         | "first_drop"
         | "streak"
       order_status:
-        | "requested"
         | "processing"
         | "active"
         | "overdue"
         | "returned"
         | "return_requested"
         | "return_declined"
+        | "requested"
       plan_tier:
         | "nano"
         | "mini"
@@ -2389,13 +2529,13 @@ export const Constants = {
         "streak",
       ],
       order_status: [
-        "requested",
         "processing",
         "active",
         "overdue",
         "returned",
         "return_requested",
         "return_declined",
+        "requested",
       ],
       plan_tier: [
         "nano",
