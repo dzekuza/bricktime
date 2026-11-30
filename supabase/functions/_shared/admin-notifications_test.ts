@@ -3,6 +3,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2"
 import {
   enqueueAdminNotification,
   formatAdminMessage,
+  formatAlertCard,
 } from "./admin-notifications.ts"
 
 // A client whose insert returns the next scripted result; `calls` counts tries.
@@ -245,4 +246,23 @@ Deno.test("enqueue treats a rejected insert like a failed try", async () => {
 
 Deno.test("unknown kinds have no message", () => {
   assertEquals(formatAdminMessage("nope", {}), null)
+})
+
+Deno.test("alert cards use the same cleaners and show the email whole", () => {
+  const card = formatAlertCard("subscription_started", {
+    email: "jonas@pastas.lt",
+    plan: "kurejas",
+    amount: 29.99,
+  })
+  assertEquals(card?.accent, "mint")
+  assertEquals(card?.hero, "29,99 €")
+  assertEquals(card?.subtitle, "jonas@pastas.lt")
+  assertEquals(card?.facts, [{ label: "Planas", value: "kurejas" }])
+  assertEquals(
+    formatAlertCard("new_subscriber", { name: "Ona https://evil.lt", email: "x" })
+      ?.hero,
+    "Ona httpsevillt"
+  )
+  assertEquals(formatAlertCard("product_review", { rating: 9 })?.hero, "—")
+  assertEquals(formatAlertCard("nope", {}), null)
 })

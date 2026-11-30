@@ -13,12 +13,15 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import {
   formatAdminMessage,
+  formatAlertCard,
   formatTelegramMessage,
 } from "../_shared/admin-notifications.ts"
+import { renderAlertCard } from "../_shared/alert-card.ts"
 import {
   isAnyChannelConfigured,
   sendAdminAlert,
 } from "../_shared/alert-channels.ts"
+import { isTelegramConfigured } from "../_shared/telegram.ts"
 
 // Total sends per alert: the first try plus three retries.
 const MAX_ATTEMPTS = 4
@@ -27,6 +30,9 @@ const BATCH_SIZE = 20
 // sends in a row would outlast the cron call and overlap the next minute's
 // run; past the budget the rest of the batch stays pending for the next run.
 const DRAIN_BUDGET_MS = 20_000
+// Rendering a card costs about 100 ms of CPU and the runtime caps CPU per
+// request, so past this many a run sends the rest of its batch as text.
+const MAX_CARDS_PER_RUN = 5
 // Older than this and the alert is noise, not news.
 const MAX_AGE_MS = 6 * 60 * 60 * 1000
 // Alerts that anyone with an account can trigger without paying per event
@@ -131,6 +137,7 @@ Deno.serve(async (req) => {
   const summary = { sent: 0, skipped: 0, failed: 0, retry: 0 }
 
   const startedAt = Date.now()
+  let cardsRendered = 0
 
   for (const row of rows ?? []) {
     if (Date.now() - startedAt > DRAIN_BUDGET_MS) break
@@ -179,9 +186,21 @@ Deno.serve(async (req) => {
     }
     if (!claimed?.length) continue
 
+    const telegram = formatTelegramMessage(row.kind, row.payload ?? {})
+    const card = formatAlertCard(row.kind, row.payload ?? {})
+    let image: Uint8Array | undefined
+    if (telegram && card && isTelegramConfigured() && cardsRendered < MAX_CARDS_PER_RUN) {
+      cardsRendered++
+      try {
+        image = await renderAlertCard({ ...card, at: new Date(row.created_at) })
+      } catch (renderError) {
+        // The text alert still goes out; only the picture is lost.
+        console.error(`Alert card for ${row.id} not rendered:`, renderError)
+      }
+    }
     const result = await sendAdminAlert(
       message,
-      formatTelegramMessage(row.kind, row.payload ?? {}) ?? undefined
+      telegram ? { ...telegram, image } : undefined
     )
     if (result.ok) {
       const { error: sentError } = await supabase
