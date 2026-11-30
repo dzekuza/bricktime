@@ -22,6 +22,8 @@ const redact = (text: string, token: string) =>
 export type TelegramRich = {
   html: string
   buttons?: { text: string; url: string }[]
+  // A PNG card (alert-card.ts); the html becomes its caption.
+  image?: Uint8Array
 }
 
 async function post(
@@ -36,9 +38,39 @@ async function post(
   })
 }
 
-// With `rich`, the alert goes out as HTML (bold, links, link buttons); the
-// plain message is the fallback if Telegram rejects the markup, so an alert is
-// never lost to a formatting problem.
+const inlineKeyboard = (buttons: TelegramRich["buttons"]) =>
+  buttons?.length
+    ? { inline_keyboard: [buttons.map(({ text, url }) => ({ text, url }))] }
+    : null
+
+async function postPhoto(
+  token: string,
+  chatId: string,
+  rich: TelegramRich & { image: Uint8Array }
+): Promise<Response> {
+  const form = new FormData()
+  form.append("chat_id", chatId)
+  form.append(
+    "photo",
+    new Blob([rich.image as Uint8Array<ArrayBuffer>], { type: "image/png" }),
+    "alert.png"
+  )
+  form.append("caption", rich.html)
+  form.append("parse_mode", "HTML")
+  const markup = inlineKeyboard(rich.buttons)
+  if (markup) form.append("reply_markup", JSON.stringify(markup))
+  return await fetch(`${API_URL}/bot${token}/sendPhoto`, {
+    method: "POST",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    body: form,
+  })
+}
+
+// With `rich`, the alert goes out as an image card (when one is given) or as
+// HTML (bold, links, link buttons). Each step falls back to the next simpler
+// one if Telegram rejects it (400: a bad image, markup or button, since the
+// chat id is valid or the plain send would fail too), ending in plain text, so
+// an alert is never lost to a formatting problem.
 export async function sendTelegramAlert(
   message: string,
   rich?: TelegramRich
@@ -55,25 +87,22 @@ export async function sendTelegramAlert(
       text: `BRICKTIME: ${message}`,
       disable_web_page_preview: true,
     }
-    let res = rich
-      ? await post(token, {
-          chat_id: chatId,
-          text: rich.html,
-          parse_mode: "HTML",
-          disable_web_page_preview: true,
-          ...(rich.buttons?.length
-            ? {
-                reply_markup: {
-                  inline_keyboard: [
-                    rich.buttons.map(({ text, url }) => ({ text, url })),
-                  ],
-                },
-              }
-            : {}),
-        })
-      : await post(token, plain)
-    // 400 is a markup or button problem here (the chat id is valid, or the
-    // plain send below would fail too): resend as plain text.
+    const sendHtml = (rich: TelegramRich) =>
+      post(token, {
+        chat_id: chatId,
+        text: rich.html,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+        ...(inlineKeyboard(rich.buttons)
+          ? { reply_markup: inlineKeyboard(rich.buttons) }
+          : {}),
+      })
+    let res = rich?.image
+      ? await postPhoto(token, chatId, { ...rich, image: rich.image })
+      : rich
+        ? await sendHtml(rich)
+        : await post(token, plain)
+    if (rich?.image && res.status === 400) res = await sendHtml(rich)
     if (rich && res.status === 400) res = await post(token, plain)
     if (res.ok) return { ok: true }
     // Rate limits and server errors are worth another try; a bad token or

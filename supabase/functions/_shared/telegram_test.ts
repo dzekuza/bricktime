@@ -172,3 +172,53 @@ Deno.test("telegram formatter escapes markup and only links known targets", () =
   assertEquals(hostile?.html.includes("evil.com"), false)
   assertEquals(formatTelegramMessage("nope", {}), null)
 })
+
+Deno.test("an alert with a card goes out as a photo with the HTML caption and buttons", async () => {
+  let seen: { url: string; form?: FormData } = { url: "" }
+  await withTelegram(
+    CONFIGURED,
+    (input, init) => {
+      seen = { url: String(input), form: init?.body as FormData }
+      return reply(200, { ok: true })
+    },
+    async () => {
+      const rich = {
+        html: "<b>Hi</b>",
+        buttons: [{ text: "Go", url: "https://x.lt/a" }],
+        image: new Uint8Array([137, 80, 78, 71]),
+      }
+      assertEquals(await sendTelegramAlert("hi", rich), { ok: true })
+    }
+  )
+  assertEquals(seen.url.endsWith("/sendPhoto"), true)
+  assertEquals(seen.form?.get("caption"), "<b>Hi</b>")
+  assertEquals(seen.form?.get("parse_mode"), "HTML")
+  assertEquals(JSON.parse(String(seen.form?.get("reply_markup"))), {
+    inline_keyboard: [[{ text: "Go", url: "https://x.lt/a" }]],
+  })
+  assertEquals((seen.form?.get("photo") as File).type, "image/png")
+})
+
+Deno.test("a rejected photo falls back to the HTML message, then to plain text", async () => {
+  const urls: string[] = []
+  const bodies: unknown[] = []
+  await withTelegram(
+    CONFIGURED,
+    (input, init) => {
+      urls.push(String(input))
+      bodies.push(init?.body instanceof FormData ? "form" : JSON.parse(String(init?.body)))
+      return reply(urls.length < 3 ? 400 : 200, {})
+    },
+    async () => {
+      const rich = { html: "<b>Hi", image: new Uint8Array([1]) }
+      assertEquals(await sendTelegramAlert("hi", rich), { ok: true })
+    }
+  )
+  assertEquals(urls.map((url) => url.split("/").pop()), [
+    "sendPhoto",
+    "sendMessage",
+    "sendMessage",
+  ])
+  assertEquals((bodies[1] as Record<string, unknown>).parse_mode, "HTML")
+  assertEquals((bodies[2] as Record<string, unknown>).text, "BRICKTIME: hi")
+})

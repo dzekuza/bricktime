@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2"
 
+import type { AlertCard } from "./alert-card.ts"
+
 export type AdminNotificationKind =
   | "new_subscriber"
   | "subscription_started"
@@ -182,9 +184,7 @@ export function formatTelegramMessage(
   kind: string,
   payload: Payload
 ): TelegramAlert | null {
-  const open = (text: string, path: string) => [
-    { text, url: adminLink(path) },
-  ]
+  const open = (text: string, path: string) => [{ text, url: adminLink(path) }]
   switch (kind) {
     case "new_subscriber":
       return card(
@@ -269,7 +269,11 @@ export function formatTelegramMessage(
         [
           line("👤", "Narys", `<b>${esc(name(payload.name))}</b>`),
           line("🧱", "Rinkinys", `<code>${esc(label(payload.set))}</code>`),
-          line("🔩", "Detalė", `<code>${esc(label(payload.part))}</code> × ${esc(label(payload.quantity))}`),
+          line(
+            "🔩",
+            "Detalė",
+            `<code>${esc(label(payload.part))}</code> × ${esc(label(payload.quantity))}`
+          ),
         ],
         open("Trūkstamos detalės", "missing-parts")
       )
@@ -296,6 +300,114 @@ export function formatTelegramMessage(
       )
     case "test":
       return card("✅", "Bandomasis pranešimas", ["Pranešimai veikia."])
+    default:
+      return null
+  }
+}
+
+// --- Telegram: image card ----------------------------------------------------
+// The same alert as a picture (see alert-card.ts). Values go through the same
+// cleaners; an image has no links, so the email is shown whole.
+
+const emailText = (value: unknown) => email(value).replaceAll("[.]", ".")
+
+const rating = (value: unknown) => {
+  const stars = Number(value)
+  return Number.isInteger(stars) && stars >= 1 && stars <= 5
+    ? `${stars}/5`
+    : fallback
+}
+
+export function formatAlertCard(
+  kind: string,
+  payload: Payload
+): AlertCard | null {
+  switch (kind) {
+    case "new_subscriber":
+      return {
+        accent: "sky",
+        eyebrow: "Naujas narys",
+        hero: name(payload.name),
+        subtitle: emailText(payload.email),
+      }
+    case "subscription_started":
+      return {
+        accent: "mint",
+        eyebrow: "Nauja prenumerata",
+        hero: euro(payload.amount),
+        subtitle: emailText(payload.email),
+        facts: [{ label: "Planas", value: planKey(payload.plan) }],
+      }
+    case "payment_failed":
+      return {
+        accent: "orange",
+        eyebrow: "Nepavyko apmokėjimas",
+        hero: euro(payload.amount),
+        subtitle: emailText(payload.email),
+      }
+    case "subscription_cancelled":
+      return {
+        accent: "pink",
+        eyebrow: "Prenumerata atšaukta",
+        hero: emailText(payload.email),
+      }
+    case "merch_order":
+      return {
+        accent: "yellow",
+        eyebrow: `Merch užsakymas #${label(payload.order_number)}`,
+        hero: euro(payload.amount),
+        subtitle: name(payload.name),
+        facts: [{ label: "Prekė", value: label(payload.item) }],
+      }
+    case "rental_order":
+      return {
+        accent: "indigo",
+        eyebrow: "Nauja nuoma",
+        hero: label(payload.product),
+        subtitle: name(payload.name),
+      }
+    case "mystery_request":
+      return {
+        accent: "indigo",
+        eyebrow: "Mystery Box užklausa",
+        hero: name(payload.name),
+      }
+    case "return_requested":
+      return {
+        accent: "sky",
+        eyebrow: "Grąžinimo užklausa",
+        hero: label(payload.product),
+        subtitle: name(payload.name),
+      }
+    case "missing_part_request":
+      return {
+        accent: "orange",
+        eyebrow: "Trūkstama detalė",
+        hero: `${label(payload.part)} × ${label(payload.quantity)}`,
+        subtitle: name(payload.name),
+        facts: [{ label: "Rinkinys", value: label(payload.set) }],
+      }
+    case "gift_card_bought":
+      return {
+        accent: "pink",
+        eyebrow: "Nupirkta dovanų kortelė",
+        hero: euro(payload.amount),
+        subtitle: emailText(payload.email),
+      }
+    case "product_review":
+      return {
+        accent: "yellow",
+        eyebrow: "Naujas atsiliepimas",
+        hero: rating(payload.rating),
+        subtitle: name(payload.name),
+        facts: [{ label: "Rinkinys", value: label(payload.product) }],
+      }
+    case "test":
+      return {
+        accent: "mint",
+        eyebrow: "Bandomasis pranešimas",
+        hero: "Pranešimai veikia",
+      }
     default:
       return null
   }
