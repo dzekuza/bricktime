@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { type Order, type OrderStatus, orderStatusColors } from '@/data/orders'
 import { AssignMysterySet } from '@/components/AssignMysterySet'
+import { MissingPartsCharge } from '@/components/MissingPartsCharge'
 import { tierLabels, type Tier } from '@/data/products'
 import {
   createLabel,
@@ -80,7 +81,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, onShippingUpdate, cartOrders = [], onShipCart }: OrderDetailSheetProps) {
-  const [returnStep, setReturnStep] = useState<'actions' | 'accept' | 'decline'>('actions')
+  const [returnStep, setReturnStep] = useState<'actions' | 'accept' | 'missing' | 'decline'>('actions')
   const [customerMessage, setCustomerMessage] = useState('')
   const [adminNote, setAdminNote] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
@@ -191,6 +192,12 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
     onOpenChange(false)
   }
 
+  function confirmMissingParts(customerNote: string) {
+    if (!order) return
+    onStatusChange(order, 'returned', customerNote)
+    onOpenChange(false)
+  }
+
   function confirmDecline() {
     if (!order) return
     onStatusChange(order, 'return_declined', customerMessage.trim())
@@ -239,6 +246,14 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
                   Accept return
                 </Button>
                 <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-white"
+                  onClick={() => setReturnStep('missing')}
+                >
+                  Missing parts
+                </Button>
+                <Button
                   variant="destructive"
                   size="sm"
                   onClick={() => { setCustomerMessage(''); setReturnStep('decline') }}
@@ -271,6 +286,14 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
                   </Button>
                 </div>
               </div>
+            )}
+
+            {returnStep === 'missing' && (
+              <MissingPartsCharge
+                order={order}
+                onCharged={confirmMissingParts}
+                onBack={() => setReturnStep('actions')}
+              />
             )}
 
             {returnStep === 'decline' && (
