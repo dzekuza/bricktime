@@ -66,29 +66,44 @@ create policy "gift_card_transactions_select" on public.gift_card_transactions
     or user_id = (select auth.uid())
   );
 
--- The owner sees their card even when it was sent to another address.
-drop policy if exists "gift_cards_select" on public.gift_cards;
-create policy "gift_cards_select" on public.gift_cards for select to authenticated
-using (
-  ((((select auth.jwt()) -> 'app_metadata') ->> 'role') = 'admin')
-  or redeemed_by_user_id = (select auth.uid())
-  or (
-    (select public.auth_email_confirmed())
-    and (
-      lower(recipient_email) = lower((select auth.jwt()) ->> 'email')
-      or lower(buyer_email) = lower((select auth.jwt()) ->> 'email')
-    )
-  )
-);
+-- The owner's own cards, without the buyer's and recipient's details: the
+-- account shows a card's balance even when it was sent to another address,
+-- but who bought it and their message stay with the buyer and recipient.
+create function public.get_my_gift_cards()
+returns table (
+  id uuid,
+  code text,
+  amount_cents int,
+  balance_cents int,
+  status text,
+  expires_at timestamptz,
+  created_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select g.id, g.code, g.amount_cents, g.balance_cents, g.status, g.expires_at, g.created_at
+  from public.gift_cards g
+  where g.redeemed_by_user_id = (select auth.uid());
+$$;
+
+revoke execute on function public.get_my_gift_cards() from public, anon;
+grant execute on function public.get_my_gift_cards() to authenticated;
 
 -- Spends up to p_amount from the card and returns what was spent (0 when the
 -- card can't be used). Repeating a p_ref returns the first result unchanged.
+-- A live hold means an open checkout already discounted the card, so only the
+-- webhook settling that checkout (p_settles_hold) may spend through it; plan
+-- changes and renewals wait until the hold is gone.
 create function public.spend_gift_card(
   p_code text,
   p_user_id uuid,
   p_amount int,
   p_kind text,
-  p_ref text
+  p_ref text,
+  p_settles_hold boolean default false
 )
 returns int
 language plpgsql
@@ -113,9 +128,8 @@ begin
      or v_card.status <> 'active'
      or v_card.expires_at <= now()
      or (v_card.redeemed_by_user_id is not null and v_card.redeemed_by_user_id <> p_user_id)
-     -- Someone else's open checkout holds the card.
-     or (v_card.reserved_by is not null and v_card.reserved_by <> p_user_id
-         and v_card.reserved_until > now())
+     or (v_card.reserved_until > now()
+         and not (p_settles_hold and v_card.reserved_by = p_user_id))
      or p_amount <= 0 then
     return 0;
   end if;
@@ -130,8 +144,8 @@ begin
       status = case when balance_cents - v_spent = 0 then 'used' else 'active' end,
       redeemed_by_user_id = coalesce(redeemed_by_user_id, p_user_id),
       redeemed_at = coalesce(redeemed_at, now()),
-      reserved_until = case when reserved_by = p_user_id then null else reserved_until end,
-      reserved_by = case when reserved_by = p_user_id then null else reserved_by end
+      reserved_until = case when p_settles_hold and reserved_by = p_user_id then null else reserved_until end,
+      reserved_by = case when p_settles_hold and reserved_by = p_user_id then null else reserved_by end
   where id = v_card.id;
 
   insert into public.gift_card_transactions (gift_card_id, user_id, amount_cents, kind, ref)
@@ -162,6 +176,6 @@ begin
 end;
 $$;
 
-revoke execute on function public.spend_gift_card(text, uuid, int, text, text) from public, anon, authenticated;
+revoke execute on function public.spend_gift_card(text, uuid, int, text, text, boolean) from public, anon, authenticated;
 revoke execute on function public.refund_gift_card_spend(text) from public, anon, authenticated;
 revoke execute on function public.gift_cards_default_balance() from public, anon, authenticated;

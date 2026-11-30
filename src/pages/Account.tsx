@@ -561,21 +561,37 @@ export default function Account() {
 
   useEffect(() => {
     if (!user?.email) return
-    supabase
-      .from("gift_cards")
-      .select(
-        "id, code, amount_cents, balance_cents, recipient_email, buyer_email, message, status, expires_at, created_at"
-      )
+    Promise.all([
+      supabase
+        .from("gift_cards")
+        .select(
+          "id, code, amount_cents, balance_cents, recipient_email, buyer_email, message, status, expires_at, created_at"
+        )
+        .or(
+          `recipient_email.ilike.${user.email},buyer_email.ilike.${user.email}`
+        )
+        .order("created_at", { ascending: false }),
       // A card spent from this account shows here even if it was sent to
-      // another address.
-      .or(
-        `recipient_email.ilike.${user.email},buyer_email.ilike.${user.email},redeemed_by_user_id.eq.${user.id}`
+      // another address; that view carries no buyer or recipient details.
+      supabase.rpc("get_my_gift_cards"),
+    ]).then(([byEmail, owned]) => {
+      const cards = (byEmail.data as typeof giftCards) ?? []
+      const knownIds = new Set(cards.map((card) => card.id))
+      const ownedOnly = (owned.data ?? [])
+        .filter((card) => !knownIds.has(card.id))
+        .map((card) => ({
+          ...card,
+          recipient_email: "",
+          buyer_email: "",
+          message: null,
+        }))
+      setGiftCards(
+        [...cards, ...ownedOnly].sort((a, b) =>
+          b.created_at.localeCompare(a.created_at)
+        )
       )
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        setGiftCards((data as typeof giftCards) ?? [])
-        setGiftCardsLoading(false)
-      })
+      setGiftCardsLoading(false)
+    })
   }, [user])
 
   function copyCode(code: string) {

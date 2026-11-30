@@ -300,6 +300,7 @@ async function spendCheckoutGiftCard(
     p_amount: discountedCents,
     p_kind: kind,
     p_ref: `checkout:${session.id}`,
+    p_settles_hold: true,
   })
   if (error) {
     throw new Error(
