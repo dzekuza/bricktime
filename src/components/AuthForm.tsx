@@ -30,6 +30,19 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
       if (error) setError(translateAuthError(error.message))
       else onClose()
     } else if (mode === "forgot") {
+      // Supabase answers "sent" even for an unknown email, which left people
+      // waiting for a link that never came. A failed lookup falls through to
+      // the reset itself rather than blocking it.
+      const { data: hasAccount } = await supabase.rpc("account_exists", {
+        p_email: email,
+      })
+      if (hasAccount === false) {
+        setLoading(false)
+        setError(
+          "Paskyra su šiuo el. pašto adresu nerasta. Patikrink adresą arba užsiregistruok."
+        )
+        return
+      }
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/nustatyti-slaptazodi`,
       })
