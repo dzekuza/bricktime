@@ -8,13 +8,29 @@ const corsHeaders = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Where the sign-up came from: the coming-soon waitlist or the newsletter
+// box on registration. Each gets its own tag, and only the waitlist fires the
+// event that starts the coming-soon automation.
+const SOURCES = {
+  "coming-soon": { tag: "coming-soon", eventName: "coming soon subscribed" },
+  registration: { tag: "registered", eventName: null },
+} as const
+
+type Source = keyof typeof SOURCES
+
+function isSource(value: unknown): value is Source {
+  return typeof value === "string" && value in SOURCES
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders })
   }
 
   try {
-    const { email } = await req.json()
+    const { email, source: rawSource } = await req.json()
+    const source: Source = isSource(rawSource) ? rawSource : "coming-soon"
+    const { tag, eventName } = SOURCES[source]
     if (!email || typeof email !== "string" || !EMAIL_RE.test(email)) {
       return new Response(
         JSON.stringify({
@@ -71,7 +87,7 @@ Deno.serve(async (req) => {
     for (let attempt = 1; attempt <= 2 && !isTagged; attempt++) {
       const tagRes = await omnisendFetch(apiKey, "/contacts/tags", {
         method: "POST",
-        body: { emails: [normalizedEmail], tags: ["coming-soon"] },
+        body: { emails: [normalizedEmail], tags: [tag] },
       })
       isTagged = tagRes.ok
       if (!isTagged) {
@@ -81,20 +97,22 @@ Deno.serve(async (req) => {
       }
     }
 
-    const eventRes = await omnisendFetch(apiKey, "/events", {
-      method: "POST",
-      body: {
-        eventName: "coming soon subscribed",
-        origin: "api",
-        contact: { email: normalizedEmail },
-        properties: {},
-      },
-    })
+    if (eventName) {
+      const eventRes = await omnisendFetch(apiKey, "/events", {
+        method: "POST",
+        body: {
+          eventName,
+          origin: "api",
+          contact: { email: normalizedEmail },
+          properties: {},
+        },
+      })
 
-    if (!eventRes.ok) {
-      console.error(
-        `Omnisend event push failed: ${eventRes.status} ${await eventRes.text()}`
-      )
+      if (!eventRes.ok) {
+        console.error(
+          `Omnisend event push failed: ${eventRes.status} ${await eventRes.text()}`
+        )
+      }
     }
 
     if (!isTagged) {

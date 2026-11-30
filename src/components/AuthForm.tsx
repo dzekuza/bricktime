@@ -2,6 +2,7 @@ import { useState } from "react"
 import { EyeIcon, EyeOffIcon } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { translateAuthError } from "@/lib/auth-errors"
+import { NewsletterOptIn } from "@/components/NewsletterOptIn"
 
 export function AuthForm({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = useState<"signin" | "register" | "forgot">("signin")
@@ -9,6 +10,7 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  const [isNewsletterOptIn, setIsNewsletterOptIn] = useState(false)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState("")
@@ -37,20 +39,42 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
     } else {
       // The matching `subscribers` row is created by the on_auth_user_created
       // trigger — the client cannot insert one (no insert policy on the table).
+      // The consent and its time live in the user metadata as proof of opt-in.
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { name } },
+        options: {
+          data: {
+            name,
+            newsletter_opt_in: isNewsletterOptIn,
+            newsletter_opt_in_at: isNewsletterOptIn
+              ? new Date().toISOString()
+              : null,
+          },
+        },
       })
-      setLoading(false)
-      if (error) setError(translateAuthError(error.message))
+      if (error) {
+        setLoading(false)
+        setError(translateAuthError(error.message))
+      }
       // With email confirmation on, Supabase hides duplicates by returning a
       // fake user with no identities instead of an "already registered" error.
-      else if (data.user?.identities?.length === 0)
+      else if (data.user?.identities?.length === 0) {
+        setLoading(false)
         setError(
           "Paskyra su šiuo el. paštu jau egzistuoja. Prisijunk arba atstatyk slaptažodį."
         )
-      else {
+      } else {
+        if (isNewsletterOptIn) {
+          // A failed newsletter sign-up must not block the account itself.
+          const { error: subscribeError } = await supabase.functions.invoke(
+            "omnisend-subscribe",
+            { body: { email, source: "registration" } }
+          )
+          if (subscribeError)
+            console.error("Newsletter opt-in failed:", subscribeError)
+        }
+        setLoading(false)
         setSuccess(
           "Paskyra sukurta! Atidaryk gautą laišką ir paspausk patvirtinimo nuorodą – tada galėsi prisijungti."
         )
@@ -171,6 +195,13 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
           )}
         </button>
       </div>
+      {mode === "register" && (
+        <NewsletterOptIn
+          id="register-newsletter"
+          checked={isNewsletterOptIn}
+          onCheckedChange={setIsNewsletterOptIn}
+        />
+      )}
       {mode === "signin" && (
         <button
           type="button"
