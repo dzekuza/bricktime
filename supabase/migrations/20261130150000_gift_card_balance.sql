@@ -114,22 +114,24 @@ declare
   v_card public.gift_cards%rowtype;
   v_spent int;
 begin
+  select * into v_card from public.gift_cards
+  where code = upper(p_code)
+  for update;
+
+  -- Checked under the card's lock, so a duplicate delivery running at the
+  -- same time waits for the first and then returns its result.
   select t.amount_cents into v_spent
   from public.gift_card_transactions t where t.ref = p_ref;
   if found then
     return v_spent;
   end if;
 
-  select * into v_card from public.gift_cards
-  where code = upper(p_code)
-  for update;
-
-  if not found
+  if v_card.id is null
      or v_card.status <> 'active'
      or v_card.expires_at <= now()
      or (v_card.redeemed_by_user_id is not null and v_card.redeemed_by_user_id <> p_user_id)
-     or (v_card.reserved_until > now()
-         and not (p_settles_hold and v_card.reserved_by = p_user_id))
+     or (coalesce(v_card.reserved_until > now(), false)
+         and not (p_settles_hold and coalesce(v_card.reserved_by = p_user_id, false)))
      or p_amount <= 0 then
     return 0;
   end if;
@@ -144,8 +146,8 @@ begin
       status = case when balance_cents - v_spent = 0 then 'used' else 'active' end,
       redeemed_by_user_id = coalesce(redeemed_by_user_id, p_user_id),
       redeemed_at = coalesce(redeemed_at, now()),
-      reserved_until = case when p_settles_hold and reserved_by = p_user_id then null else reserved_until end,
-      reserved_by = case when p_settles_hold and reserved_by = p_user_id then null else reserved_by end
+      reserved_until = case when p_settles_hold and coalesce(reserved_by = p_user_id, false) then null else reserved_until end,
+      reserved_by = case when p_settles_hold and coalesce(reserved_by = p_user_id, false) then null else reserved_by end
   where id = v_card.id;
 
   insert into public.gift_card_transactions (gift_card_id, user_id, amount_cents, kind, ref)

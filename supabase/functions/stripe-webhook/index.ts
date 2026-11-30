@@ -794,7 +794,9 @@ async function getSubscriptionUserId(
 
 // Renewal invoices stay drafts for about an hour before Stripe finalizes them;
 // in that window the member's gift card balance is spent and added as a
-// negative line, so the card pays before their payment method does.
+// negative line, so the card pays before their payment method does. A retried
+// delivery picks up from what earlier attempts recorded for this invoice, and
+// each line is matched by its spend ref, so nothing is spent or added twice.
 async function coverRenewalFromGiftCards(invoice: Stripe.Invoice) {
   if (
     invoice.status !== "draft" ||
@@ -809,16 +811,29 @@ async function coverRenewalFromGiftCards(invoice: Stripe.Invoice) {
       ? invoice.customer
       : invoice.customer?.id
   if (!customerId) return
+  const totalCents = invoice.total ?? 0
+  if (totalCents <= 0) return
 
-  let remainingCents = invoice.total ?? 0
-  if (remainingCents <= 0) return
-  const cards = await listSpendableGiftCards(userId)
-  if (!cards.length) return
-  const vatTaxRateId = await getVatTaxRateId(stripe)
+  const refPrefix = `renewal:${invoice.id}:`
+  const { data: earlier, error: earlierError } = await supabase
+    .from("gift_card_transactions")
+    .select("ref, amount_cents")
+    .like("ref", `${refPrefix}%`)
+  if (earlierError) {
+    throw new Error(
+      `Gift card spends for ${invoice.id} not loaded: ${earlierError.message}`
+    )
+  }
+  const spends = new Map<string, number>(
+    (earlier ?? []).map((row) => [row.ref, row.amount_cents])
+  )
 
-  for (const card of cards) {
+  let remainingCents =
+    totalCents - [...spends.values()].reduce((sum, cents) => sum + cents, 0)
+  for (const card of await listSpendableGiftCards(userId)) {
     if (remainingCents <= 0) break
-    const ref = `renewal:${invoice.id}:${card.code}`
+    const ref = `${refPrefix}${card.code}`
+    if (spends.has(ref)) continue
     const { data: spent, error } = await supabase.rpc("spend_gift_card", {
       p_code: card.code,
       p_user_id: userId,
@@ -833,35 +848,53 @@ async function coverRenewalFromGiftCards(invoice: Stripe.Invoice) {
     }
     const spentCents = Number(spent)
     if (spentCents <= 0) continue
+    spends.set(ref, spentCents)
+    remainingCents -= spentCents
+  }
+  if (!spends.size) return
+
+  const { data: existingItems } = await stripe.invoiceItems.list({
+    invoice: invoice.id,
+    limit: 100,
+  })
+  const addedRefs = new Set(
+    existingItems.map((item: Stripe.InvoiceItem) => item.metadata?.giftCardRef).filter(Boolean)
+  )
+  const vatTaxRateId = await getVatTaxRateId(stripe)
+  for (const [ref, cents] of spends) {
+    if (addedRefs.has(ref)) continue
+    const code = ref.slice(refPrefix.length)
     try {
       await stripe.invoiceItems.create(
         {
           customer: customerId,
           invoice: invoice.id,
-          amount: -spentCents,
+          amount: -cents,
           currency: "eur",
-          description: `Dovanų kupono likutis (${card.code})`,
+          description: `Dovanų kupono likutis (${code})`,
           tax_rates: [vatTaxRateId],
+          metadata: { giftCardRef: ref },
         },
-        { idempotencyKey: `gift-renewal-${invoice.id}-${card.code}` }
+        { idempotencyKey: `gift-${ref}` }
       )
     } catch (itemError) {
-      // Most likely the invoice was finalized before this ran; keep the
-      // balance for the next renewal instead of losing it.
+      const message = (itemError as Error).message
+      // Only a finalized invoice is a sure "not added": give the balance back
+      // for the next renewal. Anything else may have landed, so let Stripe
+      // retry and the metadata check above settle it.
+      if (!/draft/i.test(message)) throw itemError
       const { error: refundError } = await supabase.rpc(
         "refund_gift_card_spend",
         { p_ref: ref }
       )
       console.error(
-        `Gift card ${card.code} credit not added to ${invoice.id}` +
+        `Gift card ${code} credit not added to finalized ${invoice.id}` +
           (refundError
             ? `; refund failed: ${refundError.message}`
             : "; balance restored"),
-        (itemError as Error).message
+        message
       )
-      return
     }
-    remainingCents -= spentCents
   }
 }
 
