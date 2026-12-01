@@ -110,6 +110,30 @@ async function fetchGa4(accessToken: string, propertyId: string, startDate: stri
   const seriesJson = await seriesRes.json()
   if (!seriesRes.ok) throw new Error(`GA4 series failed: ${JSON.stringify(seriesJson)}`)
 
+  // Where visitors come from (Paid Social, Organic Search, Direct, ...).
+  const channelsRes = await fetch(
+    `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        dateRanges: [{ startDate, endDate }],
+        dimensions: [{ name: "sessionDefaultChannelGroup" }],
+        metrics: [
+          { name: "sessions" },
+          { name: "totalUsers" },
+          { name: "newUsers" },
+          { name: "keyEvents" },
+          { name: "engagementRate" },
+        ],
+        orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+        limit: 20,
+      }),
+    }
+  )
+  const channelsJson = await channelsRes.json()
+  if (!channelsRes.ok) throw new Error(`GA4 channels failed: ${JSON.stringify(channelsJson)}`)
+
   return {
     totals: {
       sessions: Number(totalsRow[0]?.value ?? 0),
@@ -120,6 +144,14 @@ async function fetchGa4(accessToken: string, propertyId: string, startDate: stri
       date: row.dimensionValues[0].value,
       sessions: Number(row.metricValues[0]?.value ?? 0),
       users: Number(row.metricValues[1]?.value ?? 0),
+    })),
+    channels: (channelsJson.rows ?? []).map((row: { dimensionValues: { value: string }[]; metricValues: { value: string }[] }) => ({
+      channel: row.dimensionValues[0].value,
+      sessions: Number(row.metricValues[0]?.value ?? 0),
+      users: Number(row.metricValues[1]?.value ?? 0),
+      newUsers: Number(row.metricValues[2]?.value ?? 0),
+      conversions: Number(row.metricValues[3]?.value ?? 0),
+      engagementRate: Number(row.metricValues[4]?.value ?? 0),
     })),
   }
 }

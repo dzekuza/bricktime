@@ -34,9 +34,20 @@ import { DataTable } from "@/components/DataTable"
 import { supabase } from "@/lib/supabase"
 import type { ColumnDef } from "@tanstack/react-table"
 
+interface GaChannelRow {
+  channel: string
+  sessions: number
+  users: number
+  newUsers: number
+  conversions: number
+  engagementRate: number
+}
+
 interface GaData {
   totals: { sessions: number; users: number; conversions: number }
   series: { date: string; sessions: number; users: number }[]
+  // Missing until get-analytics is redeployed with the channels report.
+  channels?: GaChannelRow[]
 }
 
 interface GscRow {
@@ -86,6 +97,42 @@ const queryColumns: ColumnDef<GscRow>[] = [
     accessorKey: "position",
     header: "Pozicija",
     cell: ({ row }) => row.original.position.toFixed(1),
+  },
+]
+
+// GA4's default channel group names, shown in Lithuanian.
+const CHANNEL_LABELS: Record<string, string> = {
+  "Paid Social": "Mokamas socialinis",
+  "Organic Social": "Socialiniai tinklai",
+  "Organic Search": "Google paieška",
+  "Paid Search": "Mokama paieška",
+  Direct: "Tiesioginis",
+  Referral: "Nuorodos",
+  Email: "El. paštas",
+  "Organic Shopping": "Google Shopping",
+  "Paid Shopping": "Mokamas Shopping",
+  "Organic Video": "Video",
+  "Paid Video": "Mokamas video",
+  Display: "Reklaminiai skydeliai",
+  Affiliates: "Partneriai",
+  "Cross-network": "Kelių tinklų",
+  Unassigned: "Nepriskirta",
+}
+
+const channelColumns: ColumnDef<GaChannelRow>[] = [
+  {
+    accessorKey: "channel",
+    header: "Kanalas",
+    cell: ({ row }) => CHANNEL_LABELS[row.original.channel] ?? row.original.channel,
+  },
+  { accessorKey: "sessions", header: "Sesijos" },
+  { accessorKey: "users", header: "Vartotojai" },
+  { accessorKey: "newUsers", header: "Nauji" },
+  { accessorKey: "conversions", header: "Konversijos" },
+  {
+    accessorKey: "engagementRate",
+    header: "Įsitraukimas",
+    cell: ({ row }) => `${(row.original.engagementRate * 100).toFixed(0)}%`,
   },
 ]
 
@@ -353,6 +400,18 @@ export function Analytics() {
           </CardContent>
         </Card>
       </div>
+
+      <TableSection
+        title="Kanalai"
+        description="Iš kur ateina lankytojai (Google Analytics)"
+        loading={loading}
+      >
+        <DataTable
+          caption="Lankytojų kanalai"
+          columns={channelColumns}
+          data={data?.ga?.channels ?? []}
+        />
+      </TableSection>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <TableSection
