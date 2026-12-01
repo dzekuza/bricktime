@@ -6,20 +6,25 @@ export type MerchDeliveryMethod = "terminal" | "courier"
 
 export const MERCH_COURIER_FEE = MERCH_FEE
 
-const OPTIONS: { value: MerchDeliveryMethod; label: string; note: string }[] = [
-  { value: "terminal", label: "Paštomatas", note: "Nemokamas" },
-  {
-    value: "courier",
-    label: "Pristatymas kurjeriu",
-    note: `+€${MERCH_COURIER_FEE}`,
-  },
-]
+const FREE_NOTE = "Nemokamas"
+
+function getOptions(isCourierFree: boolean) {
+  return [
+    { value: "terminal" as const, label: "Paštomatas", note: FREE_NOTE },
+    {
+      value: "courier" as const,
+      label: "Pristatymas kurjeriu",
+      note: isCourierFree ? FREE_NOTE : `+€${MERCH_COURIER_FEE}`,
+    },
+  ]
+}
 
 type MerchDeliveryProps = {
   method: MerchDeliveryMethod
   onMethodChange: (method: MerchDeliveryMethod) => void
   terminal: LpTerminal | null
   onTerminalChange: (terminal: LpTerminal | null) => void
+  isCourierFree?: boolean
 }
 
 export function MerchDelivery({
@@ -27,12 +32,13 @@ export function MerchDelivery({
   onMethodChange,
   terminal,
   onTerminalChange,
+  isCourierFree = false,
 }: MerchDeliveryProps) {
   return (
     <div className="mt-5">
       <p className="label-mono mb-2 text-ink/50">Pristatymo būdas</p>
       <div className="flex flex-col gap-2">
-        {OPTIONS.map(({ value, label, note }) => {
+        {getOptions(isCourierFree).map(({ value, label, note }) => {
           const isSelected = method === value
           return (
             <button
