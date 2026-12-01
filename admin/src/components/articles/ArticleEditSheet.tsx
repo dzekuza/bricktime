@@ -99,6 +99,8 @@ export function ArticleEditSheet({
   }
 
   async function handleCoverUpload(file: File) {
+    // The fieldset lock disables buttons, not the dropzone's drop target.
+    if (isSaving) return
     const token = ++uploadTokenRef.current
     setIsUploading(true)
     try {
