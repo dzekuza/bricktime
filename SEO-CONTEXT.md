@@ -12,7 +12,7 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
   - Meistras €49.99 (up to 4 400 pieces, 300 kreditų, early access)
   - Legenda €79.99 (up to 12 000 pieces, card and comparison table agree since 2026-12-01; 400 kreditų, courier delivery)
   - Also sells merch (/merch) and gift cards (/dovanu-kuponas).
-  - The old "Nano to Mega" tier names in `public/llms.txt` and older briefs are out of date.
+  - The old "Nano to Mega" tier names in older briefs are out of date (`public/llms.txt` was corrected on 2026-12-01).
 - Audience and buyer questions: TODO(Rysard). From the site: adult fans (Icons, Technic, Botanicals sets marked 18+) and families with kids. Buyer questions on /duk (FAQPage schema).
 - Seasonality: Christmas (gift cards, "lego advento kalendorius" 720/mo). TODO(Rysard): launch promos and campaign calendar.
 
@@ -46,7 +46,7 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 - Never claim: official LEGO partnership or endorsement, review counts or ratings unless shown on the page, set availability guarantees.
 
 ## Access map
-- GSC: sc-domain:bricktime.lt (connected in OpenSEO, account gvozdrysard@gmail.com, siteFullUser).
+- GSC: sc-domain:bricktime.lt (connected in OpenSEO).
 - GA4: properties/548715432 "Bricktime", stream G-6K6MD798Q7 (connected). GTM GTM-K85CBBBC. Since commit c96413d (2026-11-30) GA, GTM and Omnisend load only after cookie consent.
 - OpenSEO project: b62153bf-ac38-4332-bafe-cf011bb7b3bc ("Bricks", LT 2440, lt). seo-audits client slug: `bricktime`. DataForSEO via OpenSEO: yes.
 - Merchant Center: no feed (Rysard, 2026-12-01). The GA4 "Organic Shopping" sessions are not from a Bricktime feed; treat that channel label as misattributed. Bing Webmaster: TODO(Rysard). Hosting logs: Vercel (runtime logs only).

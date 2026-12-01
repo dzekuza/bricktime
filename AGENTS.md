@@ -22,10 +22,13 @@ pnpm format       # prettier --write
 
 ## Service model
 
-LEGO rental subscription. Users pick a plan that gives a monthly **Briksiai** (points) budget, claim
-catalog sets (`/rinkiniai`; `/archive` redirects there) whose Briksiai value fits the budget, hold several at once
-(Σ value ≤ budget), and **return** them to free up budget. Products are plan-gated.
-Plans (DB enum `plan_tier` → display name, price per live `/prenumerata` on 2026-12-01): `mystery_s` Mystery Box
+LEGO rental subscription. On the regular plans (`nano`, `mini`, `standard`, `mega`) users get a monthly
+**Briksiai** (points) budget, claim catalog sets (`/rinkiniai`; `/archive` redirects there) whose Briksiai value fits
+the budget, hold several at once (Σ value ≤ budget), and **return** them to free up budget. Products are plan-gated.
+The Mystery Box plans (`mystery_s`, `mystery_m`) have no Briksiai budget (0 credits) and no catalog choice: the
+member requests a box and admin assigns the set.
+Plans (DB enum `plan_tier` → display name, monthly price per live `/prenumerata` on 2026-12-01; annual billing is
+15% off): `mystery_s` Mystery Box
 Mėgėjams €19.99 · `nano` Mėgėjas €24.99 · `mystery_m` Mystery Box Kūrėjams €29.99 · `mini` Kūrėjas €34.99 ·
 `standard` Meistras €49.99 · `mega` Legenda €79.99 (door delivery included). `pro` is a leftover enum value with no
 plan row. Display names live in `src/lib/subscription-branding.ts` — don't call plans "Nano → Mega" in copy.
