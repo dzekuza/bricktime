@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react"
+import { useState, useMemo, useEffect, useRef, useCallback } from "react"
 import { toast } from "@/lib/toast"
 import { useAssistantPanel } from "@/context/AssistantContext"
 import {
@@ -90,6 +90,7 @@ export function Customers() {
   const [syncState, setSyncState] = useState<string | null>(null)
   const [segment, setSegment] = useState<CustomerSegment>("all")
   const [overview, setOverview] = useState<CustomerOverviewRow[]>([])
+  const [overviewFailed, setOverviewFailed] = useState(false)
   const [guestTarget, setGuestTarget] = useState<CustomerOverviewRow | null>(null)
   const [guestOpen, setGuestOpen] = useState(false)
   // A ref, not state: the table's memoized columns call handleSetStatus from
@@ -139,38 +140,42 @@ export function Customers() {
     load()
   }, [])
 
-  useEffect(() => {
-    supabase
+  const loadOverview = useCallback(async () => {
+    const { data, error } = await supabase
       .from("customers_overview")
       .select("*")
       .order("last_activity", { ascending: false, nullsFirst: false })
-      .then(({ data, error }) => {
-        if (error) {
-          console.error("Customers overview failed:", error.message)
-          return
-        }
-        setOverview(
-          (data ?? []).flatMap((r) =>
-            r.email
-              ? [
-                  {
-                    email: r.email,
-                    name: r.name ?? r.email,
-                    subscriberId: r.subscriber_id,
-                    plan: r.plan,
-                    status: r.status,
-                    rentals: r.rentals ?? 0,
-                    merchOrders: r.merch_orders ?? 0,
-                    giftCards: r.gift_cards ?? 0,
-                    totalSpentCents: r.total_spent_cents ?? 0,
-                    lastActivity: r.last_activity,
-                  } satisfies CustomerOverviewRow,
-                ]
-              : []
-          )
-        )
-      })
+    if (error) {
+      console.error("Customers overview failed:", error.message)
+      setOverviewFailed(true)
+      return
+    }
+    setOverviewFailed(false)
+    setOverview(
+      (data ?? []).flatMap((r) =>
+        r.email
+          ? [
+              {
+                email: r.email,
+                name: r.name ?? r.email,
+                subscriberId: r.subscriber_id,
+                plan: r.plan,
+                status: r.status,
+                rentals: r.rentals ?? 0,
+                merchOrders: r.merch_orders ?? 0,
+                giftCards: r.gift_cards ?? 0,
+                totalSpentCents: r.total_spent_cents ?? 0,
+                lastActivity: r.last_activity,
+              } satisfies CustomerOverviewRow,
+            ]
+          : []
+      )
+    )
   }, [])
+
+  useEffect(() => {
+    void loadOverview()
+  }, [loadOverview])
 
   const filteredOverview = useMemo(() => {
     const q = search.toLowerCase()
@@ -286,6 +291,7 @@ export function Customers() {
           }
         : prev
     )
+    void loadOverview()
   }
 
   async function handleDelete(ids: string[]) {
@@ -305,6 +311,7 @@ export function Customers() {
       return
     }
     setItems((prev) => prev.filter((s) => !ids.includes(s.id)))
+    void loadOverview()
     toast.success(ids.length === 1 ? "Customer deleted" : `${ids.length} customers deleted`)
   }
 
@@ -619,7 +626,18 @@ export function Customers() {
         )}
       </div>
 
-      {segment !== "subscribers" ? (
+      {segment !== "subscribers" && overviewFailed ? (
+        <p className="text-sm text-muted-foreground">
+          Could not load the customer list.{" "}
+          <button
+            type="button"
+            onClick={() => void loadOverview()}
+            className="underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </p>
+      ) : segment !== "subscribers" ? (
         <>
           <CustomersOverviewTable
             rows={filteredOverview}

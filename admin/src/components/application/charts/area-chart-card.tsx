@@ -23,16 +23,18 @@ import {
   type ChartPeriod,
   chartColor,
   describeDelta,
+  describeTrend,
   formatCompact,
   formatCount,
 } from "@/components/application/charts/chart-utils"
 
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { cx } from "@/utils/cx"
 
 /**
  * Area Chart Card: several series over time as gradient areas. `variant`
  * stacks them (totals read off the top edge), overlaps them (each from zero),
- * or normalises them to 100% (shares). Hover a point to swap the headline for
+ * Hover a point to swap the headline for
  * that point's value; hover a legend entry to isolate one series. `tiles`
  * adds a stat tile per series under the chart.
  *
@@ -55,8 +57,8 @@ export function AreaChartCard({
   periods: ChartPeriod<AreaDataset>[]
   /** Headline label when no point is hovered. */
   title: string
-  /** Stack the series, overlap them from zero, or show each as a share of 100%. */
-  variant?: "stacked" | "overlap" | "percent"
+  /** Stack the series, or overlap them from zero. */
+  variant?: "stacked" | "overlap"
   /** Show a stat tile per series under the chart. */
   tiles?: boolean
   className?: string
@@ -65,8 +67,10 @@ export function AreaChartCard({
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [isolated, setIsolated] = useState<string | null>(null)
   const gradientPrefix = useId()
+  const reducedMotion = usePrefersReducedMotion()
 
   const period = periods.find((p) => p.id === periodId) ?? periods[0]
+  if (!period) return null
   const { series, points } = period.data
   const valueOf = (point: AreaPoint, key: string) => Number(point[key] ?? 0)
   const totalOf = (point: AreaPoint) =>
@@ -74,21 +78,15 @@ export function AreaChartCard({
       ? valueOf(point, series[0]?.key ?? "")
       : series.reduce((sum, s) => sum + valueOf(point, s.key), 0)
 
-  const half = Math.floor(points.length / 2)
   const grand = points.reduce((sum, p) => sum + totalOf(p), 0)
-  const firstHalf = points
-    .slice(0, half)
-    .reduce((sum, p) => sum + totalOf(p), 0)
-  const secondHalf = points
-    .slice(points.length - half)
-    .reduce((sum, p) => sum + totalOf(p), 0)
 
   const point = activeIndex !== null ? points[activeIndex] : null
   const headline = point ? totalOf(point) : grand
-  const delta =
-    point && activeIndex! > 0
+  const delta = point
+    ? activeIndex! > 0
       ? describeDelta(totalOf(point), totalOf(points[activeIndex! - 1]))
-      : describeDelta(secondHalf, firstHalf)
+      : null
+    : describeTrend(points.map(totalOf))
 
   const stackId = variant === "overlap" ? undefined : "a"
 
@@ -129,11 +127,11 @@ export function AreaChartCard({
         activeKey={isolated}
         onHover={setIsolated}
       />
-      <div className="min-h-0 w-full flex-1">
+      {/* The page offers the same numbers as a table for screen readers. */}
+      <div aria-hidden="true" className="min-h-0 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={points}
-            stackOffset={variant === "percent" ? "expand" : "none"}
             margin={{ top: 4, right: 6, bottom: 0, left: 0 }}
             onMouseMove={(state) => {
               const index = Number(state?.activeTooltipIndex)
@@ -168,11 +166,7 @@ export function AreaChartCard({
             <YAxis
               width={44}
               tickCount={4}
-              tickFormatter={(v: number) =>
-                variant === "percent"
-                  ? `${Math.round(v * 100)}%`
-                  : formatCompact(v)
-              }
+              tickFormatter={formatCompact}
               tickLine={false}
               axisLine={false}
               tick={AXIS_TICK}
@@ -205,7 +199,7 @@ export function AreaChartCard({
                     stroke: "var(--color-background-secondary-default)",
                     strokeWidth: 2,
                   }}
-                  isAnimationActive
+                  isAnimationActive={!reducedMotion}
                   animationDuration={450}
                 />
               )

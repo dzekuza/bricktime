@@ -553,7 +553,7 @@ export function Orders() {
         </TabsContent>
 
         <TabsContent value="missing-parts">
-          <MissingPartsPanel />
+          <MissingPartsPanel onResolved={() => void loadMissing()} />
         </TabsContent>
       </Tabs>
     </div>

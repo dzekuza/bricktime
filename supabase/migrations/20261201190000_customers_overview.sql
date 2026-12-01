@@ -12,7 +12,7 @@ merch as (
     lower(buyer_email) as email,
     max(buyer_name) as name,
     count(*) as merch_orders,
-    sum(amount) as merch_amount,
+    sum(amount) filter (where status not in ('cancelled', 'refunded')) as merch_amount,
     max(created_at) as last_at
   from public.merch_orders
   where buyer_email is not null
@@ -25,6 +25,8 @@ cards as (
     sum(amount_cents) as gift_cents,
     max(created_at) as last_at
   from public.gift_cards
+  -- A pending card was never paid for: it is neither a purchase nor a customer.
+  where status <> 'pending'
   group by 1
 ),
 rentals as (

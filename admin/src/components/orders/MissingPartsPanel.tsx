@@ -24,7 +24,12 @@ interface MissingPartRequest {
   productTitle: string
 }
 
-export function MissingPartsPanel() {
+interface MissingPartsPanelProps {
+  /** Called after a request is resolved, so the parent can refresh its pending count. */
+  onResolved?: () => void
+}
+
+export function MissingPartsPanel({ onResolved }: MissingPartsPanelProps) {
   const [items, setItems] = useState<MissingPartRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -68,13 +73,16 @@ export function MissingPartsPanel() {
 
   async function markResolved(id: string) {
     setResolving((prev) => new Set(prev).add(id))
-    await supabase
+    const { error } = await supabase
       .from('missing_part_requests')
       .update({ status: 'resolved' })
       .eq('id', id)
-    setItems((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: 'resolved' } : r))
-    )
+    if (!error) {
+      setItems((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, status: 'resolved' } : r))
+      )
+      onResolved?.()
+    }
     setResolving((prev) => {
       const next = new Set(prev)
       next.delete(id)

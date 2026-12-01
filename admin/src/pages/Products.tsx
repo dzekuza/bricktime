@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { useSearchParams } from "react-router-dom"
 import { toast } from "@/lib/toast"
 import {
@@ -66,6 +66,13 @@ export function Products() {
   const [params, setParams] = useSearchParams()
   const activeTab = params.get("tab") === "reviews" ? "reviews" : "sets"
   const [pendingReviews, setPendingReviews] = useState(0)
+  // The panel's count is newer than the initial head-count request once it has reported.
+  const hasPanelCount = useRef(false)
+
+  const handlePanelCount = useCallback((count: number) => {
+    hasPanelCount.current = true
+    setPendingReviews(count)
+  }, [])
 
   function handleTabChange(tab: string) {
     setParams(
@@ -85,7 +92,9 @@ export function Products() {
       .from("product_reviews")
       .select("id", { count: "exact", head: true })
       .eq("approved", false)
-      .then(({ count }) => setPendingReviews(count ?? 0))
+      .then(({ count }) => {
+        if (!hasPanelCount.current) setPendingReviews(count ?? 0)
+      })
   }, [])
 
   useEffect(() => {
@@ -561,7 +570,7 @@ export function Products() {
         </TabsContent>
 
         <TabsContent value="reviews">
-          <ReviewsPanel onPendingCountChange={setPendingReviews} />
+          <ReviewsPanel onPendingCountChange={handlePanelCount} />
         </TabsContent>
       </Tabs>
 

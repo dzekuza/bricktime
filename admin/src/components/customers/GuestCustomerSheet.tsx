@@ -1,4 +1,9 @@
 import { useEffect, useState } from "react"
+
+import {
+  ScrollFade,
+  useScrollFade,
+} from "@/components/foundations/scroll-fade/scroll-fade"
 import {
   Sheet,
   SheetContent,
@@ -39,6 +44,14 @@ function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, "\\$&")
 }
 
+// Same wording as the Gift Cards page; the database writes "used", and
+// "redeemed" is kept for older rows.
+function giftCardStatusLabel(status: string) {
+  if (status === "used" || status === "redeemed") return "Išnaudota"
+  if (status === "pending") return "Neapmokėta"
+  return status
+}
+
 export function GuestCustomerSheet({
   email,
   name,
@@ -46,12 +59,15 @@ export function GuestCustomerSheet({
   onOpenChange,
 }: GuestCustomerSheetProps) {
   const [purchases, setPurchases] = useState<GuestPurchases | null>(null)
+  const [hasFailed, setHasFailed] = useState(false)
+  const fade = useScrollFade()
 
   useEffect(() => {
     if (!email) return
     let isCancelled = false
     const pattern = escapeLike(email)
     setPurchases(null)
+    setHasFailed(false)
     Promise.all([
       supabase
         .from("merch_orders")
@@ -65,9 +81,14 @@ export function GuestCustomerSheet({
         .order("created_at", { ascending: false }),
     ]).then(([merch, cards]) => {
       if (isCancelled) return
-      if (merch.error) console.error("Guest merch failed:", merch.error.message)
-      if (cards.error)
-        console.error("Guest gift cards failed:", cards.error.message)
+      if (merch.error || cards.error) {
+        console.error(
+          "Guest purchases failed:",
+          merch.error?.message ?? cards.error?.message
+        )
+        setHasFailed(true)
+        return
+      }
       setPurchases({ merch: merch.data ?? [], giftCards: cards.data ?? [] })
     })
     return () => {
@@ -77,78 +98,92 @@ export function GuestCustomerSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex flex-col gap-6 overflow-y-auto sm:max-w-md">
+      <SheetContent className="flex flex-col gap-0 sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{name}</SheetTitle>
           <SheetDescription>{email} · Guest, no subscription</SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col gap-6 px-4 pb-6">
-          {purchases === null ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
-          ) : (
-            <>
-              <section className="flex flex-col gap-2">
-                <h3 className="text-sm font-semibold">Merch orders</h3>
-                {purchases.merch.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">None.</p>
-                ) : (
-                  purchases.merch.map((o) => (
-                    <div
-                      key={o.id}
-                      className="flex items-center justify-between gap-3 rounded-md border p-3"
-                    >
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-sm font-medium">
-                          {o.item_name}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {o.created_at.split("T")[0]}
-                        </span>
+        <div className="relative min-h-0 flex-1">
+          <div
+            onScroll={fade.onScroll}
+            className="flex h-full flex-col gap-6 overflow-y-auto px-4 pb-6"
+          >
+            {hasFailed ? (
+              <p className="text-sm text-muted-foreground">
+                Could not load this customer&apos;s purchases. Close the sheet
+                and try again.
+              </p>
+            ) : purchases === null ? (
+              <p className="text-sm text-muted-foreground">Loading…</p>
+            ) : (
+              <>
+                <section className="flex flex-col gap-2">
+                  <h3 className="text-sm font-semibold">Merch orders</h3>
+                  {purchases.merch.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">None.</p>
+                  ) : (
+                    purchases.merch.map((o) => (
+                      <div
+                        key={o.id}
+                        className="flex items-center justify-between gap-3 rounded-md border p-3"
+                      >
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-sm font-medium">
+                            {o.item_name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {o.created_at.split("T")[0]}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary" className="capitalize">
+                            {o.status}
+                          </Badge>
+                          <span className="text-sm tabular-nums">
+                            {formatEuro(Number(o.amount))}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="capitalize">
-                          {o.status}
-                        </Badge>
-                        <span className="text-sm tabular-nums">
-                          {formatEuro(Number(o.amount))}
-                        </span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </section>
+                    ))
+                  )}
+                </section>
 
-              <section className="flex flex-col gap-2">
-                <h3 className="text-sm font-semibold">Gift cards bought</h3>
-                {purchases.giftCards.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">None.</p>
-                ) : (
-                  purchases.giftCards.map((g) => (
-                    <div
-                      key={g.id}
-                      className="flex items-center justify-between gap-3 rounded-md border p-3"
-                    >
-                      <div className="flex flex-col gap-0.5">
-                        <span className="font-mono text-sm">{g.code}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {g.created_at.split("T")[0]}
-                        </span>
+                <section className="flex flex-col gap-2">
+                  <h3 className="text-sm font-semibold">Gift cards bought</h3>
+                  {purchases.giftCards.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">None.</p>
+                  ) : (
+                    purchases.giftCards.map((g) => (
+                      <div
+                        key={g.id}
+                        className="flex items-center justify-between gap-3 rounded-md border p-3"
+                      >
+                        <div className="flex flex-col gap-0.5">
+                          <span className="font-mono text-sm">{g.code}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {g.created_at.split("T")[0]}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary">
+                            {giftCardStatusLabel(g.status)}
+                          </Badge>
+                          <span className="text-sm tabular-nums">
+                            {formatEuro(g.amount_cents / 100)}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary" className="capitalize">
-                          {g.status}
-                        </Badge>
-                        <span className="text-sm tabular-nums">
-                          {formatEuro(g.amount_cents / 100)}
-                        </span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </section>
-            </>
-          )}
+                    ))
+                  )}
+                </section>
+              </>
+            )}
+          </div>
+          <ScrollFade
+            progress={fade.progress}
+            surfaceClassName="from-background"
+          />
         </div>
       </SheetContent>
     </Sheet>

@@ -68,7 +68,16 @@ export function CustomersOverviewTable({
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium">{row.original.name}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSelect(row.original)
+                }}
+                className="cursor-pointer rounded-sm text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                {row.original.name}
+              </button>
               <span className="text-xs text-muted-foreground">
                 {row.original.email}
               </span>
@@ -167,7 +176,7 @@ export function CustomersOverviewTable({
         size: 120,
       },
     ],
-    []
+    [onSelect]
   )
 
   return (

@@ -24,13 +24,28 @@ export function describeDelta(
   current: number,
   previous: number
 ): { label: string; color: ChipColor } {
-  if (previous === 0) return { label: "Nauja", color: "neutral" }
+  if (previous === 0) {
+    return current === 0
+      ? { label: "0%", color: "neutral" }
+      : { label: "Nauja", color: "neutral" }
+  }
   const rounded = Math.round(((current - previous) / previous) * 1000) / 10
   if (rounded === 0) return { label: "0%", color: "neutral" }
   return {
     label: `${rounded > 0 ? "+" : ""}${rounded}%`,
     color: rounded > 0 ? "lime" : "rose",
   }
+}
+
+/**
+ * Second half of a series against the first, compared as averages so an odd
+ * length loses no row. Null when there is nothing to compare.
+ */
+export function describeTrend(values: number[]) {
+  if (values.length < 2) return null
+  const mid = Math.ceil(values.length / 2)
+  const mean = (xs: number[]) => xs.reduce((sum, v) => sum + v, 0) / xs.length
+  return describeDelta(mean(values.slice(mid)), mean(values.slice(0, mid)))
 }
 
 /* ---------- colour ---------- */

@@ -24,10 +24,12 @@ import {
   type ChartPeriod,
   chartColor,
   describeDelta,
+  describeTrend,
   formatCompact,
   formatCount,
 } from "@/components/application/charts/chart-utils"
 
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { cx } from "@/utils/cx"
 
 /**
@@ -38,18 +40,28 @@ import { cx } from "@/utils/cx"
 
 export type ComboPoint = { label: string; bars: number; line: number }
 
-function PulseDot({ cx: x, cy: y }: { cx?: number; cy?: number }) {
+function PulseDot({
+  cx: x,
+  cy: y,
+  isAnimated,
+}: {
+  cx?: number
+  cy?: number
+  isAnimated: boolean
+}) {
   if (x === undefined || y === undefined) return null
   const color = chartColor(2, true)
   return (
     <g>
       <circle cx={x} cy={y} r={9} fill={color} opacity={0.2}>
-        <animate
-          attributeName="r"
-          values="5;10;5"
-          dur="1.6s"
-          repeatCount="indefinite"
-        />
+        {isAnimated && (
+          <animate
+            attributeName="r"
+            values="5;10;5"
+            dur="1.6s"
+            repeatCount="indefinite"
+          />
+        )}
       </circle>
       <circle
         cx={x}
@@ -85,8 +97,10 @@ export function ComboChartCard({
 }) {
   const [periodId, setPeriodId] = useState(periods[0]?.id ?? "")
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const reducedMotion = usePrefersReducedMotion()
 
   const period = periods.find((p) => p.id === periodId) ?? periods[0]
+  if (!period) return null
   const data = period.data
   const total = data.reduce((s, p) => s + p.bars, 0)
   const avgLine =
@@ -97,15 +111,11 @@ export function ComboChartCard({
   )
   const point = activeIndex !== null ? data[activeIndex] : null
   const prev = point && activeIndex! > 0 ? data[activeIndex! - 1] : null
-  const half = Math.floor(data.length / 2)
   const delta = point
     ? prev
       ? describeDelta(point.bars, prev.bars)
       : null
-    : describeDelta(
-        data.slice(data.length - half).reduce((s, p) => s + p.bars, 0),
-        data.slice(0, half).reduce((s, p) => s + p.bars, 0)
-      )
+    : describeTrend(data.map((p) => p.bars))
 
   return (
     <ChartCard
@@ -139,7 +149,8 @@ export function ComboChartCard({
           { key: "line", label: lineLabel, color: chartColor(2, true) },
         ]}
       />
-      <div className="min-h-0 w-full flex-1">
+      {/* The page offers the same numbers as a table for screen readers. */}
+      <div aria-hidden="true" className="min-h-0 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={data}
@@ -184,7 +195,7 @@ export function ComboChartCard({
               dataKey="bars"
               radius={[6, 6, 6, 6]}
               maxBarSize={28}
-              isAnimationActive
+              isAnimationActive={!reducedMotion}
               animationDuration={450}
             >
               {data.map((p, i) => (
@@ -205,8 +216,8 @@ export function ComboChartCard({
               stroke={chartColor(2, true)}
               strokeWidth={2.5}
               dot={false}
-              activeDot={<PulseDot />}
-              isAnimationActive
+              activeDot={<PulseDot isAnimated={!reducedMotion} />}
+              isAnimationActive={!reducedMotion}
               animationDuration={450}
             />
           </ComposedChart>

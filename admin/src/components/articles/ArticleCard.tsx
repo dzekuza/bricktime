@@ -14,9 +14,16 @@ interface ArticleCardProps {
   article: Article
   onEdit: (article: Article) => void
   onDelete: (article: Article) => void
+  /** Read-only admins can open the article but not change or delete it. */
+  canEdit: boolean
 }
 
-export function ArticleCard({ article, onEdit, onDelete }: ArticleCardProps) {
+export function ArticleCard({
+  article,
+  onEdit,
+  onDelete,
+  canEdit,
+}: ArticleCardProps) {
   const isPublished = article.status === "published"
 
   return (
@@ -83,19 +90,23 @@ export function ArticleCard({ article, onEdit, onDelete }: ArticleCardProps) {
               <ExternalLinkIcon className="size-4" />
             </IconButton>
           )}
-          <IconButton
-            label={`Edit ${article.title}`}
-            onClick={() => onEdit(article)}
-          >
-            <PencilIcon className="size-4" />
-          </IconButton>
-          <IconButton
-            label={`Delete ${article.title}`}
-            className="text-destructive hover:text-destructive"
-            onClick={() => onDelete(article)}
-          >
-            <Trash2Icon className="size-4" />
-          </IconButton>
+          {canEdit && (
+            <>
+              <IconButton
+                label={`Edit ${article.title}`}
+                onClick={() => onEdit(article)}
+              >
+                <PencilIcon className="size-4" />
+              </IconButton>
+              <IconButton
+                label={`Delete ${article.title}`}
+                className="text-destructive hover:text-destructive"
+                onClick={() => onDelete(article)}
+              >
+                <Trash2Icon className="size-4" />
+              </IconButton>
+            </>
+          )}
         </div>
       </div>
     </Card>

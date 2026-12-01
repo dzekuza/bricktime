@@ -144,15 +144,29 @@ export function ChartLegend({
             "flex items-center gap-1.5 transition-opacity duration-150",
             activeKey && activeKey !== item.key && "opacity-40"
           )}
-          onMouseEnter={() => onHover?.(item.key)}
-          onMouseLeave={() => onHover?.(null)}
         >
           <span
             aria-hidden
             className="size-2 shrink-0 rounded-full"
             style={{ background: item.color }}
           />
-          <dt>{item.label}</dt>
+          <dt>
+            {onHover ? (
+              <button
+                type="button"
+                aria-pressed={activeKey === item.key}
+                onMouseEnter={() => onHover(item.key)}
+                onMouseLeave={() => onHover(null)}
+                onFocus={() => onHover(item.key)}
+                onBlur={() => onHover(null)}
+                className="cursor-default rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                {item.label}
+              </button>
+            ) : (
+              item.label
+            )}
+          </dt>
         </div>
       ))}
     </dl>
