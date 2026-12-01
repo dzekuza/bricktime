@@ -1,0 +1,12 @@
+/* BoardUI tokens for the components under components/{base,application,foundations}.
+ * Imported before the shadcn theme in index.css so shadcn's --font-sans (Geist)
+ * still wins. globals.css is skipped on purpose: it re-imports Tailwind and
+ * overrides the shadow-* utilities every shadcn component uses. */
+@import "./theme.css";
+@import "./typography.css";
+
+@utility shadow-card {
+  &:where(.dark .shadow-card) {
+    --tw-shadow: var(--shadow-card);
+  }
+}

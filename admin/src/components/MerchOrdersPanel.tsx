@@ -3,7 +3,7 @@ import { SearchIcon } from "lucide-react"
 import type { ColumnDef } from "@tanstack/react-table"
 
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
 import { useQuerySearch } from "@/hooks/use-query-search"
 import { SearchInput } from "@/components/ui/search-input"
 import {
@@ -29,7 +29,6 @@ import {
   type MerchOrderPatch,
   type MerchOrderStatus,
 } from "@/lib/merch-orders"
-import { cn } from "@/lib/utils"
 
 interface OrderLine {
   order_id: string
@@ -234,11 +233,14 @@ export function MerchOrdersPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="To ship" value={toShip} isHighlighted={toShip > 0} />
-        <StatCard label="Shipped" value={shipped} />
-        <StatCard label="Revenue" value={`€${revenue.toFixed(2)}`} />
-      </div>
+      <StatCards
+        columns={3}
+        stats={[
+          { label: "To ship", value: String(toShip), valueColor: toShip > 0 ? "orange" : undefined },
+          { label: "Shipped", value: String(shipped) },
+          { label: "Revenue", value: `€${revenue.toFixed(2)}` },
+        ]}
+      />
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative max-w-sm min-w-[200px] flex-1">
@@ -308,35 +310,5 @@ export function MerchOrdersPanel() {
         onSave={(order, patch) => updateOrders([order.id], patch)}
       />
     </div>
-  )
-}
-
-function StatCard({
-  label,
-  value,
-  isHighlighted = false,
-}: {
-  label: string
-  value: number | string
-  isHighlighted?: boolean
-}) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div
-          className={cn(
-            "text-2xl font-bold",
-            isHighlighted && "text-amber-600"
-          )}
-        >
-          {value}
-        </div>
-      </CardContent>
-    </Card>
   )
 }

@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { Button } from '@/components/ui/button'
 import { SearchInput } from "@/components/ui/search-input"
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { StatCards } from '@/components/application/dashboard/stat-cards'
 import { supabase } from '@/lib/supabase'
 import { DataTable, SortableHeader } from '@/components/DataTable'
 
@@ -171,38 +171,14 @@ export function MissingParts() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-1 pt-4">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Total
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold">{items.length}</span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-1 pt-4">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Pending
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-amber-600">{pending}</span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-1 pt-4">
-            <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Resolved
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-green-600">{items.length - pending}</span>
-          </CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={3}
+        stats={[
+          { label: 'Total', value: String(items.length) },
+          { label: 'Pending', value: String(pending), valueColor: 'orange' },
+          { label: 'Resolved', value: String(items.length - pending), valueColor: 'lime' },
+        ]}
+      />
 
       <div className="relative max-w-sm">
         <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

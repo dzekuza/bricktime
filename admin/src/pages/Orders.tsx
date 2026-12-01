@@ -7,7 +7,7 @@ import { IconButton } from "@/components/ui/icon-button"
 import { useQuerySearch } from "@/hooks/use-query-search"
 import { SearchInput } from "@/components/ui/search-input"
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { StatCards } from '@/components/application/dashboard/stat-cards'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -388,44 +388,16 @@ export function Orders() {
 
         <TabsContent value="rentals" className="flex flex-col gap-6">
       {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Awaiting set</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={cn('text-2xl font-bold', awaitingSet > 0 && 'text-violet-600')}>{awaitingSet}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Active rentals</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold">{active}</div></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Overdue</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={cn('text-2xl font-bold', overdue > 0 && 'text-destructive')}>{overdue}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Pending returns</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={cn('text-2xl font-bold', pendingReturns > 0 && 'text-amber-600')}>{pendingReturns}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Courier to ship</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold">{courierToShip}</div></CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={5}
+        stats={[
+          { label: 'Awaiting set', value: String(awaitingSet), valueColor: awaitingSet > 0 ? 'purple' : undefined },
+          { label: 'Active rentals', value: String(active) },
+          { label: 'Overdue', value: String(overdue), valueColor: overdue > 0 ? 'rose' : undefined },
+          { label: 'Pending returns', value: String(pendingReturns), valueColor: pendingReturns > 0 ? 'orange' : undefined },
+          { label: 'Courier to ship', value: String(courierToShip) },
+        ]}
+      />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
