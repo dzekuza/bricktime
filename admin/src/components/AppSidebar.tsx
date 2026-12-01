@@ -20,6 +20,7 @@ import {
 import brickLogo from "@/assets/brick-logo.svg"
 import { NotificationsBell } from "@/components/notifications/NotificationsBell"
 import { useAuth } from "@/context/AuthContext"
+import { useNavBadges } from "@/hooks/use-nav-badges"
 import {
   Sidebar,
   SidebarContent,
@@ -29,6 +30,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -86,6 +88,7 @@ const navSecondary = [
 export function AppSidebar() {
   const { pathname } = useLocation()
   const { session, signOut } = useAuth()
+  const badges = useNavBadges(pathname)
 
   function isActive(to: string) {
     return to === "/" ? pathname === "/" : pathname.startsWith(to)
@@ -142,6 +145,16 @@ export function AppSidebar() {
                           <span>{item.label}</span>
                         </NavLink>
                       </SidebarMenuButton>
+                      {!isActive(item.to) && (badges[item.to] ?? 0) > 0 && (
+                        <SidebarMenuBadge className="bg-primary text-primary-foreground">
+                          <span className="sr-only">
+                            {badges[item.to]} new in {item.label}
+                          </span>
+                          <span aria-hidden="true">
+                            {badges[item.to] > 99 ? "99+" : badges[item.to]}
+                          </span>
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
