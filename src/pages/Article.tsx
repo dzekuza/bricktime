@@ -9,6 +9,7 @@ import NotFound from "@/pages/NotFound"
 import { useBreadcrumbLabel } from "@/contexts/BreadcrumbContext"
 import { supabase } from "@/lib/supabase"
 import {
+  LOAD_ERROR_TEXT,
   formatArticleDate,
   getArticlePath,
   type Article as ArticleRow,
@@ -22,20 +23,28 @@ export default function Article() {
   const [article, setArticle] = useState<ArticleRow | null | undefined>(
     undefined
   )
+  const [hasError, setHasError] = useState(false)
 
   useEffect(() => {
     let isCancelled = false
     setArticle(undefined)
+    setHasError(false)
+    const handleError = (error: unknown) => {
+      if (isCancelled) return
+      console.error("[articles] article query failed", error)
+      setHasError(true)
+    }
     supabase
       .from("articles")
       .select("*")
       .eq("slug", slug)
       .maybeSingle()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) return handleError(error)
         if (isCancelled) return
         setArticle(data)
         setLabel(data?.title ?? null)
-      })
+      }, handleError)
     return () => {
       isCancelled = true
       setLabel(null)
@@ -46,6 +55,20 @@ export default function Article() {
     () => (article ? DOMPurify.sanitize(article.body) : ""),
     [article]
   )
+
+  // A failed request is not a missing article: no 404, and nothing to index.
+  if (hasError) {
+    return (
+      <>
+        <Seo title="Straipsnis" path={`/straipsniai/${slug}`} noindex />
+        <Nav />
+        <main className="mx-auto max-w-[820px] px-4 py-20 text-ink md:px-7">
+          <p className="text-[17px] text-ink/65">{LOAD_ERROR_TEXT}</p>
+        </main>
+        <Footer />
+      </>
+    )
+  }
 
   if (article === null) return <NotFound />
 

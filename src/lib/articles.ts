@@ -12,6 +12,9 @@ export const ARTICLE_SUMMARY_COLUMNS =
 
 export const ARTICLES_PATH = "/straipsniai"
 
+export const LOAD_ERROR_TEXT =
+  "Nepavyko įkelti straipsnių – pabandyk perkrauti puslapį."
+
 export const getArticlePath = (slug: string) => `${ARTICLES_PATH}/${slug}`
 
 const DATE_FORMAT = new Intl.DateTimeFormat("lt-LT", {
