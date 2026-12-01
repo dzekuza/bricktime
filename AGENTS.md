@@ -22,9 +22,14 @@ pnpm format       # prettier --write
 
 ## Service model
 
-LEGO rental subscription. Users pick a tier (Nano → Mega) giving a monthly **€ budget**, claim
-catalog products (`/archive`) within budget, hold multiple at once (Σ value ≤ budget), and **return**
-to free up budget. Products are tier-gated. Copy is **Lithuanian** — match tone, don't translate to English.
+LEGO rental subscription. Users pick a plan that gives a monthly **Briksiai** (points) budget, claim
+catalog sets (`/rinkiniai`; `/archive` redirects there) whose Briksiai value fits the budget, hold several at once
+(Σ value ≤ budget), and **return** them to free up budget. Products are plan-gated.
+Plans (DB enum `plan_tier` → display name, price per live `/prenumerata` on 2026-12-01): `mystery_s` Mystery Box
+Mėgėjams €19.99 · `nano` Mėgėjas €24.99 · `mystery_m` Mystery Box Kūrėjams €29.99 · `mini` Kūrėjas €34.99 ·
+`standard` Meistras €49.99 · `mega` Legenda €79.99 (door delivery included). `pro` is a leftover enum value with no
+plan row. Display names live in `src/lib/subscription-branding.ts` — don't call plans "Nano → Mega" in copy.
+Copy is **Lithuanian** — match tone, don't translate to English.
 
 ## Data & backend
 
@@ -39,3 +44,11 @@ Bold brutalist "brick" look, light-mode only. Tokens/classes in `src/index.css`:
 `font-mono` JetBrains), component classes `brick-card`, `brick-card-hover`, `brick-hover-sm`, `label-mono`,
 `heading-display`, `text-d-*` scale, `studs-*`. Never hardcode colors/radii/fonts. GSAP owns inline
 `boxShadow`/animated `transform` — use the `brick-*` hover classes for lift, not className shadows.
+
+## SEO
+
+- Live domain: `bricktime.lt` (LT market, Lithuanian copy).
+- OpenSEO project: `Bricks` — id `b62153bf-ac38-4332-bafe-cf011bb7b3bc` (https://app.openseo.so/p/b62153bf-ac38-4332-bafe-cf011bb7b3bc).
+- seo.gvozdovic.com client slug: `bricktime` (plan, kanban, audits, blog posts).
+- SEO work goes through the `seo-growth-agent`; it reads `SEO-CONTEXT.md` in this folder first.
+- Vite SPA: check rendered HTML, meta tags and the sitemap in the live build, not just the source.

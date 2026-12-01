@@ -1,11 +1,125 @@
 ---
 tags: [meta, changelog]
-updated: 2026-11-22
+updated: 2026-12-01
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
+
+## 2026-12-01 — architecture docs sync (`d62de39` → `bc6d7b6`)
+
+- **Docs:** [[codebase-map]] admin articles writer (`bbed73b`), `articles_slug_format` check and safe-slug guards in `postbuild-seo.mjs` (`bc6d7b6`), Articles rows no longer branch-only (PR #216 `a35429c`); [[deepening-candidates]] #18 (slug rule in three places).
+
+## 2026-12-01 — architecture docs sync (`8a614f3` → `d62de39`)
+
+- **Docs:** [[codebase-map]] Articles and SEO rows: `LOAD_ERROR_TEXT`, `useArticles` `hasError`, strict articles fetch in `postbuild-seo.mjs`, `/straipsniai/:slug` SPA rewrite.
+
+## 2026-12-01 — architecture docs sync (`a0b1a47` → `8a614f3`)
+
+- **Docs:** [[codebase-map]] synced to `8a614f3` (branch `fix/courier-fee-and-t2t-returns`, forked from `85860f3`, behind `origin/main`): articles blog rows under Pages, SEO and Database; [[data-flow]] lists `articles`.
+
+## 2026-12-01 — articles (blog)
+
+- **Added:** `articles` table + `/straipsniai` list and `/straipsniai/<title-slug>` pages, landing teaser section, sitemap/prerender entries. Table live (migrations `20261201002121`, `20261201002125`); code uncommitted.
+
+## 2026-11-30 — architecture docs sync (`4ac4f30` → `a0b1a47`)
+
+- **Docs:** [[codebase-map]] thirteenth sync note and store-rules migration note; [[decisions-from-chat]] agreed store terms row. Only code change: data-only migration `20261130220000`.
+
+## 2026-11-30 — store rules match agreed terms (PR #214, `d75ec5f`)
+
+- **Content:** store rules 4.5, 4.6, 5.7, 5.8, 5.11 rewritten to the agreed gift card and plan change terms (migration `20261130220000`).
+
+## 2026-11-30 — Telegram admin alerts as image cards (PR #213, `ef8e785`)
+
+- **Backend:** admin alerts render as branded PNG cards and go to Telegram via `sendPhoto`; text fallbacks kept.
+
+## 2026-11-30 — architecture docs sync to `4ac4f30`
+
+- **Docs:** [[codebase-map]] synced to `4ac4f30` (branch `feat/telegram-image-alerts`): consent gating merged as PR #212 (`c96413d`, same code as `e9881a6`); Telegram admin alerts as PNG cards (`alert-card.ts`, `formatAlertCard`, `sendPhoto`) branch-only. Also [[integrations]], [[environment-variables]] (`SITE_URL`), [[deepening-candidates]] #4.
+
+## 2026-11-30 — gift card balance (PR #210, `ca6b5d8`)
+
+- **Backend:** `gift_cards.balance_cents`, ledger `gift_card_transactions`, `spend_gift_card` / `refund_gift_card_spend` / `get_my_gift_cards` (migration `20261130150000`); checkouts, plan change and renewals (`invoice.created`) spend the balance.
+- **Frontend:** account gift card tile shows the balance.
+
+## 2026-11-30 — architecture docs sync to `e9881a6`
+
+- **Docs:** [[codebase-map]] synced to `e9881a6` (branch `fix/consent-gate-trackers`): PRs #209, #210, #211 now in HEAD, branch-only caveats lifted; tracker gating (GTM + Omnisend web loaded after consent from `analytics.ts`); gift card list via `get_my_gift_cards`. Also [[data-flow]], [[integrations]], [[environment-variables]], [[deepening-candidates]] #13/#17.
+
+## 2026-11-30 — architecture docs sync to `12cda3f`
+
+- **Docs:** [[codebase-map]] synced to `12cda3f` (branch `fix/release-date-rental-guard`): `apply_member_rental_rules` now refuses rentals before `release_date` (early access kept); `account_exists` rows flagged branch-only. [[data-flow]], [[deepening-candidates]] #13 update.
+
+## 2026-11-30 — architecture docs sync to `4e558c2`
+
+- **Docs:** [[codebase-map]] synced to `4e558c2` (branch `feat/reset-account-not-found`): RPC `account_exists` + `AuthForm` reset check; missing-parts note now in HEAD (`66efc54`); gift card balance rows flagged as branch-only (PR #210 not in HEAD). [[data-flow]], [[deepening-candidates]] #16 file note.
+
+## 2026-11-30 — architecture docs sync to `793ff1f`
+
+- **Docs:** [[codebase-map]] synced to `793ff1f` (branch `feat/gift-card-balance`): gift card balance (migration `20261130150000`, RPCs `spend_gift_card` / `refund_gift_card_spend` / `get_my_gift_cards`, webhook `invoice.created`); [[integrations]], [[data-flow]], [[deepening-candidates]] #17.
+
+## 2026-11-30 — architecture docs sync to `ac8b9e5`
+
+- **Docs:** [[codebase-map]] synced to `ac8b9e5` (branch `feat/missing-parts-charge`): store rules migration now in HEAD via `b0b5ab8`; note on the admin "Missing parts" penalty writer; [[deepening-candidates]] #16 added.
+
+## 2026-11-30 — architecture docs sync to `fd6f495`
+
+- **Docs:** [[codebase-map]] synced to `fd6f495` (branch `feat/discount-code-scope`): discount code scope (`coupons.applies_to_*`, `couponAppliesTo` in both runtimes); [[deepening-candidates]] #15 added; [[decisions-from-chat]] one row.
+
+## 2026-11-30 — architecture docs sync to `c1d774d`
+
+- **Docs:** [[codebase-map]] synced from `0969447` to `c1d774d`: release gating from PR #203 (`isProductReleased`, `useSubscriberPlan`) marked as in HEAD, store rules data migration `20261130130000_store_rules_lawyer_text.sql`; [[deepening-candidates]] #13 updated.
+
+## 2026-11-30 — store rules with the lawyers' text (PR #206, `b0b5ab8`)
+
+- **Content:** `legal_pages.store_rules` replaced by `El. parduotuvės taisyklės_BRICKTIME.docx` verbatim, one paragraph per numbered point (migration `20261130130000_store_rules_lawyer_text.sql`).
+
+## 2026-11-30 — architecture docs sync to `0969447`
+
+- **Docs:** [[codebase-map]] synced from `e7bc43d` to `0969447`: `LegalParagraph` (legal pages list rendering), privacy intro hidden when empty, data migration `20261130120000_privacy_policy_lawyer_text.sql`.
+
+## 2026-11-30 — privacy policy with the lawyers' text (PR #205, `30eaa15`)
+
+- **Content:** `legal_pages.privacy_policy` replaced by `Privatumo politika_BRICKTIME.docx` verbatim (migration `20261130120000_privacy_policy_lawyer_text.sql`); cookie tables the lawyers left as XXXX filled from the site's real cookies.
+- **Frontend:** `LegalParagraph` renders a body paragraph of "• " lines as a list (both legal pages); privacy intro hidden when empty.
+
+## 2026-11-30 — architecture docs sync to `e7bc43d`
+
+- **Docs:** `codebase-map` (newsletter subscribe moved from `AuthForm` to `AuthContext` after email confirmation; `omnisend-subscribe` reads the session and stamps `newsletter_synced_at`), `environment-variables`, `deepening-candidates` #14 update.
+
+## 2026-11-30 — architecture docs sync to `6e3fecc`
+
+- **Docs:** `codebase-map` (newsletter opt-in: `NewsletterOptIn`, `AuthForm`, `omnisend-subscribe` `source`; `c4569a8` rows marked branch-only), `integrations`, `environment-variables`, `deepening-candidates` #13 update and #14.
+
+## 2026-11-30 — architecture docs sync to `c4569a8`
+
+- **Docs:** `codebase-map` (`useSubscriberPlan`, `isProductReleased`, release-gating note), `deepening-candidates` #13 (release gating in five callers, two rules).
+
+## 2026-11-26 — architecture docs sync to `a40a368`
+
+- **Docs:** `codebase-map` (`MERCH_COURIER_FEE`/`_CENTS` €5, `HOME_DELIVERY_MONTHLY_FEE`/`HOME_DELIVERY_FEE_CENTS` €10/month, cookie banner, "Naujiena" badge, line refs), `integrations`, `data-flow`, `decisions-from-chat`, `deepening-candidates` #12.
+
+## 2026-11-26 — architecture docs sync to `41dd4a0`
+
+- **Docs:** `codebase-map` (courier fee constants, `COURIER_FEE_CENTS` row, T2T return-label row, `_shared/lpexpress.ts` line numbers, branch-divergence note), `integrations` (`LP_RETURN_TERMINAL_ID`), `deepening-candidates` #12.
+
+## 2026-11-24 — architecture docs sync to `1f5986c`
+
+- **Docs:** `synced_commit` only; the sole code change is a Tailwind alignment tweak in `Checkout.tsx` (`38cae7e`, `items-start` to `items-center`), no module or interface change.
+
+## 2026-11-24 — architecture docs sync to `aabc136`
+
+- **Docs:** `synced_commit` only; the sole code change is a Gvozdovic Studios credit link in `Footer.tsx`.
+
+## 2026-11-24 — architecture docs sync to `b67c533`
+
+- **Docs:** `codebase-map` app-shell note on the blocking cookie banner; `synced_commit` `b67c533`.
+
+## 2026-11-24 — architecture docs sync to `7e8286f`
+
+- **Docs:** `codebase-map` (routes, cart/wallet/slug note, `_shared` rows, admin-only functions, migrations), `integrations`, `environment-variables`, `deepening-candidates` (#10, #11). `admin/` app and chats not read on this automated run.
 
 ## 2026-11-23 — Apple Pay / Google Pay button (PR #177)
 

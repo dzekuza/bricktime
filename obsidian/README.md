@@ -1,6 +1,6 @@
 ---
 tags: [moc, home]
-updated: 2026-11-19
+updated: 2026-12-01
 ---
 
 # 🧠 bricks — Project Brain
@@ -25,7 +25,7 @@ and AI agents (Claude Code, Cursor).
 - [[folder-structure]] — where everything lives and what belongs where
 - [[data-flow]] — how state and data move through the app
 - [[environment-variables]] — config & secrets handling
-- [[codebase-map]] — modules, functions, routes, edge functions, RPCs
+- [[codebase-map]] — modules, functions, routes, edge functions, RPCs (synced to `bc6d7b6`, 2026-12-01)
 - [[integrations]] — Stripe, LP Express, Omnisend, Meta WhatsApp, Supabase, GA4, webhooks
 - [[deepening-candidates]] — architectural friction (no solutions)
 - [[decisions-from-chat]] — dated decisions from chats and tasks
