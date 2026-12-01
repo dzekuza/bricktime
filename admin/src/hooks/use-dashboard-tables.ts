@@ -92,7 +92,7 @@ export function useDashboardTables(): DashboardTables {
         }
         if (s.status === "active") {
           row.active += 1
-          row.monthlyRevenue += getMonthlyRevenue(s, pricing)
+          row.monthlyRevenue += pricing ? getMonthlyRevenue(s, pricing) : 0
         } else {
           row.paused += 1
         }

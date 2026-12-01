@@ -590,8 +590,8 @@ export default function Checkout() {
   async function createWalletSession(): Promise<string> {
     const origin = window.location.origin
     const returnUrl = productId
-      ? `${origin}/apmokejimas?product=${productId}&success=true&plan=${requiredTier.key}`
-      : `${origin}/paskyra?plan_changed=true&plan=${requiredTier.key}`
+      ? `${origin}/apmokejimas?product=${productId}&success=true&session_id={CHECKOUT_SESSION_ID}&plan=${requiredTier.key}`
+      : `${origin}/paskyra?plan_changed=true&session_id={CHECKOUT_SESSION_ID}&plan=${requiredTier.key}`
     const { data, error } = await supabase.functions.invoke("create-checkout", {
       body: {
         planKey: requiredTier.key,
@@ -649,8 +649,8 @@ export default function Checkout() {
     // A plan-only checkout has no product to continue with, so it ends on the
     // account page, which waits for the webhook before showing the new plan.
     const successUrl = productId
-      ? `${origin}/apmokejimas?product=${productId}&success=true&plan=${requiredTier.key}`
-      : `${origin}/paskyra?plan_changed=true&plan=${requiredTier.key}`
+      ? `${origin}/apmokejimas?product=${productId}&success=true&session_id={CHECKOUT_SESSION_ID}&plan=${requiredTier.key}`
+      : `${origin}/paskyra?plan_changed=true&session_id={CHECKOUT_SESSION_ID}&plan=${requiredTier.key}`
 
     // A member's existing subscription is swapped in place. A new Checkout
     // Session would start a second subscription and bill both.

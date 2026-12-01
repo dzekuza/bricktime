@@ -3,23 +3,22 @@ import { supabase } from "@/lib/supabase"
 // The plans table is what the storefront and Stripe checkout charge from, so
 // the admin must read prices here instead of keeping its own copy.
 export async function fetchPlanPrices(): Promise<Record<string, number>> {
-  const { data, error } = await supabase.from("plans").select("id, price")
-  if (error) {
-    console.error("Plan prices failed to load:", error.message)
-    return {}
-  }
-  return Object.fromEntries(data.map((p) => [p.id, Number(p.price)]))
+  const pricing = await fetchPlanPricing()
+  return Object.fromEntries(
+    Object.entries(pricing ?? {}).map(([id, p]) => [id, p.monthly])
+  )
 }
 
 export type PlanPricing = Record<string, { monthly: number; annual: number }>
 
-export async function fetchPlanPricing(): Promise<PlanPricing> {
+/** `null` when the plans can't be read, so callers don't show €0 as revenue. */
+export async function fetchPlanPricing(): Promise<PlanPricing | null> {
   const { data, error } = await supabase
     .from("plans")
     .select("id, price, annual_price")
   if (error) {
     console.error("Plan prices failed to load:", error.message)
-    return {}
+    return null
   }
   return Object.fromEntries(
     data.map((p) => [
@@ -55,4 +54,8 @@ function isAnnual(sub: BilledSubscriber): boolean {
       new Date(sub.current_period_start).getTime()) /
     86_400_000
   return days > ANNUAL_MIN_DAYS
+}
+
+export function formatEuro(amount: number): string {
+  return `€${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }

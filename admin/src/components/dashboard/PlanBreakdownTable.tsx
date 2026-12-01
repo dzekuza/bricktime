@@ -5,6 +5,7 @@ import { DataTable } from "@/components/DataTable"
 import { TableSection } from "@/components/TableSection"
 import { Badge } from "@/components/ui/badge"
 import { planColors, planLabels } from "@/data/subscribers"
+import { formatEuro } from "@/lib/plan-prices"
 import type { PlanBreakdownRow } from "@/hooks/use-dashboard-tables"
 import { cn } from "@/lib/utils"
 
@@ -30,7 +31,7 @@ export function PlanBreakdownTable({ plans, loading }: PlanBreakdownTableProps) 
       {
         accessorKey: "monthlyRevenue",
         header: "Revenue / month",
-        cell: ({ row }) => `€${row.original.monthlyRevenue.toFixed(2)}`,
+        cell: ({ row }) => formatEuro(row.original.monthlyRevenue),
       },
     ],
     []

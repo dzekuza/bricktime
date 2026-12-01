@@ -3,7 +3,7 @@ import { PackageIcon, UsersIcon, CreditCardIcon, TrendingUpIcon } from 'lucide-r
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { supabase } from '@/lib/supabase'
-import { fetchPlanPricing, getMonthlyRevenue } from '@/lib/plan-prices'
+import { fetchPlanPricing, formatEuro, getMonthlyRevenue } from '@/lib/plan-prices'
 import { PlanBreakdownTable } from '@/components/dashboard/PlanBreakdownTable'
 import { RecentCustomersTable } from '@/components/dashboard/RecentCustomersTable'
 import { RecentOrdersTable } from '@/components/dashboard/RecentOrdersTable'
@@ -54,7 +54,9 @@ export function Dashboard() {
         fetchPlanPricing(),
       ])
 
-      const mrr = (activeSubs ?? []).reduce((sum, s) => sum + getMonthlyRevenue(s, planPricing), 0)
+      const mrr = planPricing
+        ? (activeSubs ?? []).reduce((sum, s) => sum + getMonthlyRevenue(s, planPricing), 0)
+        : null
       const ratings = (ratedProducts ?? [])
         .map((p) => parseFloat(p.rating ?? '0'))
         .filter((r) => r > 0)
@@ -65,7 +67,7 @@ export function Dashboard() {
       setStats([
         { label: 'Total Products', value: String(productCount ?? 0), change: '', icon: PackageIcon },
         { label: 'Active Subscribers', value: (activeSubs?.length ?? 0).toLocaleString(), change: '', icon: UsersIcon },
-        { label: 'Monthly Revenue', value: `€${mrr.toFixed(2)}`, change: '', icon: CreditCardIcon },
+        { label: 'Monthly Revenue', value: mrr === null ? '—' : formatEuro(mrr), change: '', icon: CreditCardIcon },
         { label: 'Avg. Rating', value: avgRating, change: 'Across all sets', icon: TrendingUpIcon },
       ])
     }

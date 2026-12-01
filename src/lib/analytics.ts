@@ -26,6 +26,7 @@ let gaLoaded = false
 // consent provider's effect runs). Sent once GA loads; dropped if it never
 // does, so nothing reaches Google without consent.
 const pendingGaEvents: [string, Record<string, unknown> | undefined][] = []
+const pendingPixelEvents: [string, Record<string, unknown> | undefined][] = []
 let pixelLoaded = false
 let gtmLoaded = false
 let omnisendLoaded = false
@@ -71,6 +72,9 @@ export function loadMetaPixel() {
 
   window.fbq("init", META_PIXEL_ID)
   window.fbq("track", "PageView")
+  for (const [name, params] of pendingPixelEvents.splice(0)) {
+    window.fbq("trackCustom", name, params)
+  }
 }
 
 export function loadGoogleTagManager() {
@@ -112,4 +116,5 @@ export function trackEvent(name: string, params?: Record<string, unknown>) {
   if (gaLoaded) window.gtag?.("event", name, params)
   else pendingGaEvents.push([name, params])
   if (pixelLoaded) window.fbq?.("trackCustom", name, params)
+  else pendingPixelEvents.push([name, params])
 }

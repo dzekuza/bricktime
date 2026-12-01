@@ -4,7 +4,8 @@ import { useLocation } from "react-router-dom"
 import { trackEvent } from "@/lib/analytics"
 
 type Purchase = {
-  transactionId: string
+  // Stripe's Checkout Session id when the return URL has one.
+  transactionId: string | null
   item: string
   value?: number
 }
@@ -18,11 +19,13 @@ export function usePurchaseTracking() {
     const purchase = getPurchase(pathname, new URLSearchParams(search))
     if (!purchase) return
     // A reload of the thank-you page is the same order, not a second one.
-    const key = `ga-purchase:${purchase.transactionId}`
+    const key = `ga-purchase:${pathname}${search}`
     if (sessionStorage.getItem(key)) return
     sessionStorage.setItem(key, "1")
     trackEvent("purchase", {
-      transaction_id: purchase.transactionId,
+      // GA4 drops purchases that repeat a transaction_id, so a return without
+      // a session id (a plan change swapped in place) gets a fresh one.
+      transaction_id: purchase.transactionId ?? crypto.randomUUID(),
       currency: "EUR",
       ...(purchase.value !== undefined && { value: purchase.value }),
       items: [{ item_id: purchase.item, item_name: purchase.item }],
@@ -35,27 +38,30 @@ function getPurchase(
   params: URLSearchParams
 ): Purchase | null {
   const plan = params.get("plan")
-  const sessionId = params.get("session_id")
+  // An in-place plan change returns without Stripe filling the placeholder.
+  const rawSessionId = params.get("session_id")
+  const sessionId = rawSessionId && !rawSessionId.includes("{") ? rawSessionId : null
 
   if (
     (pathname === "/prenumerata" || pathname === "/apmokejimas") &&
     params.get("success") === "true" &&
     plan
   ) {
-    return { transactionId: `plan-${plan}-${pathname}`, item: `plan:${plan}` }
+    return { transactionId: sessionId, item: `plan:${plan}` }
   }
   if (pathname === "/paskyra" && params.get("plan_changed") === "true" && plan) {
-    return { transactionId: `plan-${plan}-change`, item: `plan:${plan}` }
+    return { transactionId: sessionId, item: `plan:${plan}` }
   }
   if (pathname === "/merch/aciu" && sessionId) {
     return { transactionId: sessionId, item: "merch" }
   }
   if (pathname === "/dovanu-kuponas" && params.get("payment") === "success") {
-    const amount = Number(params.get("amount"))
+    // `amount` is in cents.
+    const amountCents = Number(params.get("amount"))
     return {
-      transactionId: params.get("session") ?? params.get("code") ?? "gift-card",
+      transactionId: params.get("session") ?? params.get("code"),
       item: "gift_card",
-      ...(amount > 0 && { value: amount }),
+      ...(amountCents > 0 && { value: amountCents / 100 }),
     }
   }
   if (params.get("courier_paid") === "true" && sessionId) {
