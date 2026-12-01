@@ -17,6 +17,7 @@ import {
 } from "@/components/merch/MerchDelivery"
 import { MERCH_CART_MAX_QUANTITY } from "@/contexts/MerchCartContext"
 import { useAuth } from "@/hooks/useAuth"
+import { hasFreeMerchCourier } from "@/lib/courier"
 import { useMerchCart } from "@/hooks/useMerchCart"
 import { useSavedTerminal } from "@/hooks/useSavedTerminal"
 import { readFunctionError } from "@/lib/function-error"
@@ -33,7 +34,8 @@ type CartRow = {
 
 /** The merch half of the cart page: paid for through Stripe. */
 export function MerchCartSection() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+  const isCourierFree = hasFreeMerchCourier(profile)
   const { lines, setQuantity, removeLine } = useMerchCart()
   const [items, setItems] = useState<Record<string, MerchItem> | null>(null)
   const [deliveryMethod, setDeliveryMethod] =
@@ -124,7 +126,9 @@ export function MerchCartSection() {
     applied?.subtotalCents === subtotalCents ? applied.code : null
   const discountCents = Math.min(activeCode?.amountOffCents ?? 0, subtotalCents)
   const shippingCents =
-    deliveryMethod === "courier" ? MERCH_COURIER_FEE * 100 : 0
+    deliveryMethod === "courier" && !isCourierFree
+      ? MERCH_COURIER_FEE * 100
+      : 0
   const totalCents = subtotalCents - discountCents + shippingCents
   const isDeliveryReady = deliveryMethod === "courier" || terminal !== null
   const canCheckout =
@@ -219,6 +223,7 @@ export function MerchCartSection() {
               onMethodChange={setDeliveryMethod}
               terminal={terminal}
               onTerminalChange={setTerminal}
+              isCourierFree={isCourierFree}
             />
             <MerchDiscountCode
               priceCents={subtotalCents}
