@@ -8,6 +8,7 @@ import { Dashboard } from "@/pages/Dashboard"
 import { Analytics } from "@/pages/Analytics"
 import { Products } from "@/pages/Products"
 import { Content } from "@/pages/Content"
+import { Articles } from "@/pages/Articles"
 import { Subscribers } from "@/pages/Subscribers"
 import { Plans } from "@/pages/Plans"
 import { Orders } from "@/pages/Orders"
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/products" element={<Products />} />
               <Route path="/content" element={<Content />} />
+              <Route path="/articles" element={<Articles />} />
               <Route path="/subscribers" element={<Subscribers />} />
               <Route path="/plans" element={<Plans />} />
               <Route path="/orders" element={<Orders />} />
