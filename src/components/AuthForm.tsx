@@ -2,6 +2,7 @@ import { useState } from "react"
 import { EyeIcon, EyeOffIcon } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { translateAuthError } from "@/lib/auth-errors"
+import { trackEvent } from "@/lib/analytics"
 import { NewsletterOptIn } from "@/components/NewsletterOptIn"
 
 export function AuthForm({ onClose }: { onClose: () => void }) {
@@ -80,6 +81,7 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
       } else {
         // The newsletter subscription itself happens on the first sign-in
         // after the email is confirmed (see AuthContext).
+        trackEvent("sign_up", { method: "email" })
         setLoading(false)
         setSuccess(
           "Paskyra sukurta! Atidaryk gautą laišką ir paspausk patvirtinimo nuorodą – tada galėsi prisijungti."

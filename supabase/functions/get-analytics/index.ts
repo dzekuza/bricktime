@@ -85,7 +85,8 @@ async function fetchGa4(accessToken: string, propertyId: string, startDate: stri
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         dateRanges: [{ startDate, endDate }],
-        metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "conversions" }],
+        // `conversions` was renamed `keyEvents` in GA4 (2024).
+        metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "keyEvents" }],
       }),
     }
   )

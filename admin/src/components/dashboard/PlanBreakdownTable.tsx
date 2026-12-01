@@ -30,7 +30,7 @@ export function PlanBreakdownTable({ plans, loading }: PlanBreakdownTableProps) 
       {
         accessorKey: "monthlyRevenue",
         header: "Revenue / month",
-        cell: ({ row }) => `€${row.original.monthlyRevenue.toLocaleString()}`,
+        cell: ({ row }) => `€${row.original.monthlyRevenue.toFixed(2)}`,
       },
     ],
     []

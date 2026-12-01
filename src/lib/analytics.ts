@@ -22,6 +22,10 @@ declare global {
 }
 
 let gaLoaded = false
+// Events fired before GA loads (e.g. on the page Stripe returns to, before the
+// consent provider's effect runs). Sent once GA loads; dropped if it never
+// does, so nothing reaches Google without consent.
+const pendingGaEvents: [string, Record<string, unknown> | undefined][] = []
 let pixelLoaded = false
 let gtmLoaded = false
 let omnisendLoaded = false
@@ -41,6 +45,9 @@ export function loadGoogleAnalytics() {
   }
   window.gtag("js", new Date())
   window.gtag("config", GA_MEASUREMENT_ID)
+  for (const [name, params] of pendingGaEvents.splice(0)) {
+    window.gtag("event", name, params)
+  }
 }
 
 export function loadMetaPixel() {
@@ -103,5 +110,6 @@ export function trackPageview(path: string) {
 
 export function trackEvent(name: string, params?: Record<string, unknown>) {
   if (gaLoaded) window.gtag?.("event", name, params)
+  else pendingGaEvents.push([name, params])
   if (pixelLoaded) window.fbq?.("trackCustom", name, params)
 }
