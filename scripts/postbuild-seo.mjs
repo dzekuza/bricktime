@@ -80,8 +80,16 @@ const STATIC_ROUTES = [
   {
     path: "/merch",
     title: "Merch",
-    description: "Brick Time apranga – džemperiai ir marškinėliai LEGO® fanams.",
+    description:
+      "Brick Time apranga – džemperiai ir marškinėliai LEGO® fanams.",
     priority: "0.5",
+  },
+  {
+    path: "/straipsniai",
+    title: "Straipsniai",
+    description:
+      "Brick Time tinklaraštis – patarimai, kaip rinktis LEGO® rinkinius, konstravimo idėjos ir naujienos apie prenumeratą.",
+    priority: "0.6",
   },
   {
     path: "/bendruomene",
@@ -120,6 +128,7 @@ const NAV_LINKS = [
   ["/pristatymas", "Pristatymas"],
   ["/grazinimai", "Grąžinimai"],
   ["/apie", "Apie mus"],
+  ["/straipsniai", "Straipsniai"],
 ]
 
 const escapeHtml = (value) =>
@@ -130,13 +139,26 @@ const escapeHtml = (value) =>
     .replaceAll('"', "&quot;")
 
 const truncate = (value, max) => {
-  const text = String(value ?? "").replace(/\s+/g, " ").trim()
+  const text = String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
 }
 
-function buildHead({ title, description, urlPath, image, noindex, jsonLd }) {
+function buildHead({
+  title,
+  description,
+  urlPath,
+  image,
+  noindex,
+  jsonLd,
+  ogType = "website",
+}) {
   const url = `${SITE_URL}${urlPath}`
-  const fullTitle = title === SITE_NAME || title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`
+  const fullTitle =
+    title === SITE_NAME || title.includes(SITE_NAME)
+      ? title
+      : `${title} | ${SITE_NAME}`
   const t = escapeHtml(fullTitle)
   const d = escapeHtml(description)
   return [
@@ -144,7 +166,7 @@ function buildHead({ title, description, urlPath, image, noindex, jsonLd }) {
     `<meta data-prerender="true" name="description" content="${d}" />`,
     `<link data-prerender="true" rel="canonical" href="${escapeHtml(url)}" />`,
     `<meta data-prerender="true" name="robots" content="${noindex ? "noindex, nofollow" : "index, follow"}" />`,
-    `<meta data-prerender="true" property="og:type" content="website" />`,
+    `<meta data-prerender="true" property="og:type" content="${ogType}" />`,
     `<meta data-prerender="true" property="og:site_name" content="${SITE_NAME}" />`,
     `<meta data-prerender="true" property="og:title" content="${t}" />`,
     `<meta data-prerender="true" property="og:description" content="${d}" />`,
@@ -177,7 +199,10 @@ function renderPage(template, page) {
     .replace(/<noscript><main>[\s\S]*?<\/main><\/noscript>\s*/, "")
     .replace(/<title>[\s\S]*?<\/title>\s*/, "")
     .replace(/<meta name="description"[^>]*>\s*/, "")
-  const withHead = withoutDefaults.replace("</head>", `  ${buildHead(page)}\n  </head>`)
+  const withHead = withoutDefaults.replace(
+    "</head>",
+    `  ${buildHead(page)}\n  </head>`
+  )
   return withHead.replace(
     '<div id="root"></div>',
     `<div id="root"></div>\n    ${buildFallback(page)}`
@@ -190,7 +215,9 @@ async function writePage(template, page) {
   await writeFile(path.join(dir, "index.html"), renderPage(template, page))
 }
 
-async function fetchRows(table, query) {
+// With isStrict, a failed request (not missing credentials) stops the build, so
+// a deploy never replaces existing pages and sitemap entries with an empty set.
+async function fetchRows(table, query, { isStrict = false } = {}) {
   const baseUrl = process.env.VITE_SUPABASE_URL
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY
   if (!baseUrl || !anonKey) {
@@ -204,6 +231,8 @@ async function fetchRows(table, query) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch (error) {
+    if (isStrict)
+      throw new Error(`[seo] could not load ${table}: ${error.message}`)
     // A failed fetch must not break the deploy; the SPA still serves these URLs.
     console.warn(`[seo] could not load ${table}: ${error.message}`)
     return []
@@ -213,7 +242,10 @@ async function fetchRows(table, query) {
 async function main() {
   const template = await readFile(path.join(DIST, "index.html"), "utf8")
 
-  const faqs = await fetchRows("faq_items", "select=question,answer&order=sort_order")
+  const faqs = await fetchRows(
+    "faq_items",
+    "select=question,answer&order=sort_order"
+  )
   const faqSchema =
     faqs.length > 0
       ? {
@@ -246,7 +278,8 @@ async function main() {
   // The archive hides drops whose release_date is still in the future; do the same here
   // so the sitemap and prerendered pages never advertise an unreleased set.
   const products = allProducts.filter(
-    (product) => !product.release_date || new Date(product.release_date).getTime() <= now
+    (product) =>
+      !product.release_date || new Date(product.release_date).getTime() <= now
   )
   for (const product of products) {
     const description = truncate(
@@ -288,16 +321,67 @@ async function main() {
     await writePage(template, {
       heading: item.name,
       title: item.name,
-      description: truncate(item.description || "Brick Time apranga LEGO® fanams.", 200),
+      description: truncate(
+        item.description || "Brick Time apranga LEGO® fanams.",
+        200
+      ),
       urlPath: `/merch/${item.slug}`,
-      image: item.image_url?.startsWith("http") ? item.image_url : DEFAULT_IMAGE,
+      image: item.image_url?.startsWith("http")
+        ? item.image_url
+        : DEFAULT_IMAGE,
+    })
+  }
+
+  const articles = await fetchRows(
+    "articles",
+    "select=slug,title,excerpt,meta_title,meta_description,cover_image_url,published_at,updated_at&order=published_at.desc",
+    { isStrict: true }
+  )
+  for (const article of articles) {
+    const description = truncate(
+      article.meta_description ||
+        article.excerpt ||
+        "Brick Time tinklaraščio straipsnis.",
+      200
+    )
+    const urlPath = `/straipsniai/${article.slug}`
+    const image = article.cover_image_url?.startsWith("http")
+      ? article.cover_image_url
+      : DEFAULT_IMAGE
+    await writePage(template, {
+      heading: article.title,
+      title: article.meta_title || article.title,
+      description,
+      urlPath,
+      image,
+      ogType: "article",
+      // Mirrors the BlogPosting schema <Article> renders client-side.
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: article.title,
+        description,
+        image,
+        datePublished: article.published_at ?? undefined,
+        dateModified: article.updated_at,
+        mainEntityOfPage: `${SITE_URL}${urlPath}`,
+        author: { "@type": "Organization", name: SITE_NAME },
+        publisher: { "@type": "Organization", name: SITE_NAME },
+      },
     })
   }
 
   const urls = [
-    ...STATIC_ROUTES.map((r) => ({ loc: r.path === "/" ? "/" : r.path, priority: r.priority })),
+    ...STATIC_ROUTES.map((r) => ({
+      loc: r.path === "/" ? "/" : r.path,
+      priority: r.priority,
+    })),
     ...products.map((p) => ({ loc: `/rinkinys/${p.slug}`, priority: "0.7" })),
     ...merch.map((m) => ({ loc: `/merch/${m.slug}`, priority: "0.4" })),
+    ...articles.map((a) => ({
+      loc: `/straipsniai/${a.slug}`,
+      priority: "0.6",
+    })),
   ]
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -325,7 +409,7 @@ async function main() {
   )
 
   console.log(
-    `[seo] wrote ${STATIC_ROUTES.length} static, ${products.length} product, ${merch.length} merch pages + sitemap + 404`
+    `[seo] wrote ${STATIC_ROUTES.length} static, ${products.length} product, ${merch.length} merch, ${articles.length} article pages + sitemap + 404`
   )
 }
 

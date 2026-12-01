@@ -10,6 +10,9 @@ const FeaturedProducts = lazy(() => import("@/components/FeaturedProducts"))
 const HowItWorks = lazy(() => import("@/components/HowItWorks"))
 const Subscriptions = lazy(() => import("@/components/Subscriptions"))
 const FAQ = lazy(() => import("@/components/FAQ"))
+const ArticlesSection = lazy(
+  () => import("@/components/articles/ArticlesSection")
+)
 const Footer = lazy(() => import("@/components/Footer"))
 const FloatingVideoWidget = lazy(
   () => import("@/components/FloatingVideoWidget")
@@ -38,6 +41,7 @@ export default function Home() {
             }
           />
           <FAQ />
+          <ArticlesSection />
         </Suspense>
       </main>
       <Suspense fallback={null}>

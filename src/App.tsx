@@ -26,6 +26,8 @@ import Contacts from "@/pages/Contacts"
 import PrivacyPolicy from "@/pages/PrivacyPolicy"
 import StoreRules from "@/pages/StoreRules"
 import NotFound from "@/pages/NotFound"
+import Articles from "@/pages/Articles"
+import Article from "@/pages/Article"
 import LoadingScreen from "@/components/LoadingScreen"
 import CookieConsentBanner from "@/components/CookieConsentBanner"
 import ComingSoonGate from "@/components/ComingSoonGate"
@@ -87,6 +89,8 @@ export default function App() {
         <Route path="/pristatymas" element={<ShippingPage />} />
         <Route path="/grazinimai" element={<ReturnsPage />} />
         <Route path="/apie" element={<About />} />
+        <Route path="/straipsniai" element={<Articles />} />
+        <Route path="/straipsniai/:slug" element={<Article />} />
         <Route path="/kontaktai" element={<Contacts />} />
         <Route path="/privatumo-politika" element={<PrivacyPolicy />} />
         <Route path="/parduotuves-taisykles" element={<StoreRules />} />

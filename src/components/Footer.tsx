@@ -18,6 +18,7 @@ const footerLinks = {
   ],
   Įmonė: [
     { label: "Apie mus", href: "/apie" },
+    { label: "Straipsniai", href: "/straipsniai" },
     { label: "Merch", href: "/merch" },
     { label: "Privatumo politika", href: "/privatumo-politika" },
     { label: "Parduotuvės taisyklės", href: "/parduotuves-taisykles" },
