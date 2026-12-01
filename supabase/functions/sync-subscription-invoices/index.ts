@@ -71,6 +71,9 @@ Deno.serve(async (req) => {
           err instanceof Stripe.errors.StripeInvalidRequestError &&
           err.code === "resource_missing"
         ) {
+          console.warn(
+            `sync-subscription-invoices: skipped ${s.stripe_subscription_id} (subscriber ${s.id}), not in this Stripe mode`
+          )
           skipped.push(s.stripe_subscription_id)
           continue
         }
