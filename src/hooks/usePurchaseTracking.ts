@@ -71,9 +71,11 @@ function getPurchase(
   const rawSessionId = params.get("session_id")
   const sessionId =
     rawSessionId && !rawSessionId.includes("{") ? rawSessionId : null
+  // Only an in-place plan change (no Stripe session) carries its amount in
+  // the URL; with a session, Stripe's figure is the one that counts.
   const valueCents = params.get("value_cents")
   const urlValue =
-    valueCents !== null && Number.isFinite(Number(valueCents))
+    !sessionId && valueCents !== null && Number.isFinite(Number(valueCents))
       ? Number(valueCents) / 100
       : undefined
 

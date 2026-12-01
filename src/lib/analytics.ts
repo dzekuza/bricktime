@@ -126,7 +126,8 @@ function toPixelCall(
   name: string,
   params?: Record<string, unknown>
 ): unknown[] {
-  if (name === "purchase" && params) {
+  // A Purchase without its amount would count as a €0 sale and skew ROAS.
+  if (name === "purchase" && typeof params?.value === "number") {
     const items = Array.isArray(params.items)
       ? (params.items as { item_id?: unknown }[])
       : []
@@ -135,8 +136,7 @@ function toPixelCall(
       "Purchase",
       {
         currency: params.currency,
-        // Meta requires a value on Purchase; 0 when the amount is unknown.
-        value: typeof params.value === "number" ? params.value : 0,
+        value: params.value,
         content_type: "product",
         content_ids: items.map((item) => item.item_id),
       },

@@ -29,14 +29,28 @@ Deno.serve(async (req) => {
   }
   if (req.method !== "POST") return json(405, { error: "Method not allowed" })
 
+  let sessionId: unknown
   try {
-    const { sessionId } = await req.json()
-    if (typeof sessionId !== "string" || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
-      return json(400, { error: "sessionId is required" })
-    }
+    ;({ sessionId } = await req.json())
+  } catch {
+    return json(400, { error: "Invalid JSON body" })
+  }
+  if (typeof sessionId !== "string" || !/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+    return json(400, { error: "sessionId is required" })
+  }
 
+  try {
     const session = await stripe.checkout.sessions.retrieve(sessionId)
-    if (session.status !== "complete" || session.amount_total === null) {
+    // Delayed payment methods complete the session before the money arrives;
+    // same guard as stripe-webhook, so unsettled orders don't count as revenue.
+    const isPaid =
+      session.payment_status === "paid" ||
+      session.payment_status === "no_payment_required"
+    if (
+      session.status !== "complete" ||
+      !isPaid ||
+      session.amount_total === null
+    ) {
       return json(404, { error: "Session is not paid" })
     }
     return json(200, {
@@ -44,7 +58,10 @@ Deno.serve(async (req) => {
       currency: (session.currency ?? "eur").toUpperCase(),
     })
   } catch (error) {
+    if (error instanceof Stripe.errors.StripeInvalidRequestError) {
+      return json(404, { error: "Session not found" })
+    }
     console.error("get-checkout-value failed", error)
-    return json(404, { error: "Session not found" })
+    return json(500, { error: "Could not read the session" })
   }
 })
