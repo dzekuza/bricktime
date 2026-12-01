@@ -569,8 +569,9 @@ export default function Checkout() {
 
   // The member has seen what the plan change will charge and agreed to it.
   function confirmPlanChange() {
+    const quotedCents = planChangeQuote?.amountCents ?? 0
     setPlanChangeQuote(null)
-    return startSubscribe(true)
+    return startSubscribe(true, quotedCents)
   }
 
   // The on-page Apple Pay / Google Pay button is only for a new subscription.
@@ -607,7 +608,8 @@ export default function Checkout() {
     return data.clientSecret
   }
 
-  async function startSubscribe(isConfirmed: boolean) {
+  // quotedCents is what the member agreed to pay for an in-place plan change.
+  async function startSubscribe(isConfirmed: boolean, quotedCents = 0) {
     if (!user) {
       setPurchaseError("Prisijunk prie paskyros prieš perkant.")
       return
@@ -742,7 +744,8 @@ export default function Checkout() {
         return
       }
       if (!isNothingToSwap) {
-        window.location.assign(successUrl)
+        // No Stripe session to read the amount from, so it rides in the URL.
+        window.location.assign(`${successUrl}&value_cents=${quotedCents}`)
         return
       }
     }
