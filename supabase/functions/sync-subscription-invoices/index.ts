@@ -57,10 +57,25 @@ Deno.serve(async (req) => {
     if (error) throw new Error(error.message)
 
     let saved = 0
+    // Rows from before launch still point at test-mode subscriptions, which
+    // the live key can't see. Skip those instead of failing the whole sync.
+    const skipped: string[] = []
     for (const s of subscribers ?? []) {
-      const subscription = await stripe.subscriptions.retrieve(
-        s.stripe_subscription_id
-      )
+      let subscription: Stripe.Subscription
+      try {
+        subscription = await stripe.subscriptions.retrieve(
+          s.stripe_subscription_id
+        )
+      } catch (err) {
+        if (
+          err instanceof Stripe.errors.StripeInvalidRequestError &&
+          err.code === "resource_missing"
+        ) {
+          skipped.push(s.stripe_subscription_id)
+          continue
+        }
+        throw err
+      }
       const invoices = await stripe.invoices.list({
         subscription: s.stripe_subscription_id,
         status: "paid",
@@ -76,7 +91,11 @@ Deno.serve(async (req) => {
         saved += 1
       }
     }
-    return json({ subscribers: subscribers?.length ?? 0, invoices: saved })
+    return json({
+      subscribers: subscribers?.length ?? 0,
+      invoices: saved,
+      skipped,
+    })
   } catch (err) {
     console.error("sync-subscription-invoices failed:", (err as Error).message)
     return json({ error: (err as Error).message }, 500)
