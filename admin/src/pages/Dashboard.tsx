@@ -3,7 +3,7 @@ import { PackageIcon, UsersIcon, CreditCardIcon, TrendingUpIcon } from 'lucide-r
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { supabase } from '@/lib/supabase'
-import { fetchPlanPricing, formatEuro, getMonthlyRevenue } from '@/lib/plan-prices'
+import { fetchLastPayments, fetchPlanPricing, formatEuro, getMonthlyRevenue } from '@/lib/plan-prices'
 import { PlanBreakdownTable } from '@/components/dashboard/PlanBreakdownTable'
 import { RecentCustomersTable } from '@/components/dashboard/RecentCustomersTable'
 import { RecentOrdersTable } from '@/components/dashboard/RecentOrdersTable'
@@ -41,21 +41,27 @@ export function Dashboard() {
         { data: activeSubs },
         { data: ratedProducts },
         planPricing,
+        payments,
       ] = await Promise.all([
         supabase.from('products').select('id', { count: 'exact', head: true }),
         // A signup without a Stripe subscription has a default plan row but
         // pays nothing, so only subscribed rows are members.
         supabase
           .from('subscribers')
-          .select('plan, current_period_start, current_period_end')
+          .select('id, plan, current_period_start, current_period_end')
           .eq('status', 'active')
           .not('stripe_subscription_id', 'is', null),
         supabase.from('products').select('rating').not('rating', 'is', null),
         fetchPlanPricing(),
+        fetchLastPayments(),
       ])
 
       const mrr = planPricing
-        ? (activeSubs ?? []).reduce((sum, s) => sum + getMonthlyRevenue(s, planPricing), 0)
+        ? (activeSubs ?? []).reduce(
+            // What they actually pay; plan price until a paid invoice is recorded.
+            (sum, s) => sum + (payments[s.id]?.monthly ?? getMonthlyRevenue(s, planPricing)),
+            0
+          )
         : null
       const ratings = (ratedProducts ?? [])
         .map((p) => parseFloat(p.rating ?? '0'))

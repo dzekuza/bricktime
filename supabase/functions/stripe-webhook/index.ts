@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { enqueueAdminNotification } from "../_shared/admin-notifications.ts"
 import { omnisendFetch } from "../_shared/omnisend.ts"
 import { getVatTaxRateId } from "../_shared/vat.ts"
+import { saveSubscriptionInvoice } from "../_shared/subscription-invoice.ts"
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
   apiVersion: "2024-06-20",
@@ -1261,6 +1262,21 @@ Deno.serve(async (req) => {
             : invoice.subscription.id
         const subscription = await stripe.subscriptions.retrieve(subscriptionId)
         await updateSubscriberByStripeIds(subscription, invoice.customer_email)
+
+        // The amount actually paid, for the admin (discounts, gift cards).
+        const { data: payer } = await supabase
+          .from("subscribers")
+          .select("id")
+          .eq("stripe_subscription_id", subscriptionId)
+          .maybeSingle()
+        if (payer) {
+          await saveSubscriptionInvoice(
+            supabase,
+            invoice,
+            payer.id,
+            subscription.metadata?.planKey
+          )
+        }
         break
       }
 

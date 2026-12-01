@@ -1,3 +1,5 @@
+import type { LastPayment } from "@/lib/plan-prices"
+
 export type Plan =
   | "nano"
   | "mini"
@@ -17,6 +19,8 @@ export interface Subscriber {
   joined: string
   monthlySpend: number
   setsRented: number
+  /** Latest invoice Stripe took; absent until one is recorded. */
+  lastPayment?: LastPayment
 }
 
 export const subscribers: Subscriber[] = [

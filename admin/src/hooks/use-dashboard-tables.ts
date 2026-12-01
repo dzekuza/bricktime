@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 
 import type { OrderStatus } from "@/data/orders"
 import type { Plan, SubscriberStatus } from "@/data/subscribers"
-import { fetchPlanPricing, getMonthlyRevenue } from "@/lib/plan-prices"
+import { fetchLastPayments, fetchPlanPricing, getMonthlyRevenue } from "@/lib/plan-prices"
 import { supabase } from "@/lib/supabase"
 
 const RECENT_LIMIT = 5
@@ -49,7 +49,7 @@ export function useDashboardTables(): DashboardTables {
 
   useEffect(() => {
     async function load() {
-      const [{ data: orderRows }, { data: subRows }, pricing] =
+      const [{ data: orderRows }, { data: subRows }, pricing, payments] =
         await Promise.all([
           supabase
             .from("orders")
@@ -63,6 +63,7 @@ export function useDashboardTables(): DashboardTables {
             )
             .order("joined_at", { ascending: false }),
           fetchPlanPricing(),
+          fetchLastPayments(),
         ])
 
       const subs = subRows ?? []
@@ -92,7 +93,8 @@ export function useDashboardTables(): DashboardTables {
         }
         if (s.status === "active") {
           row.active += 1
-          row.monthlyRevenue += pricing ? getMonthlyRevenue(s, pricing) : 0
+          row.monthlyRevenue +=
+            payments[s.id]?.monthly ?? (pricing ? getMonthlyRevenue(s, pricing) : 0)
         } else {
           row.paused += 1
         }
