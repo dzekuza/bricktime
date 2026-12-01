@@ -2084,6 +2084,22 @@ export type Database = {
       }
     }
     Views: {
+      customers_overview: {
+        Row: {
+          email: string | null
+          gift_cards: number | null
+          is_subscriber: boolean | null
+          last_activity: string | null
+          merch_orders: number | null
+          name: string | null
+          plan: Database["public"]["Enums"]["plan_tier"] | null
+          rentals: number | null
+          status: Database["public"]["Enums"]["subscriber_status"] | null
+          subscriber_id: string | null
+          total_spent_cents: number | null
+        }
+        Relationships: []
+      }
       community_feed: {
         Row: {
           achievement_id: string | null

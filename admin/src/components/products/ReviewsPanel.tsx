@@ -29,7 +29,11 @@ function Stars({ value }: { value: number }) {
   )
 }
 
-export function Reviews() {
+interface ReviewsPanelProps {
+  onPendingCountChange?: (count: number) => void
+}
+
+export function ReviewsPanel({ onPendingCountChange }: ReviewsPanelProps) {
   const [rows, setRows] = useState<ReviewRow[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<Set<string>>(new Set())
@@ -98,6 +102,10 @@ export function Reviews() {
   const pending = useMemo(() => rows.filter((r) => !r.approved), [rows])
   const approved = useMemo(() => rows.filter((r) => r.approved), [rows])
 
+  useEffect(() => {
+    if (!loading) onPendingCountChange?.(pending.length)
+  }, [loading, pending.length, onPendingCountChange])
+
   function renderReview(r: ReviewRow) {
     return (
       <Card key={r.id}>
@@ -156,13 +164,10 @@ export function Reviews() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Reviews</h1>
-        <p className="text-sm text-muted-foreground">
-          Approve member ratings before they appear on product pages and the
-          landing-page rating.
-        </p>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Approve member ratings before they appear on product pages and the
+        landing-page rating.
+      </p>
 
       <StatCards
         columns={3}

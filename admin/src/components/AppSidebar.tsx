@@ -8,7 +8,6 @@ import {
   SettingsIcon,
   LogOutIcon,
   TicketIcon,
-  WrenchIcon,
   ShirtIcon,
   ReceiptIcon,
   FileTextIcon,
@@ -17,7 +16,6 @@ import {
   MessageSquareIcon,
   FlagIcon,
   AwardIcon,
-  StarIcon,
   NewspaperIcon,
 } from "lucide-react"
 import brickLogo from "@/assets/brick-logo.svg"
@@ -40,36 +38,36 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 const navGroups = [
   {
-    label: "Overview",
+    label: "Home",
+    isLabelHidden: true,
+    items: [{ label: "Home", to: "/", icon: LayoutDashboardIcon }],
+  },
+  {
+    label: "Finance",
     items: [
-      { label: "Dashboard", to: "/", icon: LayoutDashboardIcon },
+      { label: "Sales", to: "/sales", icon: ReceiptIcon },
+      { label: "Orders", to: "/orders", icon: ShoppingCartIcon },
+      { label: "Coupons", to: "/coupons", icon: TicketIcon },
       { label: "Analytics", to: "/analytics", icon: LineChartIcon },
     ],
   },
   {
-    label: "Catalog",
+    label: "Store",
     items: [
-      { label: "Products", to: "/products", icon: PackageIcon },
+      { label: "Lego products", to: "/products", icon: PackageIcon },
       { label: "Merch", to: "/merch", icon: ShirtIcon },
-      { label: "Content", to: "/content", icon: FileTextIcon },
-      { label: "Articles", to: "/articles", icon: NewspaperIcon },
-    ],
-  },
-  {
-    label: "Sales",
-    items: [
-      { label: "Sales", to: "/sales", icon: ReceiptIcon },
-      { label: "Orders", to: "/orders", icon: ShoppingCartIcon },
       { label: "Plans", to: "/plans", icon: CreditCardIcon },
-      { label: "Coupons", to: "/coupons", icon: TicketIcon },
     ],
   },
   {
     label: "Customers",
+    items: [{ label: "Customers", to: "/subscribers", icon: UsersIcon }],
+  },
+  {
+    label: "Content",
     items: [
-      { label: "Customers & Subscribers", to: "/subscribers", icon: UsersIcon },
-      { label: "Reviews", to: "/reviews", icon: StarIcon },
-      { label: "Missing Parts", to: "/missing-parts", icon: WrenchIcon },
+      { label: "Content", to: "/content", icon: FileTextIcon },
+      { label: "Articles", to: "/articles", icon: NewspaperIcon },
     ],
   },
   {
@@ -126,7 +124,10 @@ export function AppSidebar() {
               role="group"
               aria-labelledby={`nav-group-${group.label}`}
             >
-              <SidebarGroupLabel id={`nav-group-${group.label}`}>
+              <SidebarGroupLabel
+                id={`nav-group-${group.label}`}
+                className={group.isLabelHidden ? "sr-only" : undefined}
+              >
                 {group.label}
               </SidebarGroupLabel>
               <SidebarGroupContent>

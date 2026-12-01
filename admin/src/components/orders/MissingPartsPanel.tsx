@@ -24,7 +24,7 @@ interface MissingPartRequest {
   productTitle: string
 }
 
-export function MissingParts() {
+export function MissingPartsPanel() {
   const [items, setItems] = useState<MissingPartRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -162,15 +162,6 @@ export function MissingParts() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Missing Parts</h1>
-          {pending > 0 && (
-            <p className="text-sm text-muted-foreground">{pending} pending request{pending !== 1 ? 's' : ''}</p>
-          )}
-        </div>
-      </div>
-
       <StatCards
         columns={3}
         stats={[
