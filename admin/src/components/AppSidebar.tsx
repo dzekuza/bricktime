@@ -146,7 +146,7 @@ export function AppSidebar() {
                         </NavLink>
                       </SidebarMenuButton>
                       {!isActive(item.to) && (badges[item.to] ?? 0) > 0 && (
-                        <SidebarMenuBadge className="bg-primary text-primary-foreground">
+                        <SidebarMenuBadge className="bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground">
                           <span className="sr-only">
                             {badges[item.to]} new in {item.label}
                           </span>
