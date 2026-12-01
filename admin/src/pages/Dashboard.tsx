@@ -3,7 +3,7 @@ import { PackageIcon, UsersIcon, CreditCardIcon, TrendingUpIcon } from 'lucide-r
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { supabase } from '@/lib/supabase'
-import { fetchPlanPrices } from '@/lib/plan-prices'
+import { fetchPlanPricing, formatEuro, getMonthlyRevenue } from '@/lib/plan-prices'
 import { PlanBreakdownTable } from '@/components/dashboard/PlanBreakdownTable'
 import { RecentCustomersTable } from '@/components/dashboard/RecentCustomersTable'
 import { RecentOrdersTable } from '@/components/dashboard/RecentOrdersTable'
@@ -40,15 +40,23 @@ export function Dashboard() {
         { count: productCount },
         { data: activeSubs },
         { data: ratedProducts },
-        planPrices,
+        planPricing,
       ] = await Promise.all([
         supabase.from('products').select('id', { count: 'exact', head: true }),
-        supabase.from('subscribers').select('plan').eq('status', 'active'),
+        // A signup without a Stripe subscription has a default plan row but
+        // pays nothing, so only subscribed rows are members.
+        supabase
+          .from('subscribers')
+          .select('plan, current_period_start, current_period_end')
+          .eq('status', 'active')
+          .not('stripe_subscription_id', 'is', null),
         supabase.from('products').select('rating').not('rating', 'is', null),
-        fetchPlanPrices(),
+        fetchPlanPricing(),
       ])
 
-      const mrr = (activeSubs ?? []).reduce((sum, s) => sum + (planPrices[s.plan] ?? 0), 0)
+      const mrr = planPricing
+        ? (activeSubs ?? []).reduce((sum, s) => sum + getMonthlyRevenue(s, planPricing), 0)
+        : null
       const ratings = (ratedProducts ?? [])
         .map((p) => parseFloat(p.rating ?? '0'))
         .filter((r) => r > 0)
@@ -59,7 +67,7 @@ export function Dashboard() {
       setStats([
         { label: 'Total Products', value: String(productCount ?? 0), change: '', icon: PackageIcon },
         { label: 'Active Subscribers', value: (activeSubs?.length ?? 0).toLocaleString(), change: '', icon: UsersIcon },
-        { label: 'Monthly Revenue', value: `€${mrr.toLocaleString()}`, change: '', icon: CreditCardIcon },
+        { label: 'Monthly Revenue', value: mrr === null ? '—' : formatEuro(mrr), change: '', icon: CreditCardIcon },
         { label: 'Avg. Rating', value: avgRating, change: 'Across all sets', icon: TrendingUpIcon },
       ])
     }

@@ -35,6 +35,7 @@ import { MysteryBoxIntroDialog } from "@/components/account/MysteryBoxIntroDialo
 import { useConsentContext } from "@/contexts/ConsentContext"
 import { trackPageview } from "@/lib/analytics"
 import { useDailyCheckin } from "@/hooks/useDailyCheckin"
+import { usePurchaseTracking } from "@/hooks/usePurchaseTracking"
 
 export default function App() {
   const [loaded, setLoaded] = useState(() => window.location.pathname !== "/")
@@ -52,6 +53,8 @@ export default function App() {
   useEffect(() => {
     if (analyticsGranted) trackPageview(location.pathname)
   }, [location.pathname, analyticsGranted])
+
+  usePurchaseTracking()
 
   // If user navigates away from '/' before the loading screen finishes, dismiss it immediately
   useEffect(() => {

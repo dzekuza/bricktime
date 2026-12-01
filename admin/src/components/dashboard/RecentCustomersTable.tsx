@@ -39,22 +39,28 @@ export function RecentCustomersTable({
       {
         accessorKey: "plan",
         header: "Plan",
-        cell: ({ row }) => (
-          <Badge className={cn(planColors[row.original.plan])}>
-            {planLabels[row.original.plan]}
-          </Badge>
-        ),
+        cell: ({ row }) =>
+          row.original.hasSubscription ? (
+            <Badge className={cn(planColors[row.original.plan])}>
+              {planLabels[row.original.plan]}
+            </Badge>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          ),
       },
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) => (
-          <Badge
-            className={cn("capitalize", subscriberStatusColors[row.original.status])}
-          >
-            {row.original.status}
-          </Badge>
-        ),
+        cell: ({ row }) =>
+          row.original.hasSubscription ? (
+            <Badge
+              className={cn("capitalize", subscriberStatusColors[row.original.status])}
+            >
+              {row.original.status}
+            </Badge>
+          ) : (
+            <Badge variant="outline">No plan</Badge>
+          ),
       },
       {
         accessorKey: "joinedAt",
