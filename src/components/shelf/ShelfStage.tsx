@@ -178,15 +178,25 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
             )}
           </>
         )}
+        {/* Keyboard and screen-reader route to every set on the shelf. Each link
+            appears over the stage while it has focus. */}
+        <ul
+          className="sr-only"
+          aria-label="Lentynos rinkiniai"
+          onClick={(event) => event.stopPropagation()}
+        >
+          {sets.map((set) => (
+            <li key={set.orderId}>
+              <Link
+                to={`/rinkinys/${set.slug}`}
+                className="focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-20 focus:max-w-[calc(100%-2rem)] focus:rounded-full focus:border-2 focus:border-ink focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-ink"
+              >
+                {set.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-      {/* Keyboard and screen-reader route to every set on the shelf. */}
-      <ul className="sr-only" aria-label="Lentynos rinkiniai">
-        {sets.map((set) => (
-          <li key={set.orderId}>
-            <Link to={`/rinkinys/${set.slug}`}>{set.title}</Link>
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }
