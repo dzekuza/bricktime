@@ -1,24 +1,14 @@
-import { useEffect, useMemo, useState } from "react"
-import type { ColumnDef } from "@tanstack/react-table"
-import {
-  ExternalLinkIcon,
-  NewspaperIcon,
-  PencilIcon,
-  PlusIcon,
-  Trash2Icon,
-} from "lucide-react"
+import { useEffect, useState } from "react"
+import { NewspaperIcon, PlusIcon } from "lucide-react"
 
 import { ArticleEditSheet } from "@/components/articles/ArticleEditSheet"
-import { DataTable, SortableHeader } from "@/components/DataTable"
+import { ArticleCard } from "@/components/articles/ArticleCard"
 import { DeleteDialog } from "@/components/DeleteDialog"
 import { TableSection } from "@/components/TableSection"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { IconButton } from "@/components/ui/icon-button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useAuth } from "@/context/AuthContext"
 import {
-  getArticleUrl,
   hasAdminRoleClaim,
   removeCoverFromStorage,
   type Article,
@@ -85,91 +75,6 @@ export function Articles() {
     toast.success("Article deleted.")
   }
 
-  const columns = useMemo<ColumnDef<Article>[]>(
-    () => [
-      {
-        accessorKey: "title",
-        header: ({ column }) => (
-          <SortableHeader column={column}>Title</SortableHeader>
-        ),
-        cell: ({ row }) => (
-          <div className="flex min-w-0 flex-col">
-            <span className="font-medium">{row.original.title}</span>
-            <span className="truncate text-xs text-muted-foreground">
-              /straipsniai/{row.original.slug}
-            </span>
-          </div>
-        ),
-      },
-      {
-        accessorKey: "status",
-        header: "Status",
-        cell: ({ row }) =>
-          row.original.status === "published" ? (
-            <Badge>Published</Badge>
-          ) : (
-            <Badge variant="outline">Draft</Badge>
-          ),
-      },
-      {
-        accessorKey: "published_at",
-        header: ({ column }) => (
-          <SortableHeader column={column}>Published</SortableHeader>
-        ),
-        cell: ({ row }) =>
-          row.original.published_at
-            ? new Date(row.original.published_at).toLocaleDateString()
-            : "—",
-      },
-      {
-        accessorKey: "updated_at",
-        header: ({ column }) => (
-          <SortableHeader column={column}>Updated</SortableHeader>
-        ),
-        cell: ({ row }) =>
-          new Date(row.original.updated_at).toLocaleDateString(),
-      },
-      {
-        id: "actions",
-        cell: ({ row }) => (
-          <div
-            className="flex items-center gap-1"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {row.original.status === "published" && (
-              <IconButton
-                label={`Open ${row.original.title} on the site`}
-                onClick={() =>
-                  window.open(
-                    getArticleUrl(row.original.slug),
-                    "_blank",
-                    "noopener,noreferrer"
-                  )
-                }
-              >
-                <ExternalLinkIcon className="size-4" />
-              </IconButton>
-            )}
-            <IconButton
-              label={`Edit ${row.original.title}`}
-              onClick={() => openEdit(row.original)}
-            >
-              <PencilIcon className="size-4" />
-            </IconButton>
-            <IconButton
-              label={`Delete ${row.original.title}`}
-              className="text-destructive hover:text-destructive"
-              onClick={() => setDeleteTarget(row.original)}
-            >
-              <Trash2Icon className="size-4" />
-            </IconButton>
-          </div>
-        ),
-      },
-    ],
-    []
-  )
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -200,12 +105,20 @@ export function Articles() {
         description="Published articles appear on the landing page and at /straipsniai."
         loading={isLoading}
       >
-        <DataTable
-          caption="Articles"
-          columns={columns}
-          data={items}
-          onRowClick={openEdit}
-        />
+        {items.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No articles yet.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((article) => (
+              <ArticleCard
+                key={article.id}
+                article={article}
+                onEdit={openEdit}
+                onDelete={setDeleteTarget}
+              />
+            ))}
+          </div>
+        )}
       </TableSection>
 
       <ArticleEditSheet
