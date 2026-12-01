@@ -63,3 +63,6 @@ content_path = "./supabase/templates/reauthentication.html"
 
 [functions.stripe-webhook]
 verify_jwt = false
+
+[functions.telegram-webhook]
+verify_jwt = false

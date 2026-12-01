@@ -19,9 +19,15 @@ export function isTelegramConfigured(): boolean {
 const redact = (text: string, token: string) =>
   text.split(token).join("[token]")
 
+// A link button opens a URL; a callback button reports `callback_data` (at most
+// 64 bytes) to the bot's webhook when tapped.
+export type TelegramButton =
+  | { text: string; url: string }
+  | { text: string; callback_data: string }
+
 export type TelegramRich = {
   html: string
-  buttons?: { text: string; url: string }[]
+  buttons?: TelegramButton[]
   // A PNG card (alert-card.ts); the html becomes its caption.
   image?: Uint8Array
 }
@@ -40,7 +46,7 @@ async function post(
 
 const inlineKeyboard = (buttons: TelegramRich["buttons"]) =>
   buttons?.length
-    ? { inline_keyboard: [buttons.map(({ text, url }) => ({ text, url }))] }
+    ? { inline_keyboard: [buttons] }
     : null
 
 async function postPhoto(
@@ -116,6 +122,34 @@ export async function sendTelegramAlert(
     return {
       ok: false,
       retryable: true,
+      error: redact(
+        `Request failed: ${error instanceof Error ? error.message : String(error)}`,
+        token
+      ),
+    }
+  }
+}
+
+// Any other Bot API method (answerCallbackQuery, a force-reply prompt, ...).
+// Never throws, and the token never survives into the returned error.
+export async function callTelegram(
+  method: string,
+  body: Record<string, unknown>
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const token = Deno.env.get("TELEGRAM_BOT_TOKEN")
+  if (!token) return { ok: false, error: "Telegram is not configured" }
+  try {
+    const res = await fetch(`${API_URL}/bot${token}/${method}`, {
+      method: "POST",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
+    if (res.ok) return { ok: true }
+    return { ok: false, error: redact(`${res.status} ${await res.text()}`, token) }
+  } catch (error) {
+    return {
+      ok: false,
       error: redact(
         `Request failed: ${error instanceof Error ? error.message : String(error)}`,
         token

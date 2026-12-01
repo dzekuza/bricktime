@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 import type { AlertCard } from "./alert-card.ts"
+import type { TelegramButton } from "./telegram.ts"
 
 export type AdminNotificationKind =
   | "new_subscriber"
@@ -14,6 +15,7 @@ export type AdminNotificationKind =
   | "missing_part_request"
   | "gift_card_bought"
   | "product_review"
+  | "community_post"
   | "test"
 
 type Payload = Record<string, unknown>
@@ -103,6 +105,8 @@ export function formatAdminMessage(
       return `Nupirkta dovanų kortelė: ${euro(payload.amount)} · ${email(payload.email)}`
     case "product_review":
       return `Naujas atsiliepimas: ${name(payload.name)} · ${label(payload.rating)}/5 · ${label(payload.product)}`
+    case "community_post":
+      return `${payload.is_reply === true ? "Naujas komentaras" : "Naujas įrašas"} bendruomenėje: ${name(payload.name)}`
     case "test":
       // Channel-neutral: the same text goes to WhatsApp and to Telegram.
       return "Bandomasis pranešimas: pranešimai veikia"
@@ -119,7 +123,7 @@ export function formatAdminMessage(
 
 export type TelegramAlert = {
   html: string
-  buttons: { text: string; url: string }[]
+  buttons: TelegramButton[]
 }
 
 const DEFAULT_ADMIN_URL = "https://www.bricktime.lt/admin/"
@@ -179,6 +183,20 @@ const card = (
   html: [`${icon} <b>${esc(title)}</b>`, ...rows].join("\n"),
   buttons,
 })
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+const MAX_EXCERPT_LENGTH = 300
+
+// A member's own words, shown to the admin. Telegram turns anything link-shaped
+// into a tappable link, so every dot between letters is defanged to "[.]" (as
+// for emails), which stops a hostile comment becoming a phishing link.
+export const excerpt = (value: unknown) =>
+  typeof value === "string"
+    ? clip(value.normalize("NFKC").replace(/\s+/g, " "), MAX_EXCERPT_LENGTH)
+        .replace(/(\p{L}|\p{N})\.(?=\p{L}|\p{N})/gu, "$1[.]")
+        .replace(/:\/\//g, ":[//]")
+    : ""
 
 export function formatTelegramMessage(
   kind: string,
@@ -298,6 +316,25 @@ export function formatTelegramMessage(
         ],
         open("Atsiliepimai", "reviews")
       )
+    case "community_post": {
+      const id = typeof payload.id === "string" ? payload.id : ""
+      const buttons: TelegramButton[] = [
+        ...(UUID_RE.test(id)
+          ? [{ text: "💬 Atsakyti", callback_data: `reply:${id}` }]
+          : []),
+        ...open("Bendruomenė", "community"),
+      ]
+      const text = excerpt(payload.body)
+      return card(
+        "💬",
+        payload.is_reply === true ? "Naujas komentaras" : "Naujas įrašas",
+        [
+          line("👤", "Narys", `<b>${esc(name(payload.name))}</b>`),
+          ...(text ? [`„${esc(text)}“`] : []),
+        ],
+        buttons
+      )
+    }
     case "test":
       return card("✅", "Bandomasis pranešimas", ["Pranešimai veikia."])
     default:

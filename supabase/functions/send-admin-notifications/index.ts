@@ -53,6 +53,7 @@ const DAILY_CAPS: Record<string, number> = {
   return_requested: 30,
   missing_part_request: 30,
   product_review: 30,
+  community_post: 60,
   test: 10,
 }
 
