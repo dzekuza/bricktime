@@ -1,3 +1,199 @@
+## 2026-12-01 — architecture docs sync (`d62de39` → `bc6d7b6`)
+
+- **Changed:** [[codebase-map]] (sync note, Articles module row and note, SEO rows `writePage`/`fetchRows`/`main`/article pages, `articles` DB row), [[deepening-candidates]] #18, README index.
+- **Status:** docs only; new code is the admin articles editor and the slug-format rule on `feat/admin-articles`; chats and CRM skipped on this automated run; uncommitted working-tree code not covered.
+- **Next:** merge `feat/admin-articles`; check migration `20261201120000_articles_slug_format.sql` is applied live.
+
+## 2026-12-01 — articles live, first article published
+
+- **Changed:** PR #216 merged (`a35429c`); intro article published (id 3); Legenda perk fixed to 12 000 pieces in the live DB.
+- **Status:** `/straipsniai` and the article page checked live on bricktime.lt. The article is not in the sitemap until the next build. Migration file `20261201002739_legenda_12000_pieces.sql` is uncommitted.
+- **Next:** cover image for the article; admin editor for articles; commit the Legenda migration file.
+
+## 2026-12-01 — architecture docs sync (`8a614f3` → `d62de39`)
+
+- **Changed:** [[codebase-map]] (sync note, Articles section and table, SEO interface and rows), README index.
+- **Status:** docs only; one code commit (`d62de39`, article load errors and URL rewrite); chats and CRM skipped on this automated run; uncommitted working-tree code not covered.
+- **Next:** same as before: rebase the branch on main or merge the articles commits; add an admin writer for `articles`.
+
+## 2026-12-01 — architecture docs sync (`a0b1a47` → `8a614f3`)
+
+- **Changed:** [[codebase-map]] (sync note, Articles section + table under Pages, SEO and Database rows, module row), [[data-flow]], README index.
+- **Status:** docs only; chats and CRM skipped on this automated run. `a0b1a47` is not an ancestor of HEAD, and HEAD is behind `origin/main`, so `git diff a0b1a47..HEAD` shows main-only work as deleted; rows for it were kept.
+- **Next:** rebase `fix/courier-fee-and-t2t-returns` on main or merge the articles commit; add an admin writer for `articles`.
+
+## 2026-12-01 — articles (blog) pages and landing section
+
+- **Changed:** migrations `20261201002121_articles.sql` + `20261201002125_articles_published_idx.sql` (applied live via MCP; slug trigger checked in a rolled-back transaction); `src/lib/articles.ts`, `hooks/useArticles.ts`, `components/articles/{ArticleCard,ArticlesSection}.tsx`, `pages/{Articles,Article}.tsx`; routes `/straipsniai` + `/straipsniai/:slug`; breadcrumb, footer, `Seo` `type` prop, `.article-body` styles; articles prerendered and in the sitemap.
+- **Status:** typecheck + lint pass (storefront + admin); pages checked with mocked data, live query returns 200 empty. Types regenerated in both apps. Nothing committed, no articles written.
+- **Next:** commit, add the first article (or an admin editor).
+
+## 2026-11-30 — architecture docs sync (`4ac4f30` → `a0b1a47`)
+
+- **Changed:** [[codebase-map]] synced to `a0b1a47` (one data-only migration, store rules 4.5/4.6/5.7/5.8/5.11); [[decisions-from-chat]] row for the agreed terms.
+- **Status:** docs only; chats and CRM skipped on this automated run. Found: rule 5.8 promises a flat upgrade charge for all plans, code does it only monthly-to-monthly (yearly uses Stripe proration).
+- **Next:** decide whether 5.8 or `flatUpgradeDiffCents` changes for yearly plans.
+
+## 2026-11-30 — Telegram alerts as image cards (PR #213)
+
+- **Changed:** `_shared/alert-card.ts` (satori + resvg-wasm card, fonts fetched from the site), `formatAlertCard` in `admin-notifications.ts`, `sendPhoto` with HTML caption and fallbacks in `telegram.ts`, render cap 5 per run in `send-admin-notifications`. 71 tests pass. Merged as `ef8e785`.
+- **Also checked:** group requests since 11-29 are all merged and live (#203, #204, #207, #208, #209, #210, #211); store rules content (§4.5 six months, §5.8 prorated vs flat) still waits on Renata's corrected version; group message drafted, not sent.
+- **Next:** confirm the font is live and the deployed function matches main, send a test alert.
+
+## 2026-11-30 — architecture docs sync (`e9881a6` → `4ac4f30`)
+
+- **Changed:** [[codebase-map]] twelfth sync note and admin alert rows (`formatAlertCard`, `renderAlertCard`, `sendPhoto` fallback); [[integrations]] Telegram row; [[environment-variables]] `SITE_URL`; [[deepening-candidates]] #4 update.
+- **Status:** docs only, no code touched; chats and CRM skipped on this automated run. Uncommitted working-tree code edits not documented.
+- **Next:** resync when `feat/telegram-image-alerts` merges; add `SITE_URL` to edge function secrets docs if it is set.
+
+## 2026-11-30 — architecture docs sync (`12cda3f` → `e9881a6`)
+
+- **Changed:** [[codebase-map]] eleventh sync note, tracker-gating note, analytics and consent rows, reset and missing-parts notes no longer branch-only; [[data-flow]], [[integrations]], [[environment-variables]], [[deepening-candidates]] (#13, #17, smaller items).
+- **Status:** docs only, no code touched; chats and CRM skipped on this automated run. Uncommitted working-tree code edits not documented.
+- **Next:** resync when `fix/consent-gate-trackers` merges; check `.env.example` for `VITE_META_PIXEL_ID`.
+
+## 2026-11-30 — architecture docs sync (`4e558c2` → `12cda3f`)
+
+- **Changed:** [[codebase-map]] tenth sync note, release-gating note, rental-rules DB row, `account_exists` rows flagged branch-only (`4e558c2` is not an ancestor of HEAD); [[data-flow]] reset line; [[deepening-candidates]] #13 update (SQL now enforces the rental gate, sixth copy of the rule).
+- **Status:** docs only, no code touched; chats and CRM skipped on this automated run. Uncommitted working-tree code edits not documented.
+- **Next:** resync after `fix/release-date-rental-guard`, `feat/reset-account-not-found` and PR #210 land on one line.
+
+## 2026-11-30 — architecture docs sync (`793ff1f` → `4e558c2`)
+
+- **Changed:** [[codebase-map]] ninth sync note, `account_exists` DB row, password-reset note; [[data-flow]]; [[deepening-candidates]] #16 file note. `793ff1f` (gift card balance, PR #210) is not an ancestor of HEAD; rows kept, flagged branch-only.
+- **Status:** docs only, no code touched; chats and CRM skipped on this automated run. Uncommitted working-tree code edits not documented.
+- **Next:** resync after PR #210 merges.
+
+## 2026-11-30 — gift card balance (PR #210)
+
+- **Decided (Rysard):** the gift card remainder stays on the card, pays subscriptions (renewals automatically), plan changes and merch, never another gift card; validity one year from purchase, unchanged by use.
+- **Built:** branch `feat/gift-card-balance` (worktree `_worktrees/bricks-privacy-verbatim`): `balance_cents`, ledger `gift_card_transactions`, `spend_gift_card` (lock, idempotent ref, hold only settled by its checkout), renewal cover on `invoice.created` (negative line with inclusive VAT, retry-safe via ledger + item metadata), plan change spends only the gap, account shows balance via `get_my_gift_cards()`. Code review and security review findings fixed.
+- **Status:** migration applied to live DB by Rysard (my execute_sql was blocked/declined), verified. PR #210 merged (`ca6b5d8`); the five functions were deployed outside this session right after the merge and match main byte for byte. Stripe `invoice.created` not yet subscribed.
+- **Next:** enable `invoice.created` on the live Stripe webhook; ask lawyers to change rules §4.5 to one year; first real gift card spend is unverified.
+
+## 2026-11-30 — architecture docs incremental sync (`ac8b9e5` → `793ff1f`)
+
+- **Changed:** [[codebase-map]] (`synced_commit` `793ff1f`; eighth-run sync note; billing, webhook, one-off and database rows for gift card balance), [[integrations]] (`invoice.created`), [[data-flow]], [[deepening-candidates]] #17 (and #16 marked absent from HEAD), README, changelog, status.
+- **Status:** docs only; chats and CRM not read on this automated run. `ac8b9e5` is not an ancestor of HEAD (base `8ba799d`), so `MissingPartsCharge` is not in this branch. HEAD moved from `9956244` to `2e511ee` to `793ff1f` during the run; all three read. Generated DB types at HEAD lack the new schema. Uncommitted working-tree edits not documented.
+- **Next:** check that the Stripe endpoint sends `invoice.created`; resync after `feat/gift-card-balance` is merged.
+
+## 2026-11-30 — architecture docs incremental sync (`fd6f495` → `ac8b9e5`)
+
+- **Changed:** [[codebase-map]] (`synced_commit` `ac8b9e5`; seventh-run sync note; penalty writer note under One-off checkouts), [[deepening-candidates]] #16, README index line, changelog, status.
+- **Status:** docs only; chats and CRM not read on this automated run. Code diff is one data migration (already documented, now in HEAD via `b0b5ab8`) and the admin `MissingPartsCharge` component. Uncommitted working-tree edits not documented.
+- **Next:** resync after `feat/missing-parts-charge` is merged; document the working-tree edits once committed.
+
+## 2026-11-30 — architecture docs incremental sync (`c1d774d` → `fd6f495`)
+
+- **Changed:** [[codebase-map]] (`synced_commit` `fd6f495`; discount code scope rows in lib, shared and database tables), [[deepening-candidates]] #15, [[decisions-from-chat]] (annual no-stacking rule), README index line, changelog, status.
+- **Status:** docs only; chats and CRM not read on this automated run. `c1d774d` is not an ancestor of HEAD (sibling branch `fix/store-rules-verbatim`), so the store rules migration is not on this branch. Uncommitted working-tree edits not documented.
+- **Next:** resync once `feat/discount-code-scope` is merged to main; document the working-tree edits once committed.
+
+## 2026-11-30 — architecture docs incremental sync (`0969447` → `c1d774d`)
+
+- **Changed:** [[codebase-map]] (`synced_commit` `c1d774d`; PR #203 release gating now in HEAD, store rules data migration), [[deepening-candidates]] #13, README index line, changelog, status.
+- **Status:** docs only; chats and CRM not read on this automated run; 21 uncommitted code files in the working tree (on `fix/store-rules-verbatim`, among them deleted `release.ts`, `useSubscriberPlan.ts` and the store-rules migration) not documented.
+- **Next:** document the working-tree edits once they are committed; check why they delete files that HEAD just added.
+
+## 2026-11-30 — architecture docs incremental sync (`e7bc43d` → `0969447`)
+
+- **Changed:** [[codebase-map]] (`synced_commit` `0969447`; `LegalParagraph`, privacy intro, privacy policy data migration), README index line, changelog.
+- **Status:** docs only; chats and CRM not read on this automated run; 14 uncommitted code files in the working tree not documented.
+- **Next:** document the working-tree edits once they are committed.
+
+## 2026-11-30 — gift card remainder, legal pages length, privacy policy verbatim
+
+- **Answered:** gift card remainder is lost on a new subscription (one-off coupon capped at the first invoice) and on merch; kept as Stripe customer balance only through `change-subscription`. Store rules §4 say the remainder moves to the account balance and the card lasts 6 months (DB default is 1 year), so rules and code disagree.
+- **Answered:** the privacy policy and store rules on the site were shortened rewrites from their first commits, not the lawyers' text.
+- **Changed (uncommitted, on `fix/courier-fee-and-t2t-returns`):** `src/components/LegalParagraph.tsx` (a body paragraph of "• " lines renders as a list), used in `PrivacyPolicy.tsx` and `StoreRules.tsx`; the privacy intro hides when empty; migration `20261130120000_privacy_policy_lawyer_text.sql` with the lawyers' text verbatim, cookie cells (XXXX in the source) filled from the site's real cookies.
+- **Shipped:** PR #205 (branch `fix/privacy-policy-verbatim`, worktree `_worktrees/bricks-privacy-verbatim`) squash-merged as `30eaa15`, Vercel production deploy done, migration applied via MCP and registered, live `/privatumo-politika` checked (8 sections, lists render mid-section); the working copies on `fix/courier-fee-and-t2t-returns` are duplicates of it. Repo does not allow GitHub auto-merge.
+- **Store rules:** PR #206 (`b0b5ab8`) loads the lawyers' store rules verbatim; migration `20261130130000` applied via MCP, md5-checked, live page checked. Source slips left as written and listed to the user.
+- **Next:** lawyers to confirm the cookie cells and fix their numbering/typos; decide the gift card remainder (code vs store rules §4).
+
+## 2026-11-30 — architecture docs incremental sync (`6e3fecc`..`e7bc43d`)
+
+- **Changed:** one commit, `e7bc43d` (newsletter opt-in subscribes from the confirmed session). Updated [[codebase-map]] (`AuthProvider` effect, `AuthForm` note, `omnisend-subscribe` row), [[environment-variables]], [[deepening-candidates]] #14. Chats and CRM not read (automated run).
+- **Open:** `feat/newsletter-optin` not merged or deployed as far as the docs know; uncommitted working-tree code edits not covered.
+
+## 2026-11-30 — architecture docs incremental sync (`c4569a8`..`6e3fecc`)
+
+- **Changed:** HEAD `6e3fecc` (`feat/newsletter-optin`) is not a descendant of `c4569a8`; new commits `0e3a761`, `6e3fecc` (newsletter opt-in on registration). Documented `NewsletterOptIn`, the `AuthForm` consent flow and the new `omnisend-subscribe` `source`/opt-in check in [[codebase-map]]; marked the `c4569a8` rows as branch-only; updated [[integrations]], [[environment-variables]], [[deepening-candidates]] #13 and new #14. Chats and CRM not read (automated run).
+- **Open:** release gating at HEAD is in `Archive` only until PR #203 merges; uncommitted working-tree code edits not covered.
+
+## 2026-11-30 — architecture docs incremental sync (`a40a368`..`c4569a8`)
+
+- **Changed:** one commit, `c4569a8` (release timer fix: featured grid, related sets, plan picker). Documented `useSubscriberPlan` and `isProductReleased` in [[codebase-map]], added a release-gating note and [[deepening-candidates]] #13. Chats and CRM not read (automated run).
+- **Open:** the product page (`Drop.tsx`) still opens a scheduled set by direct link; early access is honoured in the catalog but not in the plan picker or related sets; the working tree has uncommitted code edits not covered by this sync.
+
+## 2026-11-30 — Newsletter #1 scheduled + WhatsApp check
+
+- **Omnisend (brand Bricktime):** campaign `1 – Jau rytoj` (6b084d427bd2af489af2c06e) scheduled for 2026-11-30 18:00 Europe/Vilnius (16:00Z) to all subscribers (~49, no segment). Footer label fixed to "Parduotuvės taisyklės". Test email sent to Rysard before scheduling. No other campaign is scheduled.
+- **Still open from WhatsApp (Bricktime x P.idea):** release timer shows sets in catalog immediately; discount code scope (merch / monthly / annual, no stacking with annual 15%); charge for missing parts on returns; newsletter opt-in at registration; "account not found" on password reset; gift card remainder question; legal pages length question. Client was told these would be done today.
+- **Release timer bug:** scheduled sets leaked onto the homepage featured grid (Koenigsegg 42232, id 160, `featured=true`, release Dec 8), product-page related sets and the plan configurator; only `/rinkiniai` filtered. Fixed on branch `fix/release-timer-catalog` (worktree `_worktrees/bricks-release-timer`) with shared `isProductReleased` + `useSubscriberPlan`; verified in the browser. Not committed or deployed. Server side (`claim_rentals`) still does not check release_date.
+- **Newsletter #2:** `2 – Atidarymas` (6b084d4359af6922fc96635c) scheduled for 2026-12-01 10:00 Vilnius, then unscheduled back to draft at Rysard's request to review first; footer label fixed, "nuo" removed from plan prices (annual is cheaper), facts checked against DB, test sent.
+- **Omnisend image bug:** blocks referenced image *record* ids (`…ce41`) instead of *file* ids (the `url` id, `…ce42`); `/image/newsletter/<record id>` serves a 1×1 white GIF, so product images and the logo showed blank. #2 fixed (all images → file ids, workshop hero restored) and test re-sent. #1 logo fixed (`…65c3c` → `…65c3d`), restored to draft and rescheduled for 18:00, test re-sent. Logo in #1 and #2 then switched to the transparent `darkbrick.png` (file id `6a7361cc5b660a4464b07203`, 684×196) at Rysard's request; #1 rescheduled 18:00 again, tests re-sent for both; #2 then scheduled for Dec 1 10:00 after Rysard reviewed it. #3 likely has the same bug.
+- **Release timer:** PR #203 squash-merged to main as `005c9bb`.
+- **Newsletter opt-in:** branch `feat/newsletter-optin` (worktree `_worktrees/bricks-newsletter-optin`): unchecked opt-in checkbox on the Registruotis tab, consent + timestamp saved in user metadata, opted-in emails sent to `omnisend-subscribe` with `source: "registration"` (tag `registered`, no coming-soon event). Checked in the browser (shows only on Registruotis, starts unchecked, toggles); no real sign-up submitted. PR #204 opened. Security fix pushed: `source: "registration"` now requires a `subscribers` row with that exact email and `newsletter_opt_in: true` in the user metadata (else 403), since that path sends no confirmation email. Then reworked after a second review: the registration path uses the caller's JWT (own email, `email_confirmed_at`, `newsletter_opt_in`), runs on first sign-in after confirmation from `AuthContext`, and marks `newsletter_synced_at`. Deployed `omnisend-subscribe` v22 (v21 briefly had the weaker check). Checked live: anon registration call → 401; waitlist validation intact. Not tested with a real confirmed account. PR #204 squash-merged to main as `7f3eb96` (2026-11-30 12:54Z).
+- **Discount code scope (in progress):** branch `feat/discount-code-scope` (worktree `_worktrees/bricks-discount-scope`). Migration `20261130150000_coupon_scope.sql` adds `applies_to_merch` (default true), `applies_to_monthly` (true), `applies_to_annual` (false — closes STARTAS15 stacking on the 15% annual price). Enforced in `create-checkout`, `change-subscription`, `create-merch-checkout` via `_shared/coupon.ts` `couponAppliesTo` (+ `coupon_test.ts`, 3 pass); storefront previews in Checkout/Subscribe/MerchDiscountCode; admin Coupons gets toggles + 'Applies to' column. Migration applied to live DB as `20261130130928_coupon_scope` (local file renamed to match); existing 3 codes now merch ✓ monthly ✓ annual ✗. Types regenerated in both apps (also picked up tables from other recent migrations). Storefront + admin typecheck clean, lint clean, coupon tests pass. Browser: STARTAS15 applies on monthly, is removed with 'Šis kodas šiam pirkiniui netaikomas' when switching to annual, and is refused when entered on annual. PR #207 squash-merged as `8ba799d` and deployed by Vercel; live check: STARTAS15 on annual refused with 'Šis kodas šiam pirkiniui netaikomas'. Admin toggles not opened in a browser (needs admin login). Edge functions deployed from the branch: `create-checkout` v30, `change-subscription` v32, `create-merch-checkout` v31 (verify_jwt on; boot logs clean). Server-side scope is live; storefront previews + admin toggles go live on merge.
+- **Opt-in verified end to end:** stffapp@gmail.com registered 13:06, confirmed 13:07, Omnisend contact subscribed with tag `registered`, `newsletter_synced_at` set.
+- **Missing-parts charge (in progress):** branch `feat/missing-parts-charge` (worktree `_worktrees/bricks-missing-parts`), admin only. New `MissingPartsCharge` panel behind a 'Missing parts' button in the order sheet's return box: admin enters what's missing + € amount → inserts `subscriber_penalties` record, sets `subscribers.penalty_amount/reason` (reason `Trūkstamos detalės (<set>): …`), then marks the order `returned` with a Lithuanian note. Blocks if a penalty is already unpaid (one outstanding per member; webhook settles the latest record). Customer pays via the existing account banner + `create-penalty-checkout`. Admin typecheck 0 errors, lint clean; not checked in a browser (needs admin login); PR #208 squash-merged as `66efc54`. No email to the customer yet (would need an Omnisend event + automation).
+- **Password reset 'account not found' (in progress):** branch `feat/reset-account-not-found` (worktree `_worktrees/bricks-reset-notfound`). Migration `20261130150000_account_exists.sql` (security-definer yes/no lookup on auth.users, granted to anon) + AuthForm forgot mode shows 'Paskyra su šiuo el. pašto adresu nerasta…' when false; lookup failure falls through to the normal reset. Registration already reveals existing emails, so no new exposure. Migration applied as `20261130133307_account_exists` (local file renamed); `account_exists` returns true for stffapp@gmail.com, false for an unknown address. Types regenerated in both apps; storefront + admin tsc 0 errors, lint clean. Browser: unknown email shows the message and sends no reset request. Known-email path not clicked (would send a real reset email). Not committed. PR #209 squash-merged as `fe9e912`. Security review flagged `account_exists` enumeration; accepted trade-off (registration already reveals it), rate-limited edge function is the hardening option.
+- **Release-date rental guard (in progress):** branch `fix/release-date-rental-guard` (worktree `_worktrees/bricks-release-guard`), migration `20261130160000_release_date_rental_guard.sql` = live `apply_member_rental_rules` + a check refusing products before `release_date` unless the plan is in `early_access_tiers` within `early_access_hours` (same rule as `src/lib/release.ts`). Covers `claim_rentals` and paid-courier inserts; admin inserts still bypass. Applied live as `20261130142222_release_date_rental_guard` (local file renamed). Verified: live function contains the check, still not security definer; release expression on real data refuses the Koenigsegg now for all plans, allows Legenda inside the 48h window and everyone after release, allows sets with no release date. Not tested through an actual claim (no active Legenda subscriber). PR #211 squash-merged.
+- **Password reset message live:** PR #209 deployed; unknown email on bricktime.lt shows the not-found message.
+- **Newsletter #3 fixed:** after the Omnisend connector was back on Bricktime, all 7 images moved to file ids (logo → transparent darkbrick.png, 4 sets + Notre-Dame + gift card banner), product images 240×320 / 220×293 instead of squashed squares, gift card banner 600×338, footer 'Parduotuvės taisyklės'. Copy unchanged (a typo introduced on the first save was corrected). Sets checked in DB (all available, piece counts match). Test sent; scheduled for 2026-12-14 10:00 Vilnius (08:00Z).
+- **Gift card balance shipped (client approved the 12-month remaining-balance rules):** PR #210 (from session 'Dovanų kuponų likutis po prenumeratos') squash-merged as `ca6b5d8` after merging main locally: storefront + admin tsc 0, deno check clean on the 5 functions, `_shared` tests 68/68 with -A. Deployed from main: stripe-webhook v45 (verify_jwt off), verify-gift-card v19, create-checkout v31, change-subscription v33, create-merch-checkout v32 (coupon scope still present); Vercel prod deployed. Smoke: verify-gift-card fake code → 404, webhook unsigned → 400, boot logs clean. Not tested with a real gift card purchase/spend.
+- **Legal / cookies audit:** the client's two docs = store rules (Renata editing, don't touch) and lawyers' privacy policy (2026-07-16) whose highlighted XXXX blanks are the cookie tables; already filled on the live `legal_pages.privacy_policy` today 12:59 by another session (3 necessary: bricktime_cookie_consent, __stripe_mid, __stripe_sid; GA _ga/_ga_*; Meta _fbp/_fbc). Found: `index.html` loads GTM (GTM-K85CBBBC), GA4 (G-6K6MD798Q7) and the Omnisend tracking snippet unconditionally (added 2026-08-05, before ConsentContext), bypassing the consent banner; Omnisend cookies are not in the policy. `VITE_GA_MEASUREMENT_ID` is set in Vercel (prod+preview), `VITE_META_PIXEL_ID` is not (pixel never loads). Vercel flags STRIPE_SECRET_KEY and OMNISEND_API_KEY as readable secrets. Fix on branch `fix/consent-gate-trackers` (worktree `_worktrees/bricks-consent-gating`): GTM, GA4 and Omnisend removed from `index.html`; `loadGoogleTagManager` + `loadOmnisend` added to `src/lib/analytics.ts` and called with GA/Meta only on consent 'all'; Omnisend gets SPA page views via `trackPageview`; banner now says 'analitinius ir rinkodaros slapukus (Google Analytics, Meta Pixel, Omnisend)'. Verified in browser: no choice / 'Tik būtinieji' → no gtag, no window.omnisend, no tracker scripts; 'Priimti visus' → gtag, GTM and Omnisend scripts injected. tsc 0, lint/prettier clean, storefront build + SEO prerender OK (local admin pnpm install step fails the same on main). PR #212 squash-merged as `c96413d`, Vercel deployed; live HTML (/ and /rinkiniai/) has no GTM/GA/Omnisend tags. Policy still lacks Omnisend cookies (client/lawyers to add). Note: Omnisend forms/popups now appear only for visitors who accept all cookies.
+- **Next:** newsletter #3 (Dec 14) draft; client items: discount scope, missing-parts charge, newsletter opt-in, password reset message; server-side release check in `claim_rentals`.
+
+## 2026-11-26 — Omnisend newsletters for BRICK TIME
+
+- **Built in Omnisend (brand Bricktime), drafts only:** templates `BRICKTIME 1 – Jau rytoj` (6b084c35…), `BRICKTIME 2 – Atidarymas` (6b084c72…), `BRICKTIME 3 – Standartinis naujienlaiškis (šablonas)` (6b084cf8…), and campaigns `1 – Jau rytoj` (6b084d427bd2af489af2c06e), `2 – Atidarymas` (6b084d4359af6922fc96635c), `3 – Kalėdinis naujienlaiškis` (6b084d447bd2af489af2c06f). Native Omnisend blocks so the client can edit them; cream/ink/yellow brand look; PNG logo and JPG set images uploaded to Omnisend (the client’s own drafts used an SVG logo, which Gmail/Outlook do not show).
+- **Not done:** nothing scheduled or sent; no test email sent. Send times wanted: Nov 30 18:00, Dec 1 10:00, Dec 14 10:00 (Europe/Vilnius). The client’s own drafts `DIENA PRIEŠ ATIDARYMĄ`, `ATIDARYMO DIENA` and `qwrqwr` still exist; only one of each should be sent.
+- **Price** for the newsletter work is still not agreed.
+
+## 2026-11-26 — deploy check for #201 and #202
+
+- **Checked:** the delivery-fee and T2T-return functions are live and match `a40a368`: `create-merch-checkout` v30 (merch €5), `create-checkout` v29 and `change-subscription` v31 (add-on €10/month), `process-plan-changes` v18, courier checkouts v16 and v12, `lpexpress` v26. No redeploy was needed.
+- **Open:** `LP_RETURN_TERMINAL_ID` is now set (by Rysard); check the first real return label is T2T; existing subscribers still pay €3/month for door delivery until their plan changes; newsletters for BRICK TIME (Nov 30, Dec 1, Dec 14) need the Omnisend connector.
+
+## 2026-11-26 — architecture docs incremental sync (`41dd4a0`..`a40a368`)
+
+- **Changed:** `codebase-map.md` (merch fee €5, monthly door-delivery add-on €3 → €10, three fee constants per runtime, `Checkout.tsx` now shows the €10 fee, cookie banner and badge rows, line refs), `integrations.md`, `data-flow.md`, `decisions-from-chat.md` (€3 merch decision superseded), `deepening-candidates.md` #12, `README.md`, `meta/status.md`.
+- **Note:** HEAD `a40a368` is detached on the main line and the working tree still has the `41dd4a0` code (11 source files differ from HEAD). Code was read from HEAD with `git show`. `architecture/modules/*` exists in HEAD (stale, synced `a985f7f`) but is deleted in the working tree; left as is.
+- **Skipped:** WhatsApp and CRM chats (automated run), `admin/` internals.
+- **Next:** reconcile the working tree with HEAD; deploy `create-checkout`, `change-subscription`, `create-merch-checkout`, the courier checkouts and `lpexpress`; set `LP_RETURN_TERMINAL_ID`; rename one `20261122130000_*` migration.
+
+## 2026-11-26 — architecture docs incremental sync (`1f5986c`..`41dd4a0`)
+
+- **Changed:** `codebase-map.md` (fee €3 → €10 via `COURIER_FEE`/`COURIER_FEE_CENTS`, T2T returns via `LP_RETURN_TERMINAL_ID`, line numbers), `integrations.md`, `deepening-candidates.md` (#12), `meta/status.md`.
+- **Note:** HEAD branch `fix/courier-fee-and-t2t-returns` does not descend from `1f5986c` (merge base `85860f3`); only `41dd4a0` was documented.
+- **Skipped:** WhatsApp and CRM chats (automated run), `admin/` internals.
+- **Next:** set `LP_RETURN_TERMINAL_ID`, deploy the three checkout functions and `lpexpress`; rename one `20261122130000_*` migration.
+
+## 2026-11-24 — architecture docs incremental sync (`aabc136`..`1f5986c`)
+
+- **Changed:** `synced_commit` in `codebase-map.md` only. Code change: contact-row alignment class in `Checkout.tsx` (`38cae7e`); `1f5986c` is the docs commit itself.
+- **Skipped:** WhatsApp and CRM chats (automated run), `admin/` internals. Working tree shows `architecture/modules/*` deleted (uncommitted, not touched).
+- **Next:** rename one of the two `20261122130000_*` migrations before `db push`.
+
+## 2026-11-24 — architecture docs incremental sync (`b67c533`..`aabc136`)
+
+- **Changed:** `synced_commit` in `codebase-map.md` only. Code change since last sync: `Footer.tsx` credit link (`aabc136`); the cookie banner commit was already documented.
+- **Skipped:** WhatsApp and CRM chats (automated run), `admin/` internals.
+- **Next:** rename one of the two `20261122130000_*` migrations before `db push`.
+
+## 2026-11-24 — architecture docs incremental sync (`872d51b`..`7e8286f`)
+
+- **Changed:** architecture notes only, inside `obsidian/`; `synced_commit` now `7e8286f`.
+- **Skipped:** WhatsApp and CRM chats (automated run), `admin/` internals. `decisions-from-chat.md` unchanged.
+- **Next:** check whether `postbuild-seo.mjs` derives routes from `App.tsx`; rename one of the two `20261122130000_*` migrations before `db push`.
+
+## 2026-11-24 — architecture docs incremental sync (`7e8286f`..`b67c533`)
+
+- **Changed:** `codebase-map.md` only (cookie banner note, `synced_commit`). Only code change: `CookieConsentBanner.tsx`.
+- **Skipped:** WhatsApp and CRM chats (automated run), `admin/` internals.
+- **Next:** rename one of the two `20261122130000_*` migrations before `db push`.
+
 ## 2026-11-23 — Apple Pay / Google Pay on the carts (uncommitted on `feat/apple-pay-express`)
 
 - **Changed:** `create-merch-checkout` and `create-checkout` accept `uiMode: "elements"` + `returnUrl` and return a `clientSecret` (new `_shared/stripe-elements.ts`, Stripe API `2026-11-18.endive`, hosted path unchanged); `src/components/WalletCheckout.tsx` (Express Checkout Element) on the merch cart and on the new-subscription panel in `Checkout.tsx`; deps `@stripe/stripe-js`, `@stripe/react-stripe-js`. Not shown with a discount code or gift card (they are held while a session is open), nor for plan swaps.
