@@ -171,7 +171,7 @@ export default function Subscribe() {
         billing,
         userId: user.id,
         userEmail: user.email ?? form.email,
-        successUrl: `${origin}/prenumerata?success=true&plan=${planKey}${homeDelivery ? "&home_delivery=1" : ""}`,
+        successUrl: `${origin}/prenumerata?success=true&session_id={CHECKOUT_SESSION_ID}&plan=${planKey}${homeDelivery ? "&home_delivery=1" : ""}`,
         cancelUrl: `${origin}/prenumerata?plan=${planKey}`,
         ...(appliedCoupon &&
           !appliedCoupon.giftCardCode && { couponCode: appliedCoupon.code }),

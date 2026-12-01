@@ -1,4 +1,5 @@
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useCallback, useRef } from "react"
+import { useSearchParams } from "react-router-dom"
 import { toast } from "@/lib/toast"
 import {
   MoreHorizontalIcon,
@@ -27,6 +28,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ReviewsPanel } from "@/components/products/ReviewsPanel"
 import { cn } from "@/lib/utils"
 import {
   LIVE_TIERS,
@@ -59,6 +62,59 @@ export function Products() {
 
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
+
+  const [params, setParams] = useSearchParams()
+  const activeTab = params.get("tab") === "reviews" ? "reviews" : "sets"
+  const [pendingReviews, setPendingReviews] = useState(0)
+  // Copies out with a member right now, from the same view the rental guard uses.
+  const [rentedById, setRentedById] = useState<Record<number, number>>({})
+  // The panel's count is newer than the initial head-count request once it has reported.
+  const hasPanelCount = useRef(false)
+
+  const handlePanelCount = useCallback((count: number) => {
+    hasPanelCount.current = true
+    setPendingReviews(count)
+  }, [])
+
+  function handleTabChange(tab: string) {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (tab === "reviews") next.set("tab", tab)
+        else next.delete("tab")
+        return next
+      },
+      { replace: true }
+    )
+  }
+
+  // The Reviews panel only mounts with its tab, so the badge needs its own count.
+  useEffect(() => {
+    supabase
+      .from("product_reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("approved", false)
+      .then(({ count }) => {
+        if (!hasPanelCount.current) setPendingReviews(count ?? 0)
+      })
+  }, [])
+
+  useEffect(() => {
+    supabase
+      .from("product_availability")
+      .select("product_id, rented")
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Failed to load booked counts:", error.message)
+          return
+        }
+        const counts: Record<number, number> = {}
+        for (const row of data ?? []) {
+          if (row.product_id !== null) counts[row.product_id] = row.rented ?? 0
+        }
+        setRentedById(counts)
+      })
+  }, [])
 
   useEffect(() => {
     supabase
@@ -274,6 +330,31 @@ export function Products() {
         size: 80,
       },
       {
+        id: "booked",
+        accessorFn: (p) => rentedById[p.id] ?? 0,
+        header: ({ column }) => (
+          <SortableHeader column={column} className="w-full justify-end">
+            Booked
+          </SortableHeader>
+        ),
+        cell: ({ row, getValue }) => {
+          const rented = getValue<number>()
+          const stock = row.original.stock ?? 0
+          return (
+            <span
+              className={cn(
+                "block text-right text-sm tabular-nums",
+                rented === 0 && "text-muted-foreground",
+                stock > 0 && rented >= stock && "font-semibold"
+              )}
+            >
+              {rented} / {stock}
+            </span>
+          )
+        },
+        size: 90,
+      },
+      {
         accessorKey: "minifigs",
         header: "Minifigs",
         cell: ({ getValue }) => (
@@ -387,14 +468,14 @@ export function Products() {
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
     ],
-    [items]
+    [items, rentedById]
   )
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Lego products</h1>
           <p className="text-sm text-muted-foreground">
             {items.length} sets in catalogue
           </p>
@@ -405,113 +486,137 @@ export function Products() {
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative max-w-sm min-w-[200px] flex-1">
-          <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <SearchInput
-            label="Search products" placeholder="Search products…"
-            className="pl-9"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <Select value={tierFilter} onValueChange={setTierFilter}>
-          <SelectTrigger aria-label="Filter by tier" className="w-[140px]">
-            <SelectValue placeholder="Tier" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All tiers</SelectItem>
-            {LIVE_TIERS.map((t) => (
-              <SelectItem key={t} value={t}>
-                {tierLabels[t]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger aria-label="Filter by status" className="w-[140px]">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All statuses</SelectItem>
-            <SelectItem value="available">Available</SelectItem>
-            <SelectItem value="sold_out">Sold out</SelectItem>
-            <SelectItem value="limited">Limited</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <Tabs
+        value={activeTab}
+        onValueChange={handleTabChange}
+        className="flex flex-col gap-6"
+      >
+        <TabsList className="w-fit">
+          <TabsTrigger value="sets">Sets</TabsTrigger>
+          <TabsTrigger value="reviews">
+            Reviews
+            {pendingReviews > 0 && (
+              <Badge variant="secondary" className="ml-1.5">
+                {pendingReviews}
+              </Badge>
+            )}
+          </TabsTrigger>
+        </TabsList>
 
-      {loading ? (
-        <div className="py-20 text-center text-sm text-muted-foreground">
-          Loading products…
-        </div>
-      ) : (
-        <DataTable
-          caption="Products"
-          data={filtered}
-          columns={columns}
-          onRowClick={openEdit}
-          renderBulkActions={(rows, clear) => (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  handleSetStatus(
-                    rows.map((r) => r.id),
-                    "available"
-                  )
-                  clear()
-                }}
-              >
-                Mark available
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  handleSetStatus(
-                    rows.map((r) => r.id),
-                    "sold_out"
-                  )
-                  clear()
-                }}
-              >
-                Mark sold out
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  handleSetStatus(
-                    rows.map((r) => r.id),
-                    "limited"
-                  )
-                  clear()
-                }}
-              >
-                Mark limited
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-destructive/30 text-destructive hover:bg-destructive/5"
-                onClick={() => {
-                  handleDelete(rows.map((r) => r.id))
-                  clear()
-                }}
-              >
-                <Trash2Icon className="mr-1 size-3.5" />
-                Delete
-              </Button>
-            </>
+        <TabsContent value="sets" className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative max-w-sm min-w-[200px] flex-1">
+              <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <SearchInput
+                label="Search products" placeholder="Search products…"
+                className="pl-9"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <Select value={tierFilter} onValueChange={setTierFilter}>
+              <SelectTrigger aria-label="Filter by tier" className="w-[140px]">
+                <SelectValue placeholder="Tier" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All tiers</SelectItem>
+                {LIVE_TIERS.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {tierLabels[t]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger aria-label="Filter by status" className="w-[140px]">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="available">Available</SelectItem>
+                <SelectItem value="sold_out">Sold out</SelectItem>
+                <SelectItem value="limited">Limited</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {loading ? (
+            <div className="py-20 text-center text-sm text-muted-foreground">
+              Loading products…
+            </div>
+          ) : (
+            <DataTable
+              caption="Products"
+              data={filtered}
+              columns={columns}
+              onRowClick={openEdit}
+              renderBulkActions={(rows, clear) => (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      handleSetStatus(
+                        rows.map((r) => r.id),
+                        "available"
+                      )
+                      clear()
+                    }}
+                  >
+                    Mark available
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      handleSetStatus(
+                        rows.map((r) => r.id),
+                        "sold_out"
+                      )
+                      clear()
+                    }}
+                  >
+                    Mark sold out
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      handleSetStatus(
+                        rows.map((r) => r.id),
+                        "limited"
+                      )
+                      clear()
+                    }}
+                  >
+                    Mark limited
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-destructive/30 text-destructive hover:bg-destructive/5"
+                    onClick={() => {
+                      handleDelete(rows.map((r) => r.id))
+                      clear()
+                    }}
+                  >
+                    <Trash2Icon className="mr-1 size-3.5" />
+                    Delete
+                  </Button>
+                </>
+              )}
+            />
           )}
-        />
-      )}
 
-      <p className="text-xs text-muted-foreground">
-        Showing {filtered.length} of {items.length} products
-      </p>
+          <p className="text-xs text-muted-foreground">
+            Showing {filtered.length} of {items.length} products
+          </p>
+        </TabsContent>
+
+        <TabsContent value="reviews">
+          <ReviewsPanel onPendingCountChange={handlePanelCount} />
+        </TabsContent>
+      </Tabs>
 
       <ProductEditDialog
         product={null}

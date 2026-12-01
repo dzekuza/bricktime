@@ -19,7 +19,7 @@ import { useQuerySearch } from "@/hooks/use-query-search"
 import { SearchInput } from "@/components/ui/search-input"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
 import {
   Dialog,
   DialogContent,
@@ -396,42 +396,14 @@ export function Merch() {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Total
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold">{items.length}</span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Active
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-green-600">
-              {activeCount}
-            </span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Draft
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-muted-foreground">
-              {draftCount}
-            </span>
-          </CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={3}
+        stats={[
+          { label: "Total", value: String(items.length) },
+          { label: "Active", value: String(activeCount), valueColor: "lime" },
+          { label: "Draft", value: String(draftCount) },
+        ]}
+      />
 
       <div className="relative max-w-sm">
         <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

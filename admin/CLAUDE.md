@@ -20,7 +20,7 @@ pnpm format       # prettier --write
 `src/` — `pages/`, `components/` (+ `components/ui/` shadcn), `lib/`, `hooks/`, `context/`, `data/`. Alias `@/` → `src/`.
 Every route nests under `AppLayout` (sidebar shell via `AppSidebar`); auth-gated by `RequireAuth`.
 
-Key shared components: `DataTable.tsx` (TanStack Table wrapper — Products/Subscribers/Orders), `ProductEditDialog.tsx` (tabbed add/edit sheet), `OrderDetailSheet.tsx` (slide-over w/ status sync), `SubscriberProfileSheet.tsx`.
+Key shared components: `DataTable.tsx` (TanStack Table wrapper with BoardUI table styling + pagination — every list page), `ProductEditDialog.tsx` (tabbed add/edit sheet), `OrderDetailSheet.tsx` (slide-over w/ status sync), `SubscriberProfileSheet.tsx`.
 
 ## Data
 

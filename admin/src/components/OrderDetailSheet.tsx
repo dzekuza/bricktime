@@ -222,8 +222,8 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
         <div className={cn(
           'mx-6 mb-4 flex items-center justify-between rounded-lg border px-4 py-3',
           order.status === 'overdue' && 'border-destructive/30 bg-destructive/5',
-          order.status === 'return_requested' && 'border-amber-300 bg-amber-50',
-          order.status === 'return_declined' && 'border-rose-300 bg-rose-50',
+          order.status === 'return_requested' && 'border-amber-300 bg-amber-50 text-amber-950',
+          order.status === 'return_declined' && 'border-rose-300 bg-rose-50 text-rose-950',
         )}>
           <span className="text-sm font-medium">Current status</span>
           <Badge className={cn('capitalize', orderStatusColors[order.status])}>
@@ -233,7 +233,7 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
 
         {/* Return requested action panel */}
         {order.status === 'return_requested' && (
-          <div className="mx-6 mb-4 flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <div className="mx-6 mb-4 flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-950">
             <p className="text-sm font-semibold text-amber-800">Customer requested a return</p>
 
             {returnStep === 'actions' && (
@@ -248,7 +248,7 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
                 <Button
                   variant="outline"
                   size="sm"
-                  className="bg-white"
+                  className="border-amber-300 bg-white text-amber-900 hover:bg-amber-100 hover:text-amber-950"
                   onClick={() => setReturnStep('missing')}
                 >
                   Missing parts
@@ -271,7 +271,7 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
                   value={customerMessage}
                   onChange={(e) => setCustomerMessage(e.target.value)}
                   rows={3}
-                  className="text-sm bg-white"
+                  className="text-sm bg-white text-amber-950"
                 />
                 <div className="flex gap-2">
                   <Button
@@ -304,7 +304,7 @@ export function OrderDetailSheet({ order, open, onOpenChange, onStatusChange, on
                   value={customerMessage}
                   onChange={(e) => setCustomerMessage(e.target.value)}
                   rows={3}
-                  className="text-sm bg-white"
+                  className="text-sm bg-white text-amber-950"
                 />
                 <div className="flex gap-2">
                   <Button

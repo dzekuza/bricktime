@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAssistantPanel } from '@/context/AssistantContext'
 import { MoreHorizontalIcon, PlusIcon, RefreshCwIcon, SearchIcon, SparklesIcon } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -7,7 +8,7 @@ import { IconButton } from "@/components/ui/icon-button"
 import { useQuerySearch } from "@/hooks/use-query-search"
 import { SearchInput } from "@/components/ui/search-input"
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { StatCards } from '@/components/application/dashboard/stat-cards'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,6 +36,7 @@ import { OrderLabelCell } from '@/components/OrderLabelCell'
 import { ShipTogetherDialog } from '@/components/ShipTogetherDialog'
 import { CreateOrderDialog } from '@/components/CreateOrderDialog'
 import { MerchOrdersPanel } from '@/components/MerchOrdersPanel'
+import { MissingPartsPanel } from '@/components/orders/MissingPartsPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 // Orders created together from one cart. Keyed by cart AND customer: the id is
@@ -57,6 +59,12 @@ export function Orders() {
   const [shipTogether, setShipTogether] = useState<Order[]>([])
   const [shipTogetherOpen, setShipTogetherOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const tabParam = params.get('tab')
+  const activeTab = tabParam === 'merch' || tabParam === 'missing-parts' ? tabParam : 'rentals'
+  const [missingByOrder, setMissingByOrder] = useState<Record<string, number>>({})
+  const missingRequestId = useRef(0)
+  const pendingMissingTotal = Object.values(missingByOrder).reduce((sum, n) => sum + n, 0)
   // The table columns are memoised, so their status handler reads the latest orders through a ref.
   const itemsRef = useRef(items)
   useEffect(() => { itemsRef.current = items }, [items])
@@ -140,7 +148,36 @@ export function Orders() {
     if (data?.activated > 0) await load()
   }, [load])
 
+  // Re-read when the tab changes: resolving a request in the Missing parts tab
+  // must clear its badge in the rentals table.
+  const loadMissing = useCallback(async () => {
+    const requestId = ++missingRequestId.current
+    const { data, error } = await supabase
+      .from('missing_part_requests')
+      .select('order_id')
+      .eq('status', 'pending')
+    // A failed read keeps the previous counts, and an older response never overwrites a newer one.
+    if (error || requestId !== missingRequestId.current) return
+    const counts: Record<string, number> = {}
+    for (const r of data ?? []) counts[r.order_id] = (counts[r.order_id] ?? 0) + 1
+    setMissingByOrder(counts)
+  }, [])
+
+  function handleTabChange(tab: string) {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (tab === 'rentals') next.delete('tab')
+        else next.set('tab', tab)
+        return next
+      },
+      { replace: true }
+    )
+    void loadMissing()
+  }
+
   useEffect(() => { void load() }, [load])
+  useEffect(() => { void loadMissing() }, [loadMissing])
   useEffect(() => { void syncTracking() }, [syncTracking])
 
   const filtered = useMemo(() => items.filter((o) => {
@@ -306,6 +343,17 @@ export function Orders() {
       size: 110,
     },
     {
+      id: 'missingParts',
+      header: 'Missing parts',
+      cell: ({ row }) => {
+        const count = missingByOrder[row.original.id] ?? 0
+        return count > 0 ? (
+          <Badge variant="secondary">{count} pending</Badge>
+        ) : null
+      },
+      size: 120,
+    },
+    {
       id: 'actions',
       size: 50,
       cell: ({ row }) => {
@@ -351,7 +399,7 @@ export function Orders() {
         )
       },
     },
-  ], [cartGroups])
+  ], [cartGroups, missingByOrder])
 
   return (
     <div className="flex flex-col gap-6">
@@ -380,52 +428,30 @@ export function Orders() {
         </div>
       </div>
 
-      <Tabs defaultValue="rentals" className="flex flex-col gap-6">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col gap-6">
         <TabsList>
           <TabsTrigger value="rentals">Rentals</TabsTrigger>
           <TabsTrigger value="merch">Merch</TabsTrigger>
+          <TabsTrigger value="missing-parts">
+            Missing parts
+            {pendingMissingTotal > 0 && (
+              <Badge variant="secondary" className="ms-1.5">{pendingMissingTotal}</Badge>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="rentals" className="flex flex-col gap-6">
       {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Awaiting set</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={cn('text-2xl font-bold', awaitingSet > 0 && 'text-violet-600')}>{awaitingSet}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Active rentals</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold">{active}</div></CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Overdue</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={cn('text-2xl font-bold', overdue > 0 && 'text-destructive')}>{overdue}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Pending returns</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className={cn('text-2xl font-bold', pendingReturns > 0 && 'text-amber-600')}>{pendingReturns}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Courier to ship</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold">{courierToShip}</div></CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={5}
+        stats={[
+          { label: 'Awaiting set', value: String(awaitingSet), valueColor: awaitingSet > 0 ? 'purple' : undefined },
+          { label: 'Active rentals', value: String(active) },
+          { label: 'Overdue', value: String(overdue), valueColor: overdue > 0 ? 'rose' : undefined },
+          { label: 'Pending returns', value: String(pendingReturns), valueColor: pendingReturns > 0 ? 'orange' : undefined },
+          { label: 'Courier to ship', value: String(courierToShip) },
+        ]}
+      />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
@@ -528,6 +554,10 @@ export function Orders() {
 
         <TabsContent value="merch">
           <MerchOrdersPanel />
+        </TabsContent>
+
+        <TabsContent value="missing-parts">
+          <MissingPartsPanel onResolved={() => void loadMissing()} />
         </TabsContent>
       </Tabs>
     </div>

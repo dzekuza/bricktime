@@ -4,7 +4,8 @@ import { CheckIcon, XIcon, EyeOffIcon, EyeIcon, FlagIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { supabase } from "@/lib/supabase"
 import type { Tables } from "@/lib/supabase"
@@ -248,42 +249,14 @@ export function Community() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Pending photos
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-amber-600">
-              {pendingPhotos.length}
-            </span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Open reports
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-destructive">
-              {openReports.length}
-            </span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Total posts
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold">{feedItems.length}</span>
-          </CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={3}
+        stats={[
+          { label: "Pending photos", value: String(pendingPhotos.length), valueColor: "orange" },
+          { label: "Open reports", value: String(openReports.length), valueColor: "rose" },
+          { label: "Total posts", value: String(feedItems.length) },
+        ]}
+      />
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>

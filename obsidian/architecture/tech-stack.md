@@ -1,11 +1,11 @@
 ---
 tags: [architecture]
-updated: 2026-11-23
+updated: 2026-12-01
 ---
 
 # Tech Stack
 
-Versions from `package.json` at `9b4413c`. Update with a [[changelog]] entry when dependencies change.
+Versions from the root `package.json` at `9b4413c`, except the Admin app section, which comes from `admin/package.json` at `c777608`. Update with a [[changelog]] entry when dependencies change.
 
 ## Core
 | Package | Version | Why |
@@ -26,6 +26,11 @@ Versions from `package.json` at `9b4413c`. Update with a [[changelog]] entry whe
 | dompurify | ^3.4.15 | sanitising CMS HTML (`ExpandableHtml`) |
 | jspdf | ^4.2.1 | gift card PDF |
 | react-grab | ^0.1.32 | TODO: unknown purpose |
+
+## Admin app (`admin/`, own `package.json`)
+| Package | Version | Why |
+|---------|---------|-----|
+| @tiptap/react, @tiptap/pm, @tiptap/starter-kit, @tiptap/extension-image | ^3.35.1 | rich text editor for the article body (`ArticleBodyEditor`); reads and writes the same HTML string |
 
 ## Data & backend
 | Package | Version | Why |

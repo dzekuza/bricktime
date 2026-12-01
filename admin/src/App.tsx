@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AuthProvider } from "@/context/AuthContext"
 import { RequireAuth } from "@/components/RequireAuth"
@@ -8,18 +8,17 @@ import { Dashboard } from "@/pages/Dashboard"
 import { Analytics } from "@/pages/Analytics"
 import { Products } from "@/pages/Products"
 import { Content } from "@/pages/Content"
-import { Subscribers } from "@/pages/Subscribers"
+import { Articles } from "@/pages/Articles"
+import { Customers } from "@/pages/Customers"
 import { Plans } from "@/pages/Plans"
 import { Orders } from "@/pages/Orders"
 import { Coupons } from "@/pages/Coupons"
-import { Reviews } from "@/pages/Reviews"
-import { Achievements } from "@/pages/Achievements"
+import { Rewards } from "@/pages/Rewards"
 import { Points } from "@/pages/Points"
 import { Community } from "@/pages/Community"
-import { Challenges } from "@/pages/Challenges"
-import { MissingParts } from "@/pages/MissingParts"
 import { Merch } from "@/pages/Merch"
 import { GiftCards } from "@/pages/GiftCards"
+import { Sales } from "@/pages/Sales"
 import { Settings } from "@/pages/Settings"
 
 export default function App() {
@@ -40,16 +39,27 @@ export default function App() {
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/products" element={<Products />} />
               <Route path="/content" element={<Content />} />
-              <Route path="/subscribers" element={<Subscribers />} />
+              <Route path="/articles" element={<Articles />} />
+              <Route path="/subscribers" element={<Customers />} />
               <Route path="/plans" element={<Plans />} />
+              <Route path="/sales" element={<Sales />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/coupons" element={<Coupons />} />
-              <Route path="/achievements" element={<Achievements />} />
+              <Route path="/achievements" element={<Rewards />} />
               <Route path="/points" element={<Points />} />
               <Route path="/community" element={<Community />} />
-              <Route path="/reviews" element={<Reviews />} />
-              <Route path="/challenges" element={<Challenges />} />
-              <Route path="/missing-parts" element={<MissingParts />} />
+              <Route
+                path="/reviews"
+                element={<Navigate to="/products?tab=reviews" replace />}
+              />
+              <Route
+                path="/challenges"
+                element={<Navigate to="/achievements?tab=challenges" replace />}
+              />
+              <Route
+                path="/missing-parts"
+                element={<Navigate to="/orders?tab=missing-parts" replace />}
+              />
               <Route path="/merch" element={<Merch />} />
               <Route path="/gift-cards" element={<GiftCards />} />
               <Route path="/settings" element={<Settings />} />

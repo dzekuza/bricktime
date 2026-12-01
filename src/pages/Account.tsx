@@ -1210,6 +1210,15 @@ export default function Account() {
           {!ordersLoading && rentalHistory.length > 0 && (
             <RentalHistory orders={rentalHistory} />
           )}
+          {!ordersLoading &&
+            rentalHistory.some((o) => o.status === "returned") && (
+              <Link
+                to="/lentyna"
+                className="brick-hover-sm mt-6 inline-flex items-center gap-2 rounded-full border-2 border-ink bg-brand-yellow px-5 py-3 text-[14px] font-bold text-ink"
+              >
+                Mano lentyna
+              </Link>
+            )}
         </div>
       </section>
 
