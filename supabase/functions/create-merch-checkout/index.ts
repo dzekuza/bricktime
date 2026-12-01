@@ -187,11 +187,14 @@ Deno.serve(async (req) => {
                 },
               ]),
         ],
-        ...(isTerminal && {
-          custom_text: {
-            submit: { message: `Pristatymas į paštomatą: ${terminalName}` },
-          },
-        }),
+        // Stripe rejects custom_text on ui_mode "elements" sessions, so the
+        // locker note only goes on the hosted Checkout page.
+        ...(isTerminal &&
+          !isElements && {
+            custom_text: {
+              submit: { message: `Pristatymas į paštomatą: ${terminalName}` },
+            },
+          }),
         customer_email: userEmail ?? undefined,
         invoice_creation: { enabled: true },
         // A held code must settle inside its hold. Delayed methods can take
