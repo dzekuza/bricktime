@@ -26,7 +26,8 @@ import { Separator } from "@/components/ui/separator"
 type ToolbarAction = {
   label: string
   icon: ComponentType<{ className?: string }>
-  isActive: boolean
+  /** Omitted for plain actions (undo, redo) that are not toggles. */
+  isActive?: boolean
   run: () => void
 }
 
@@ -123,14 +124,12 @@ export function ArticleEditorToolbar({ editor }: { editor: Editor }) {
         <ToolbarButton
           label="Undo"
           icon={Undo2Icon}
-          isActive={false}
           isDisabled={!state.canUndo}
           run={() => chain().undo().run()}
         />
         <ToolbarButton
           label="Redo"
           icon={Redo2Icon}
-          isActive={false}
           isDisabled={!state.canRedo}
           run={() => chain().redo().run()}
         />
@@ -178,7 +177,7 @@ function LinkButton({ editor }: { editor: Editor }) {
   }
 
   function apply() {
-    const url = href.trim()
+    const url = toLinkHref(href)
     const chain = editor.chain().focus().extendMarkRange("link")
     if (!url) {
       chain.unsetLink().run()
@@ -256,4 +255,15 @@ function LinkButton({ editor }: { editor: Editor }) {
       </PopoverContent>
     </Popover>
   )
+}
+
+// A bare domain like example.com would be stored as a relative path and break
+// on the storefront, so it gets https://. Paths, anchors and URLs with a
+// scheme (https:, mailto:, tel:) stay as typed.
+function toLinkHref(input: string): string {
+  const url = input.trim()
+  if (!url || /^[/#?]/.test(url) || /^[a-z][a-z0-9+.-]*:/i.test(url)) {
+    return url
+  }
+  return /^[^\s/]+\.[a-z]{2,}(?:[/?#:]|$)/i.test(url) ? `https://${url}` : url
 }
