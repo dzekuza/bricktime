@@ -24,7 +24,12 @@ interface MissingPartRequest {
   productTitle: string
 }
 
-export function MissingParts() {
+interface MissingPartsPanelProps {
+  /** Called after a request is resolved, so the parent can refresh its pending count. */
+  onResolved?: () => void
+}
+
+export function MissingPartsPanel({ onResolved }: MissingPartsPanelProps) {
   const [items, setItems] = useState<MissingPartRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -68,13 +73,16 @@ export function MissingParts() {
 
   async function markResolved(id: string) {
     setResolving((prev) => new Set(prev).add(id))
-    await supabase
+    const { error } = await supabase
       .from('missing_part_requests')
       .update({ status: 'resolved' })
       .eq('id', id)
-    setItems((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status: 'resolved' } : r))
-    )
+    if (!error) {
+      setItems((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, status: 'resolved' } : r))
+      )
+      onResolved?.()
+    }
     setResolving((prev) => {
       const next = new Set(prev)
       next.delete(id)
@@ -162,15 +170,6 @@ export function MissingParts() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Missing Parts</h1>
-          {pending > 0 && (
-            <p className="text-sm text-muted-foreground">{pending} pending request{pending !== 1 ? 's' : ''}</p>
-          )}
-        </div>
-      </div>
-
       <StatCards
         columns={3}
         stats={[

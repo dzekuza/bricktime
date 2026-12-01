@@ -8,21 +8,19 @@ import {
   SettingsIcon,
   LogOutIcon,
   TicketIcon,
-  WrenchIcon,
   ShirtIcon,
   ReceiptIcon,
   FileTextIcon,
   LineChartIcon,
   TrophyIcon,
   MessageSquareIcon,
-  FlagIcon,
   AwardIcon,
-  StarIcon,
   NewspaperIcon,
 } from "lucide-react"
 import brickLogo from "@/assets/brick-logo.svg"
 import { NotificationsBell } from "@/components/notifications/NotificationsBell"
 import { useAuth } from "@/context/AuthContext"
+import { useNavBadges } from "@/hooks/use-nav-badges"
 import {
   Sidebar,
   SidebarContent,
@@ -32,6 +30,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -40,36 +39,36 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 const navGroups = [
   {
-    label: "Overview",
+    label: "Home",
+    isLabelHidden: true,
+    items: [{ label: "Home", to: "/", icon: LayoutDashboardIcon }],
+  },
+  {
+    label: "Finance",
     items: [
-      { label: "Dashboard", to: "/", icon: LayoutDashboardIcon },
+      { label: "Sales", to: "/sales", icon: ReceiptIcon },
+      { label: "Orders", to: "/orders", icon: ShoppingCartIcon },
+      { label: "Coupons", to: "/coupons", icon: TicketIcon },
       { label: "Analytics", to: "/analytics", icon: LineChartIcon },
     ],
   },
   {
-    label: "Catalog",
+    label: "Store",
     items: [
-      { label: "Products", to: "/products", icon: PackageIcon },
+      { label: "Lego products", to: "/products", icon: PackageIcon },
       { label: "Merch", to: "/merch", icon: ShirtIcon },
-      { label: "Content", to: "/content", icon: FileTextIcon },
-      { label: "Articles", to: "/articles", icon: NewspaperIcon },
-    ],
-  },
-  {
-    label: "Sales",
-    items: [
-      { label: "Sales", to: "/sales", icon: ReceiptIcon },
-      { label: "Orders", to: "/orders", icon: ShoppingCartIcon },
       { label: "Plans", to: "/plans", icon: CreditCardIcon },
-      { label: "Coupons", to: "/coupons", icon: TicketIcon },
     ],
   },
   {
     label: "Customers",
+    items: [{ label: "Customers", to: "/subscribers", icon: UsersIcon }],
+  },
+  {
+    label: "Content",
     items: [
-      { label: "Customers & Subscribers", to: "/subscribers", icon: UsersIcon },
-      { label: "Reviews", to: "/reviews", icon: StarIcon },
-      { label: "Missing Parts", to: "/missing-parts", icon: WrenchIcon },
+      { label: "Content", to: "/content", icon: FileTextIcon },
+      { label: "Articles", to: "/articles", icon: NewspaperIcon },
     ],
   },
   {
@@ -77,7 +76,6 @@ const navGroups = [
     items: [
       { label: "Rewards", to: "/achievements", icon: TrophyIcon },
       { label: "Points", to: "/points", icon: AwardIcon },
-      { label: "Challenges", to: "/challenges", icon: FlagIcon },
       { label: "Community", to: "/community", icon: MessageSquareIcon },
     ],
   },
@@ -90,6 +88,7 @@ const navSecondary = [
 export function AppSidebar() {
   const { pathname } = useLocation()
   const { session, signOut } = useAuth()
+  const badges = useNavBadges(pathname)
 
   function isActive(to: string) {
     return to === "/" ? pathname === "/" : pathname.startsWith(to)
@@ -126,7 +125,10 @@ export function AppSidebar() {
               role="group"
               aria-labelledby={`nav-group-${group.label}`}
             >
-              <SidebarGroupLabel id={`nav-group-${group.label}`}>
+              <SidebarGroupLabel
+                id={`nav-group-${group.label}`}
+                className={group.isLabelHidden ? "sr-only" : undefined}
+              >
                 {group.label}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -143,6 +145,23 @@ export function AppSidebar() {
                           <span>{item.label}</span>
                         </NavLink>
                       </SidebarMenuButton>
+                      {!isActive(item.to) && (badges[item.to] ?? 0) > 0 && (
+                        <SidebarMenuBadge className="bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground">
+                          <span className="sr-only">
+                            {badges[item.to]} new in {item.label}
+                          </span>
+                          <span aria-hidden="true">
+                            {badges[item.to] > 99 ? "99+" : badges[item.to]}
+                          </span>
+                        </SidebarMenuBadge>
+                      )}
+                      {!isActive(item.to) && (badges[item.to] ?? 0) > 0 && (
+                        // The count badge is hidden when the sidebar is icon-only.
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute end-1 top-1 hidden size-2 rounded-full bg-primary group-data-[collapsible=icon]:block"
+                        />
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>

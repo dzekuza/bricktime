@@ -1,8 +1,8 @@
 /** Page titles by route; drives the document title and the breadcrumb. */
 export const ROUTE_TITLES: Record<string, string> = {
-  "/": "Dashboard",
+  "/": "Home",
   "/analytics": "Analytics",
-  "/products": "Products",
+  "/products": "Lego products",
   "/merch": "Merch",
   "/content": "Content",
   "/articles": "Articles",
@@ -10,13 +10,10 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/orders": "Orders",
   "/plans": "Plans",
   "/coupons": "Coupons",
-  "/gift-cards": "Gift Cards",
-  "/subscribers": "Customers & Subscribers",
-  "/reviews": "Reviews",
-  "/missing-parts": "Missing Parts",
+  "/gift-cards": "Gift cards",
+  "/subscribers": "Customers",
   "/achievements": "Rewards",
   "/points": "Points",
-  "/challenges": "Challenges",
   "/community": "Community",
   "/settings": "Settings",
 }

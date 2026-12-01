@@ -6,15 +6,9 @@ import {
   UsersIcon,
   TargetIcon,
 } from "lucide-react"
-import { Line, LineChart, CartesianGrid, XAxis } from "recharts"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { StatCards } from "@/components/application/dashboard/stat-cards"
+import { AreaChartCard } from "@/components/application/charts/area-chart-card"
+import { ComboChartCard } from "@/components/application/charts/combo-chart-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   Select,
@@ -25,12 +19,6 @@ import {
 } from "@/components/ui/select"
 import { ChartDataTable } from "@/components/ChartDataTable"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart"
 import { DataTable } from "@/components/DataTable"
 import { supabase } from "@/lib/supabase"
 import type { ColumnDef } from "@tanstack/react-table"
@@ -74,16 +62,6 @@ interface AnalyticsResponse {
   gscError: string | null
   error?: string
 }
-
-const gaChartConfig = {
-  sessions: { label: "Sesijos", color: "var(--chart-1)" },
-  users: { label: "Vartotojai", color: "var(--chart-2)" },
-} satisfies ChartConfig
-
-const gscChartConfig = {
-  clicks: { label: "Paspaudimai", color: "var(--chart-1)" },
-  impressions: { label: "Rodymai", color: "var(--chart-3)" },
-} satisfies ChartConfig
 
 const queryColumns: ColumnDef<GscRow>[] = [
   { accessorKey: "query", header: "Užklausa" },
@@ -257,131 +235,86 @@ export function Analytics() {
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Srautas</CardTitle>
-            <CardDescription>
-              Sesijos ir vartotojai per laikotarpį
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-[250px] w-full" />
-            ) : data?.ga ? (
-              <>
-                <ChartDataTable
-                  caption="Srautas per laikotarpį"
-                  columns={[
-                    { key: "date", label: "Data" },
-                    { key: "sessions", label: "Sesijos" },
-                    { key: "users", label: "Vartotojai" },
-                  ]}
-                  rows={data.ga.series}
-                />
-                <ChartContainer
-                  aria-hidden="true"
-                  config={gaChartConfig}
-                  className="h-[250px] w-full"
-                >
-                  <LineChart accessibilityLayer={false} data={data.ga.series}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={formatDate}
-                      tickLine={false}
-                      axisLine={false}
-                      minTickGap={24}
-                    />
-                    <ChartTooltip
-                      content={
-                        <ChartTooltipContent
-                          labelFormatter={(label) => formatDate(String(label))}
-                        />
-                      }
-                    />
-                    <Line
-                      dataKey="sessions"
-                      stroke="var(--color-sessions)"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                    <Line
-                      dataKey="users"
-                      stroke="var(--color-users)"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                  </LineChart>
-                </ChartContainer>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">Nėra duomenų</p>
-            )}
-          </CardContent>
-        </Card>
+        <div className="flex min-w-0">
+          {loading ? (
+            <Skeleton className="h-[460px] w-full rounded-2xl" />
+          ) : data?.ga ? (
+            <>
+              <ChartDataTable
+                caption="Srautas per laikotarpį"
+                columns={[
+                  { key: "date", label: "Data" },
+                  { key: "sessions", label: "Sesijos" },
+                  { key: "users", label: "Vartotojai" },
+                ]}
+                rows={data.ga.series}
+              />
+              <AreaChartCard
+                title="Srautas"
+                variant="overlap"
+                tiles
+                className="h-[460px]"
+                periods={[
+                  {
+                    id: days,
+                    label: `Paskutinės ${days} d.`,
+                    data: {
+                      series: [
+                        { key: "sessions", label: "Sesijos" },
+                        { key: "users", label: "Vartotojai" },
+                      ],
+                      points: data.ga.series.map((p) => ({
+                        label: formatDate(p.date),
+                        sessions: p.sessions,
+                        users: p.users,
+                      })),
+                    },
+                  },
+                ]}
+              />
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nėra duomenų</p>
+          )}
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Paieška</CardTitle>
-            <CardDescription>
-              Paspaudimai ir rodymai iš Google paieškos
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-[250px] w-full" />
-            ) : data?.gsc ? (
-              <>
-                <ChartDataTable
-                  caption="Paieškos rodikliai per laikotarpį"
-                  columns={[
-                    { key: "date", label: "Data" },
-                    { key: "clicks", label: "Paspaudimai" },
-                    { key: "impressions", label: "Rodymai" },
-                  ]}
-                  rows={data.gsc.series}
-                />
-                <ChartContainer
-                  aria-hidden="true"
-                  config={gscChartConfig}
-                  className="h-[250px] w-full"
-                >
-                  <LineChart accessibilityLayer={false} data={data.gsc.series}>
-                    <CartesianGrid vertical={false} />
-                    <XAxis
-                      dataKey="date"
-                      tickFormatter={formatDate}
-                      tickLine={false}
-                      axisLine={false}
-                      minTickGap={24}
-                    />
-                    <ChartTooltip
-                      content={
-                        <ChartTooltipContent
-                          labelFormatter={(label) => formatDate(String(label))}
-                        />
-                      }
-                    />
-                    <Line
-                      dataKey="clicks"
-                      stroke="var(--color-clicks)"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                    <Line
-                      dataKey="impressions"
-                      stroke="var(--color-impressions)"
-                      strokeWidth={2}
-                      dot={false}
-                    />
-                  </LineChart>
-                </ChartContainer>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">Nėra duomenų</p>
-            )}
-          </CardContent>
-        </Card>
+        <div className="flex min-w-0">
+          {loading ? (
+            <Skeleton className="h-[460px] w-full rounded-2xl" />
+          ) : data?.gsc ? (
+            <>
+              <ChartDataTable
+                caption="Paieškos rodikliai per laikotarpį"
+                columns={[
+                  { key: "date", label: "Data" },
+                  { key: "clicks", label: "Paspaudimai" },
+                  { key: "impressions", label: "Rodymai" },
+                ]}
+                rows={data.gsc.series}
+              />
+              <ComboChartCard
+                title="Paieška"
+                barLabel="Paspaudimai"
+                lineLabel="Rodymai"
+                tiles
+                className="h-[460px]"
+                periods={[
+                  {
+                    id: days,
+                    label: `Paskutinės ${days} d.`,
+                    data: data.gsc.series.map((p) => ({
+                      label: formatDate(p.date),
+                      bars: p.clicks,
+                      line: p.impressions,
+                    })),
+                  },
+                ]}
+              />
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nėra duomenų</p>
+          )}
+        </div>
       </div>
 
       <TableSection

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useAssistantPanel } from '@/context/AssistantContext'
 import { MoreHorizontalIcon, PlusIcon, RefreshCwIcon, SearchIcon, SparklesIcon } from 'lucide-react'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -35,6 +36,7 @@ import { OrderLabelCell } from '@/components/OrderLabelCell'
 import { ShipTogetherDialog } from '@/components/ShipTogetherDialog'
 import { CreateOrderDialog } from '@/components/CreateOrderDialog'
 import { MerchOrdersPanel } from '@/components/MerchOrdersPanel'
+import { MissingPartsPanel } from '@/components/orders/MissingPartsPanel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 // Orders created together from one cart. Keyed by cart AND customer: the id is
@@ -57,6 +59,12 @@ export function Orders() {
   const [shipTogether, setShipTogether] = useState<Order[]>([])
   const [shipTogetherOpen, setShipTogetherOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const tabParam = params.get('tab')
+  const activeTab = tabParam === 'merch' || tabParam === 'missing-parts' ? tabParam : 'rentals'
+  const [missingByOrder, setMissingByOrder] = useState<Record<string, number>>({})
+  const missingRequestId = useRef(0)
+  const pendingMissingTotal = Object.values(missingByOrder).reduce((sum, n) => sum + n, 0)
   // The table columns are memoised, so their status handler reads the latest orders through a ref.
   const itemsRef = useRef(items)
   useEffect(() => { itemsRef.current = items }, [items])
@@ -140,7 +148,36 @@ export function Orders() {
     if (data?.activated > 0) await load()
   }, [load])
 
+  // Re-read when the tab changes: resolving a request in the Missing parts tab
+  // must clear its badge in the rentals table.
+  const loadMissing = useCallback(async () => {
+    const requestId = ++missingRequestId.current
+    const { data, error } = await supabase
+      .from('missing_part_requests')
+      .select('order_id')
+      .eq('status', 'pending')
+    // A failed read keeps the previous counts, and an older response never overwrites a newer one.
+    if (error || requestId !== missingRequestId.current) return
+    const counts: Record<string, number> = {}
+    for (const r of data ?? []) counts[r.order_id] = (counts[r.order_id] ?? 0) + 1
+    setMissingByOrder(counts)
+  }, [])
+
+  function handleTabChange(tab: string) {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (tab === 'rentals') next.delete('tab')
+        else next.set('tab', tab)
+        return next
+      },
+      { replace: true }
+    )
+    void loadMissing()
+  }
+
   useEffect(() => { void load() }, [load])
+  useEffect(() => { void loadMissing() }, [loadMissing])
   useEffect(() => { void syncTracking() }, [syncTracking])
 
   const filtered = useMemo(() => items.filter((o) => {
@@ -306,6 +343,17 @@ export function Orders() {
       size: 110,
     },
     {
+      id: 'missingParts',
+      header: 'Missing parts',
+      cell: ({ row }) => {
+        const count = missingByOrder[row.original.id] ?? 0
+        return count > 0 ? (
+          <Badge variant="secondary">{count} pending</Badge>
+        ) : null
+      },
+      size: 120,
+    },
+    {
       id: 'actions',
       size: 50,
       cell: ({ row }) => {
@@ -351,7 +399,7 @@ export function Orders() {
         )
       },
     },
-  ], [cartGroups])
+  ], [cartGroups, missingByOrder])
 
   return (
     <div className="flex flex-col gap-6">
@@ -380,10 +428,16 @@ export function Orders() {
         </div>
       </div>
 
-      <Tabs defaultValue="rentals" className="flex flex-col gap-6">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col gap-6">
         <TabsList>
           <TabsTrigger value="rentals">Rentals</TabsTrigger>
           <TabsTrigger value="merch">Merch</TabsTrigger>
+          <TabsTrigger value="missing-parts">
+            Missing parts
+            {pendingMissingTotal > 0 && (
+              <Badge variant="secondary" className="ms-1.5">{pendingMissingTotal}</Badge>
+            )}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="rentals" className="flex flex-col gap-6">
@@ -500,6 +554,10 @@ export function Orders() {
 
         <TabsContent value="merch">
           <MerchOrdersPanel />
+        </TabsContent>
+
+        <TabsContent value="missing-parts">
+          <MissingPartsPanel onResolved={() => void loadMissing()} />
         </TabsContent>
       </Tabs>
     </div>
