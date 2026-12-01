@@ -16,9 +16,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { callTelegram } from "../_shared/telegram.ts"
 import {
-  defangRef,
+  cleanAuthorName,
   MAX_REPLY_LENGTH,
   parseUpdate,
+  quoteMemberText,
   refLine,
 } from "../_shared/telegram-reply.ts"
 
@@ -88,10 +89,10 @@ Deno.serve(async (req) => {
       await say(parsed.chatId, "⚠️ Įrašas nerastas (gal ištrintas).")
       return ok()
     }
-    const author = defangRef(
-      (target.subscribers as { name?: string } | null)?.name ?? "nario"
+    const author = cleanAuthorName(
+      (target.subscribers as { name?: string } | null)?.name
     )
-    const quote = defangRef((target.body ?? "").slice(0, 200))
+    const quote = quoteMemberText(target.body ?? "", 200)
     await say(
       parsed.chatId,
       `💬 Atsakymas ${author}:\n„${quote}“\n\nParašyk atsakymą į šią žinutę.\n${refLine(parsed.feedItemId)}`,

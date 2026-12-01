@@ -44,6 +44,34 @@ export type ParsedUpdate =
 // reference, even to a future, looser parser.
 export const defangRef = (text: string) => text.replace(/ref:/gi, "ref\u200b:")
 
+// The prompt goes out as plain text, where Telegram makes anything link-shaped
+// tappable. A member's words and name are untrusted, so dots between letters,
+// "://" and "@" are broken up (the alert card does the same for its excerpt),
+// which stops a hostile comment becoming a phishing link in the admin chat.
+export const quoteMemberText = (text: string, max: number) =>
+  defangRef(
+    text
+      .normalize("NFKC")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, max)
+      .replace(/(\p{L}|\p{N})\.(?=\p{L}|\p{N})/gu, "$1[.]")
+      .replace(/:\/\//g, ":[//]")
+      .replace(/@/g, "@\u200b")
+  )
+
+// Letters, digits, spaces and apostrophes only, as in the alert: no dot, colon
+// or slash can survive in a name.
+export const cleanAuthorName = (value: unknown) =>
+  (typeof value === "string"
+    ? value
+        .normalize("NFKC")
+        .replace(/[^\p{L}\p{M}\p{N} '’ʼ-]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 40)
+    : "") || "nario"
+
 export const refLine = (feedItemId: string) => `ref:${feedItemId}`
 
 export function parseUpdate(update: unknown, allowedChatId: string): ParsedUpdate {

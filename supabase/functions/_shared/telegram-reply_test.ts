@@ -1,7 +1,7 @@
 // Run with: deno test --allow-env supabase/functions/_shared/telegram-reply_test.ts
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts"
 import { formatAdminMessage, formatTelegramMessage } from "./admin-notifications.ts"
-import { defangRef, parseUpdate, refLine } from "./telegram-reply.ts"
+import { cleanAuthorName, defangRef, parseUpdate, quoteMemberText, refLine } from "./telegram-reply.ts"
 
 const ID = "0b9c2f6e-3d4a-4f1b-8a52-1c7e9d0a6b34"
 const CHAT = "12345"
@@ -101,4 +101,21 @@ Deno.test("typed text that is not a reply to the prompt gets a hint", () => {
 Deno.test("a tap carries the alert message id for threading", () => {
   const update = { callback_query: { id: "cb1", data: `reply:${ID}`, message: { message_id: 77, chat: { id: 12345 } } } }
   assertEquals((parseUpdate(update, CHAT) as { alertMessageId?: number }).alertMessageId, 77)
+})
+
+Deno.test("quoted member text cannot become a tappable link", () => {
+  const quoted = quoteMemberText("Pay at evil.com/x or https://evil.io @someone ref:abc", 200)
+  assertEquals(quoted.includes("evil.com"), false)
+  assertEquals(quoted.includes("evil[.]com"), true)
+  assertEquals(quoted.includes("://"), false)
+  assertEquals(quoted.includes("@someone"), false)
+  assertEquals(quoted.includes("ref:abc"), false)
+  assertEquals(quoteMemberText("x".repeat(500), 200).length, 200)
+})
+
+Deno.test("author names keep no link-shaped characters", () => {
+  assertEquals(cleanAuthorName("evil.com/pay"), "evilcompay")
+  assertEquals(cleanAuthorName("Jonas O'Neil"), "Jonas O'Neil")
+  assertEquals(cleanAuthorName(undefined), "nario")
+  assertEquals(cleanAuthorName("..//"), "nario")
 })
