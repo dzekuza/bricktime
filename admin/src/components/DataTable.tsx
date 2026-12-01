@@ -91,6 +91,8 @@ interface DataTableProps<TData> {
     clearSelection: () => void,
   ) => React.ReactNode
   className?: string
+  /** Shown when there are no rows. */
+  emptyMessage?: string
 }
 
 export function DataTable<TData>({
@@ -100,6 +102,7 @@ export function DataTable<TData>({
   onRowClick,
   renderBulkActions,
   className,
+  emptyMessage = "No results.",
 }: DataTableProps<TData>) {
   const unlabelledIds = React.useMemo(() => getUnlabelledColumnIds(columns), [columns])
   const [sorting, setSorting] = React.useState<SortingState>([])
@@ -183,7 +186,7 @@ export function DataTable<TData>({
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
-                  No results.
+                  {emptyMessage}
                 </TableCell>
               </TableRow>
             )}

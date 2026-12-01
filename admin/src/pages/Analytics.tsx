@@ -46,8 +46,8 @@ interface GaChannelRow {
 interface GaData {
   totals: { sessions: number; users: number; conversions: number }
   series: { date: string; sessions: number; users: number }[]
-  // Missing until get-analytics is redeployed with the channels report.
-  channels?: GaChannelRow[]
+  // Missing from an older get-analytics; null when the channels report failed.
+  channels?: GaChannelRow[] | null
 }
 
 interface GscRow {
@@ -104,12 +104,12 @@ const queryColumns: ColumnDef<GscRow>[] = [
 const CHANNEL_LABELS: Record<string, string> = {
   "Paid Social": "Mokamas socialinis",
   "Organic Social": "Socialiniai tinklai",
-  "Organic Search": "Google paieška",
+  "Organic Search": "Organinė paieška",
   "Paid Search": "Mokama paieška",
   Direct: "Tiesioginis",
   Referral: "Nuorodos",
   Email: "El. paštas",
-  "Organic Shopping": "Google Shopping",
+  "Organic Shopping": "Organinis apsipirkimas",
   "Paid Shopping": "Mokamas Shopping",
   "Organic Video": "Video",
   "Paid Video": "Mokamas video",
@@ -406,11 +406,18 @@ export function Analytics() {
         description="Iš kur ateina lankytojai (Google Analytics)"
         loading={loading}
       >
-        <DataTable
-          caption="Lankytojų kanalai"
-          columns={channelColumns}
-          data={data?.ga?.channels ?? []}
-        />
+        {data?.ga && !data.ga.channels ? (
+          <p className="text-sm text-muted-foreground">
+            Kanalų duomenys nepasiekiami
+          </p>
+        ) : (
+          <DataTable
+            caption="Lankytojų kanalai"
+            columns={channelColumns}
+            data={data?.ga?.channels ?? []}
+            emptyMessage="Nėra duomenų"
+          />
+        )}
       </TableSection>
 
       <div className="grid gap-4 lg:grid-cols-2">
