@@ -18,6 +18,7 @@ import {
   FlagIcon,
   AwardIcon,
   StarIcon,
+  NewspaperIcon,
 } from "lucide-react"
 import brickLogo from "@/assets/brick-logo.svg"
 import { NotificationsBell } from "@/components/notifications/NotificationsBell"
@@ -51,6 +52,7 @@ const navGroups = [
       { label: "Products", to: "/products", icon: PackageIcon },
       { label: "Merch", to: "/merch", icon: ShirtIcon },
       { label: "Content", to: "/content", icon: FileTextIcon },
+      { label: "Articles", to: "/articles", icon: NewspaperIcon },
     ],
   },
   {
