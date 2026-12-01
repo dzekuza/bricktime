@@ -21,6 +21,7 @@ import { Challenges } from "@/pages/Challenges"
 import { MissingParts } from "@/pages/MissingParts"
 import { Merch } from "@/pages/Merch"
 import { GiftCards } from "@/pages/GiftCards"
+import { Sales } from "@/pages/Sales"
 import { Settings } from "@/pages/Settings"
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
               <Route path="/articles" element={<Articles />} />
               <Route path="/subscribers" element={<Subscribers />} />
               <Route path="/plans" element={<Plans />} />
+              <Route path="/sales" element={<Sales />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/coupons" element={<Coupons />} />
               <Route path="/achievements" element={<Achievements />} />

@@ -6,6 +6,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/merch": "Merch",
   "/content": "Content",
   "/articles": "Articles",
+  "/sales": "Sales",
   "/orders": "Orders",
   "/plans": "Plans",
   "/coupons": "Coupons",

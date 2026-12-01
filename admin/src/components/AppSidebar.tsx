@@ -11,6 +11,7 @@ import {
   WrenchIcon,
   ShirtIcon,
   GiftIcon,
+  ReceiptIcon,
   FileTextIcon,
   LineChartIcon,
   TrophyIcon,
@@ -58,6 +59,7 @@ const navGroups = [
   {
     label: "Sales",
     items: [
+      { label: "Sales", to: "/sales", icon: ReceiptIcon },
       { label: "Orders", to: "/orders", icon: ShoppingCartIcon },
       { label: "Plans", to: "/plans", icon: CreditCardIcon },
       { label: "Coupons", to: "/coupons", icon: TicketIcon },
