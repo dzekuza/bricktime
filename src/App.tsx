@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react"
-import { Routes, Route, useLocation } from "react-router-dom"
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import Home from "@/pages/Home"
 import Cart from "@/pages/Cart"
 import { LegacyRedirect } from "@/components/LegacyRedirect"
@@ -41,13 +41,23 @@ export default function App() {
   const [loaded, setLoaded] = useState(() => window.location.pathname !== "/")
   const handleDone = useCallback(() => setLoaded(true), [])
   const location = useLocation()
+  const navigationType = useNavigationType()
   const { analyticsGranted } = useConsentContext()
   // Marks the member present for today on any page, not just Community —
   // the daily_checkin achievement is "visit Brick Time", not "visit Community".
   useDailyCheckin()
 
   useEffect(() => {
+    // Back/forward onto a page that saved its own scroll state restores it
+    // itself (see Archive); everything else starts at the top.
+    if (
+      navigationType === "POP" &&
+      sessionStorage.getItem(`scroll-state:${location.pathname}`)
+    ) {
+      return
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "auto" })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to URL changes
   }, [location.pathname, location.search])
 
   useEffect(() => {
