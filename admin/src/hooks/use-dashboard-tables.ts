@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 
 import type { OrderStatus } from "@/data/orders"
 import type { Plan, SubscriberStatus } from "@/data/subscribers"
-import { fetchPlanPrices } from "@/lib/plan-prices"
+import { fetchLastPayments, fetchPlanPricing, getMonthlyRevenue } from "@/lib/plan-prices"
 import { supabase } from "@/lib/supabase"
 
 const RECENT_LIMIT = 5
@@ -21,6 +21,7 @@ export interface RecentCustomer {
   email: string
   plan: Plan
   status: SubscriberStatus
+  hasSubscription: boolean
   joinedAt: string
 }
 
@@ -48,7 +49,7 @@ export function useDashboardTables(): DashboardTables {
 
   useEffect(() => {
     async function load() {
-      const [{ data: orderRows }, { data: subRows }, prices] =
+      const [{ data: orderRows }, { data: subRows }, pricing, payments] =
         await Promise.all([
           supabase
             .from("orders")
@@ -57,9 +58,12 @@ export function useDashboardTables(): DashboardTables {
             .limit(RECENT_LIMIT),
           supabase
             .from("subscribers")
-            .select("id, name, email, plan, status, joined_at")
+            .select(
+              "id, name, email, plan, status, joined_at, stripe_subscription_id, current_period_start, current_period_end"
+            )
             .order("joined_at", { ascending: false }),
-          fetchPlanPrices(),
+          fetchPlanPricing(),
+          fetchLastPayments(),
         ])
 
       const subs = subRows ?? []
@@ -77,6 +81,8 @@ export function useDashboardTables(): DashboardTables {
 
       const byPlan = new Map<Plan, PlanBreakdownRow>()
       for (const s of subs) {
+        // A signup's default plan row isn't a membership until it is paid.
+        if (!s.stripe_subscription_id) continue
         if (s.status !== "active" && s.status !== "paused") continue
         const plan = s.plan as Plan
         const row = byPlan.get(plan) ?? {
@@ -87,7 +93,8 @@ export function useDashboardTables(): DashboardTables {
         }
         if (s.status === "active") {
           row.active += 1
-          row.monthlyRevenue += prices[plan] ?? 0
+          row.monthlyRevenue +=
+            payments[s.id]?.monthly ?? (pricing ? getMonthlyRevenue(s, pricing) : 0)
         } else {
           row.paused += 1
         }
@@ -112,6 +119,7 @@ export function useDashboardTables(): DashboardTables {
           email: s.email,
           plan: s.plan as Plan,
           status: s.status as SubscriberStatus,
+          hasSubscription: s.stripe_subscription_id !== null,
           joinedAt: s.joined_at,
         })),
         plans: [...byPlan.values()].sort(

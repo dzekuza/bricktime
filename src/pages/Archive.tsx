@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
+import { useNavigationType } from "react-router-dom"
 import Nav from "@/components/Nav"
 import Footer from "@/components/Footer"
 import { SearchIcon, XIcon } from "lucide-react"
@@ -31,6 +32,28 @@ type SortValue = (typeof SORT_OPTIONS)[number]["value"]
 
 const PAGE_SIZE = 25
 
+// Lets the browser Back button return to the same spot in the catalog.
+const SCROLL_STATE_KEY = "scroll-state:/rinkiniai"
+
+type SavedState = {
+  y: number
+  count: number
+  tier: string[]
+  series: string[]
+  age: string[]
+  sort: SortValue
+  query: string
+}
+
+function readSavedState(): SavedState | null {
+  try {
+    const raw = sessionStorage.getItem(SCROLL_STATE_KEY)
+    return raw ? (JSON.parse(raw) as SavedState) : null
+  } catch {
+    return null
+  }
+}
+
 // ── page ───────────────────────────────────────────────────────────────────
 // Lowercase and drop diacritics so "zaidimas" finds "žaidimas".
 const normalizeSearch = (text: string) =>
@@ -40,17 +63,25 @@ const normalizeSearch = (text: string) =>
     .toLowerCase()
 
 export default function Archive() {
-  const [tierFilter, setTierFilter] = useState<string[]>([])
-  const [seriesFilter, setSeriesFilter] = useState<string[]>([])
+  const navigationType = useNavigationType()
+  const [saved] = useState<SavedState | null>(() => {
+    if (navigationType === "POP") return readSavedState()
+    sessionStorage.removeItem(SCROLL_STATE_KEY)
+    return null
+  })
+  const [tierFilter, setTierFilter] = useState<string[]>(saved?.tier ?? [])
+  const [seriesFilter, setSeriesFilter] = useState<string[]>(
+    saved?.series ?? []
+  )
   const categories = useCategories()
-  const [ageFilter, setAgeFilter] = useState<string[]>([])
-  const [sortBy, setSortBy] = useState<SortValue>("newest")
-  const [query, setQuery] = useState("")
+  const [ageFilter, setAgeFilter] = useState<string[]>(saved?.age ?? [])
+  const [sortBy, setSortBy] = useState<SortValue>(saved?.sort ?? "newest")
+  const [query, setQuery] = useState(saved?.query ?? "")
   const [rows, setRows] = useState<Record<string, unknown>[]>([])
   const userTier = useSubscriberPlan()
   const [loading, setLoading] = useState(true)
   const [now] = useState(() => Date.now())
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const [visibleCount, setVisibleCount] = useState(saved?.count ?? PAGE_SIZE)
   const { available } = useProductAvailability()
   const headerImage = usePageHeaderImage("archive")
 
@@ -120,9 +151,52 @@ export default function Archive() {
 
   // A narrowed result set starts from the first page again, otherwise an
   // expanded list would keep showing everything after the filter changes.
+  const isFirstFilterRun = useRef(true)
   useEffect(() => {
+    if (isFirstFilterRun.current) {
+      isFirstFilterRun.current = false
+      return
+    }
     setVisibleCount(PAGE_SIZE)
   }, [tierFilter, seriesFilter, ageFilter, sortBy, query])
+
+  const latest = useRef<Omit<SavedState, "y">>({
+    count: visibleCount,
+    tier: tierFilter,
+    series: seriesFilter,
+    age: ageFilter,
+    sort: sortBy,
+    query,
+  })
+  useEffect(() => {
+    latest.current = {
+      count: visibleCount,
+      tier: tierFilter,
+      series: seriesFilter,
+      age: ageFilter,
+      sort: sortBy,
+      query,
+    }
+  }, [visibleCount, tierFilter, seriesFilter, ageFilter, sortBy, query])
+
+  useEffect(() => {
+    const save = () =>
+      sessionStorage.setItem(
+        SCROLL_STATE_KEY,
+        JSON.stringify({ ...latest.current, y: window.scrollY })
+      )
+    window.addEventListener("scroll", save, { passive: true })
+    return () => window.removeEventListener("scroll", save)
+  }, [])
+
+  // The list renders only after the products fetch, so the saved offset can
+  // be applied once there is enough page height to scroll to.
+  const hasRestored = useRef(false)
+  useEffect(() => {
+    if (loading || !saved || hasRestored.current) return
+    hasRestored.current = true
+    window.scrollTo({ top: saved.y, left: 0, behavior: "auto" })
+  }, [loading, saved])
 
   const shownProducts = filteredProducts.slice(0, visibleCount)
   const hasMore = filteredProducts.length > shownProducts.length

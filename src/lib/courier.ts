@@ -8,5 +8,12 @@ export const COURIER_FEE = 10
 /** One-off door delivery of a merch order (one-way parcel, so cheaper). */
 export const MERCH_COURIER_FEE = 5
 
+/** Legenda includes door delivery, merch too. The server checks the same. */
+export function hasFreeMerchCourier(
+  profile: { plan: string | null; status: string | null } | null
+): boolean {
+  return profile?.plan === "mega" && profile.status === "active"
+}
+
 /** Monthly door-delivery add-on on a subscription (Legenda includes it free). */
 export const HOME_DELIVERY_MONTHLY_FEE = 10

@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from "react"
 import { CheckIcon, StarIcon, Trash2Icon, UndoIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { supabase } from "@/lib/supabase"
 import type { Tables } from "@/lib/supabase"
@@ -28,7 +29,11 @@ function Stars({ value }: { value: number }) {
   )
 }
 
-export function Reviews() {
+interface ReviewsPanelProps {
+  onPendingCountChange?: (count: number) => void
+}
+
+export function ReviewsPanel({ onPendingCountChange }: ReviewsPanelProps) {
   const [rows, setRows] = useState<ReviewRow[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<Set<string>>(new Set())
@@ -97,6 +102,10 @@ export function Reviews() {
   const pending = useMemo(() => rows.filter((r) => !r.approved), [rows])
   const approved = useMemo(() => rows.filter((r) => r.approved), [rows])
 
+  useEffect(() => {
+    if (!loading) onPendingCountChange?.(pending.length)
+  }, [loading, pending.length, onPendingCountChange])
+
   function renderReview(r: ReviewRow) {
     return (
       <Card key={r.id}>
@@ -155,38 +164,18 @@ export function Reviews() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Reviews</h1>
-        <p className="text-sm text-muted-foreground">
-          Approve member ratings before they appear on product pages and the
-          landing-page rating.
-        </p>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Approve member ratings before they appear on product pages and the
+        landing-page rating.
+      </p>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Pending
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-amber-600">
-              {pending.length}
-            </span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Published
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold">{approved.length}</span>
-          </CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={3}
+        stats={[
+          { label: "Pending", value: String(pending.length), valueColor: "orange" },
+          { label: "Published", value: String(approved.length) },
+        ]}
+      />
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>

@@ -270,6 +270,11 @@
 - **Changed:** [[codebase-map]] (sync note, Articles blog note), [[deepening-candidates]] #18 line refs, README index, [[status]].
 - **Status:** docs only; one admin-only commit (cover upload token, save lock, New article disabled while loading); chats and CRM skipped on this automated run; uncommitted working-tree code not covered.
 - **Next:** merge `feat/admin-articles`; check migration `20261201120000_articles_slug_format.sql` is applied live.
+## 2026-12-01 — admin article body: rich text editor
+
+- **Changed:** on `feat/admin-article-rich-editor`, the article body in admin is a Tiptap editor (paragraph, H2/H3, bold, italic, bullet/numbered lists, quote, links) with Write / HTML / Preview tabs. It reads and writes the same HTML string; loading an article does not rewrite it, `<li><p>` is unwrapped, links keep relative paths and get no `target`/`rel`. Added `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image` to `admin/pnpm-lock.yaml` (`admin/package-lock.json` is stale since August and was left alone).
+- **Status:** `tsc -b` and build pass, new files lint clean (7 eslint errors elsewhere in admin were already on main). Editor checked in a local harness in light and dark mode; not tried behind a real admin login. Storefront `Article.tsx` unchanged, live article uses the same tag set.
+- **Next:** merge the PR; edit the first article once in admin to confirm save.
 
 ## 2026-12-01 — architecture docs sync (`d62de39` → `bc6d7b6`)
 

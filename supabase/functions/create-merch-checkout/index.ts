@@ -97,6 +97,18 @@ Deno.serve(async (req) => {
       ? await supabase.auth.getUser(token)
       : { data: { user: null } }
     const userId = authData.user?.id ?? ""
+
+    // Legenda includes door delivery, merch too, so its courier is free.
+    const { data: subscriber } = userId
+      ? await supabase
+          .from("subscribers")
+          .select("plan, status")
+          .eq("id", userId)
+          .maybeSingle()
+      : { data: null }
+    const isCourierFree =
+      subscriber?.plan === "mega" && subscriber.status === "active"
+    const isCourierCharged = !isTerminal && !isCourierFree
     const priced = lines.map((line) => {
       const item = itemsById.get(line.itemId)
       if (!item) throw new Error("Merch item not found")
@@ -173,7 +185,7 @@ Deno.serve(async (req) => {
             quantity: line.quantity,
             tax_rates: [vatTaxRateId],
           })),
-          ...(isTerminal
+          ...(!isCourierCharged
             ? []
             : [
                 {
@@ -187,11 +199,14 @@ Deno.serve(async (req) => {
                 },
               ]),
         ],
-        ...(isTerminal && {
-          custom_text: {
-            submit: { message: `Pristatymas į paštomatą: ${terminalName}` },
-          },
-        }),
+        // Stripe rejects custom_text on ui_mode "elements" sessions, so the
+        // locker note only goes on the hosted Checkout page.
+        ...(isTerminal &&
+          !isElements && {
+            custom_text: {
+              submit: { message: `Pristatymas į paštomatą: ${terminalName}` },
+            },
+          }),
         customer_email: userEmail ?? undefined,
         invoice_creation: { enabled: true },
         // A held code must settle inside its hold. Delayed methods can take

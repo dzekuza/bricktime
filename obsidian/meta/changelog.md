@@ -126,6 +126,9 @@ Chronological log of notable changes to the project. Newest first.
 ## 2026-12-01 — architecture docs sync (`bc6d7b6` → `e0d9e61`)
 
 - **Docs:** [[codebase-map]] admin article editor race fixes (`e0d9e61`); [[deepening-candidates]] #18 line refs.
+## 2026-12-01 — admin article body rich text editor
+
+- **Admin:** article body field is a Tiptap WYSIWYG editor with an HTML source tab; the body is still one HTML string with the same tags. Loading an article leaves it untouched; an edit in Write normalises the HTML and drops tags the editor does not support (branch `feat/admin-article-rich-editor`).
 
 ## 2026-12-01 — architecture docs sync (`d62de39` → `bc6d7b6`)
 

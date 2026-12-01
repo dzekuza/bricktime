@@ -247,7 +247,7 @@ export async function fetchNotifications(): Promise<AdminNotification[]> {
       title: r.approved ? "New review" : "New review, awaiting approval",
       detail: `${who(r.subscriber_id)} · ${what(r.product_id)} · ${r.rating}/5`,
       createdAt: r.created_at,
-      href: "/reviews",
+      href: "/products?tab=reviews",
     })
   }
   for (const p of rows.missingParts) {
@@ -257,7 +257,7 @@ export async function fetchNotifications(): Promise<AdminNotification[]> {
       title: "Missing part form",
       detail: `${who(p.subscriber_id)} · set ${p.lego_set_code}, part ${p.part_code}`,
       createdAt: p.created_at,
-      href: "/missing-parts",
+      href: "/orders?tab=missing-parts",
     })
   }
 

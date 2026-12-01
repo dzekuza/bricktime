@@ -5,6 +5,7 @@ import { useBreadcrumbLabel } from "@/contexts/BreadcrumbContext"
 import Footer from "@/components/Footer"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/useAuth"
+import { hasFreeMerchCourier } from "@/lib/courier"
 import type { MerchItem } from "./Merch"
 import { Seo } from "@/components/Seo"
 import { Badge } from "@/components/ui/badge"
@@ -36,7 +37,8 @@ const TYPE_LABEL: Record<string, string> = {
 export default function MerchDrop() {
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+  const isCourierFree = hasFreeMerchCourier(profile)
   const { setLabel } = useBreadcrumbLabel()
   const [item, setItem] = useState<MerchItem | null>(null)
   const [loading, setLoading] = useState(true)
@@ -146,7 +148,9 @@ export default function MerchDrop() {
   const activeCode =
     applied?.subtotalCents === subtotalCents ? applied.code : null
   const shippingCents =
-    deliveryMethod === "courier" ? MERCH_COURIER_FEE * 100 : 0
+    deliveryMethod === "courier" && !isCourierFree
+      ? MERCH_COURIER_FEE * 100
+      : 0
   const totalCents =
     subtotalCents -
     Math.min(activeCode?.amountOffCents ?? 0, subtotalCents) +
@@ -381,6 +385,7 @@ export default function MerchDrop() {
                       onMethodChange={setDeliveryMethod}
                       terminal={terminal}
                       onTerminalChange={setTerminal}
+                      isCourierFree={isCourierFree}
                     />
                     <MerchDiscountCode
                       priceCents={subtotalCents}

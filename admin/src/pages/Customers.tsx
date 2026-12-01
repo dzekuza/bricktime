@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react"
+import { useState, useMemo, useEffect, useRef, useCallback } from "react"
 import { toast } from "@/lib/toast"
 import { useAssistantPanel } from "@/context/AssistantContext"
 import {
@@ -29,7 +29,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/base/segmented-control/segmented-control"
+import {
+  CustomersOverviewTable,
+  type CustomerOverviewRow,
+} from "@/components/customers/CustomersOverviewTable"
+import { GuestCustomerSheet } from "@/components/customers/GuestCustomerSheet"
 import { cn } from "@/lib/utils"
 import {
   planColors,
@@ -40,7 +49,7 @@ import {
 } from "@/data/subscribers"
 import { LIVE_TIERS } from "@/data/products"
 import { supabase } from "@/lib/supabase"
-import { fetchPlanPrices } from "@/lib/plan-prices"
+import { fetchLastPayments, fetchPlanPrices, formatEuro } from "@/lib/plan-prices"
 
 import {
   DataTable,
@@ -49,6 +58,14 @@ import {
 } from "@/components/DataTable"
 import { DeleteDialog } from "@/components/DeleteDialog"
 import { SubscriberProfileSheet } from "@/components/SubscriberProfileSheet"
+
+type CustomerSegment = "all" | "subscribers" | "guests"
+
+const SEGMENTS: { id: CustomerSegment; label: string }[] = [
+  { id: "all", label: "All customers" },
+  { id: "subscribers", label: "Subscribers" },
+  { id: "guests", label: "Non-subscribers" },
+]
 
 function initials(name: string) {
   return name
@@ -59,7 +76,7 @@ function initials(name: string) {
     .slice(0, 2)
 }
 
-export function Subscribers() {
+export function Customers() {
   const { openWith: openAssistant } = useAssistantPanel()
   const [items, setItems] = useState<Subscriber[]>([])
   const [loading, setLoading] = useState(true)
@@ -70,19 +87,26 @@ export function Subscribers() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [profileTarget, setProfileTarget] = useState<Subscriber | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [syncState, setSyncState] = useState<string | null>(null)
+  const [segment, setSegment] = useState<CustomerSegment>("all")
+  const [overview, setOverview] = useState<CustomerOverviewRow[]>([])
+  const [overviewFailed, setOverviewFailed] = useState(false)
+  const [guestTarget, setGuestTarget] = useState<CustomerOverviewRow | null>(null)
+  const [guestOpen, setGuestOpen] = useState(false)
   // A ref, not state: the table's memoized columns call handleSetStatus from
   // an earlier render and must still see the loaded prices.
   const planPrices = useRef<Record<string, number>>({})
 
   useEffect(() => {
     async function load() {
-      const [{ data: subs }, { data: orderRows }, prices] = await Promise.all([
+      const [{ data: subs }, { data: orderRows }, prices, payments] = await Promise.all([
         supabase
           .from("subscribers")
           .select("*")
           .order("joined_at", { ascending: false }),
         supabase.from("orders").select("subscriber_id"),
         fetchPlanPrices(),
+        fetchLastPayments(),
       ])
       planPrices.current = prices
 
@@ -100,8 +124,14 @@ export function Subscribers() {
             plan: s.plan as Subscriber["plan"],
             status: s.status as SubscriberStatus,
             joined: s.joined_at.split("T")[0],
-            monthlySpend: s.status === "active" ? (prices[s.plan] ?? 0) : 0,
+            // What they actually pay (codes, gift cards); plan price until a
+            // paid invoice is recorded.
+            monthlySpend:
+              s.status === "active"
+                ? (payments[s.id]?.monthly ?? prices[s.plan] ?? 0)
+                : 0,
             setsRented: countMap[s.id] ?? 0,
+            lastPayment: payments[s.id],
           }))
         )
       }
@@ -109,6 +139,63 @@ export function Subscribers() {
     }
     load()
   }, [])
+
+  const loadOverview = useCallback(async () => {
+    const { data, error } = await supabase
+      .from("customers_overview")
+      .select("*")
+      .order("last_activity", { ascending: false, nullsFirst: false })
+    if (error) {
+      console.error("Customers overview failed:", error.message)
+      setOverviewFailed(true)
+      return
+    }
+    setOverviewFailed(false)
+    setOverview(
+      (data ?? []).flatMap((r) =>
+        r.email
+          ? [
+              {
+                email: r.email,
+                name: r.name ?? r.email,
+                subscriberId: r.subscriber_id,
+                plan: r.plan,
+                status: r.status,
+                rentals: r.rentals ?? 0,
+                merchOrders: r.merch_orders ?? 0,
+                giftCards: r.gift_cards ?? 0,
+                totalSpentCents: r.total_spent_cents ?? 0,
+                lastActivity: r.last_activity,
+              } satisfies CustomerOverviewRow,
+            ]
+          : []
+      )
+    )
+  }, [])
+
+  useEffect(() => {
+    void loadOverview()
+  }, [loadOverview])
+
+  const filteredOverview = useMemo(() => {
+    const q = search.toLowerCase()
+    return overview.filter(
+      (r) =>
+        (segment === "all" || !r.subscriberId) &&
+        (r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q))
+    )
+  }, [overview, search, segment])
+
+  function openOverviewRow(row: CustomerOverviewRow) {
+    if (!row.subscriberId) {
+      setGuestTarget(row)
+      setGuestOpen(true)
+      return
+    }
+    const sub = items.find((s) => s.id === row.subscriberId)
+    if (sub) openProfile(sub)
+    else toast.error("Subscribers are still loading. Try again in a moment.")
+  }
 
   const filtered = useMemo(
     () =>
@@ -129,6 +216,22 @@ export function Subscribers() {
     .filter((s) => s.status === "active")
     .reduce((sum, s) => sum + s.monthlySpend, 0)
   const churn = items.filter((s) => s.status === "cancelled").length
+
+  // Copies paid invoices from Stripe (incl. ones from before the webhook
+  // recorded them), then reloads so the amounts show.
+  async function handleSyncPayments() {
+    setSyncState("Syncing…")
+    const { data, error } = await supabase.functions.invoke<{
+      invoices?: number
+      error?: string
+    }>("sync-subscription-invoices")
+    if (error || data?.error) {
+      setSyncState(`Sync failed: ${error?.message ?? data?.error}`)
+      return
+    }
+    setSyncState(`Synced ${data?.invoices ?? 0} invoices`)
+    window.location.reload()
+  }
 
   function openProfile(sub: Subscriber) {
     setProfileTarget(sub)
@@ -172,7 +275,7 @@ export function Subscribers() {
               monthlySpend:
                 status === "cancelled" || status === "paused"
                   ? 0
-                  : (planPrices.current[s.plan] ?? 0),
+                  : (s.lastPayment?.monthly ?? planPrices.current[s.plan] ?? 0),
             }
           : s
       )
@@ -185,10 +288,11 @@ export function Subscribers() {
             monthlySpend:
               status === "cancelled" || status === "paused"
                 ? 0
-                : (planPrices.current[prev.plan] ?? 0),
+                : (prev.lastPayment?.monthly ?? planPrices.current[prev.plan] ?? 0),
           }
         : prev
     )
+    void loadOverview()
   }
 
   async function handleDelete(ids: string[]) {
@@ -208,6 +312,7 @@ export function Subscribers() {
       return
     }
     setItems((prev) => prev.filter((s) => !ids.includes(s.id)))
+    void loadOverview()
     toast.success(ids.length === 1 ? "Customer deleted" : `${ids.length} customers deleted`)
   }
 
@@ -291,7 +396,7 @@ export function Subscribers() {
           return (
             <span className="block text-right text-sm tabular-nums">
               {v > 0 ? (
-                `€${v}`
+                formatEuro(v)
               ) : (
                 <span className="text-muted-foreground">—</span>
               )}
@@ -299,6 +404,46 @@ export function Subscribers() {
           )
         },
         size: 90,
+      },
+      {
+        id: "lastPayment",
+        accessorFn: (s) => s.lastPayment?.amount ?? -1,
+        header: ({ column }) => (
+          <SortableHeader column={column} className="w-full justify-end">
+            Last paid
+          </SortableHeader>
+        ),
+        cell: ({ row }) => {
+          const p = row.original.lastPayment
+          if (!p) {
+            return (
+              <span className="block text-right text-sm text-muted-foreground">
+                —
+              </span>
+            )
+          }
+          const notes = [
+            p.couponName,
+            p.discount > 0 ? `−${formatEuro(p.discount)}` : null,
+            p.credit > 0 ? `credit ${formatEuro(p.credit)}` : null,
+          ].filter(Boolean)
+          return (
+            <span className="flex flex-col items-end text-sm tabular-nums">
+              <span>
+                {formatEuro(p.amount)}
+                {p.interval === "year" && (
+                  <span className="text-muted-foreground">/yr</span>
+                )}
+              </span>
+              {notes.length > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  {notes.join(" · ")}
+                </span>
+              )}
+            </span>
+          )
+        },
+        size: 120,
       },
       {
         accessorKey: "setsRented",
@@ -386,67 +531,74 @@ export function Subscribers() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Customers &amp; Subscribers
+            Customers
           </h1>
           <p className="text-sm text-muted-foreground">
-            {loading ? "Loading…" : `${items.length} total members`}
+            {loading
+              ? "Loading…"
+              : `${overview.length || items.length} customers, ${items.length} subscribers`}
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => openAssistant("Find a client named ")}
-        >
-          <SparklesIcon className="size-4" />
-          Ask assistant
-        </Button>
+        <div className="flex items-center gap-2">
+          {syncState && (
+            <span className="text-xs text-muted-foreground">{syncState}</span>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={syncState === "Syncing…"}
+            onClick={handleSyncPayments}
+          >
+            Sync payments
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => openAssistant("Find a client named ")}
+          >
+            <SparklesIcon className="size-4" />
+            Ask assistant
+          </Button>
+        </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Active
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{active}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              MRR
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">€{mrr.toLocaleString()}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Churned
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{churn}</div>
-          </CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={4}
+        stats={[
+          { label: "Customers", value: String(overview.length || items.length) },
+          { label: "Active subscribers", value: String(active) },
+          { label: "MRR", value: formatEuro(mrr) },
+          { label: "Churned", value: String(churn) },
+        ]}
+      />
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
+        <SegmentedControl
+          aria-label="Customer type"
+          selectedKeys={[segment]}
+          onSelectionChange={(keys) => {
+            const [key] = [...keys]
+            if (key) setSegment(key as CustomerSegment)
+          }}
+        >
+          {SEGMENTS.map((seg) => (
+            <SegmentedControlItem key={seg.id} id={seg.id}>
+              {seg.label}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
         <div className="relative max-w-sm min-w-[200px] flex-1">
           <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <SearchInput
-            label="Search subscribers" placeholder="Search subscribers…"
+            label="Search customers" placeholder="Search customers…"
             className="pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+        {segment === "subscribers" && (
+          <>
         <Select value={planFilter} onValueChange={setPlanFilter}>
           <SelectTrigger aria-label="Filter by plan" className="w-[140px]">
             <SelectValue placeholder="Plan" />
@@ -471,73 +623,100 @@ export function Subscribers() {
             <SelectItem value="cancelled">Cancelled</SelectItem>
           </SelectContent>
         </Select>
-      </div>
-
-      <DataTable
-        caption="Customers and subscribers"
-        data={filtered}
-        columns={columns}
-        onRowClick={openProfile}
-        renderBulkActions={(rows, clear) => (
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                handleSetStatus(
-                  rows.map((r) => r.id),
-                  "active"
-                )
-                clear()
-              }}
-            >
-              Mark active
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                handleSetStatus(
-                  rows.map((r) => r.id),
-                  "paused"
-                )
-                clear()
-              }}
-            >
-              Pause
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                handleSetStatus(
-                  rows.map((r) => r.id),
-                  "cancelled"
-                )
-                clear()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-destructive/30 text-destructive hover:bg-destructive/5"
-              onClick={() => {
-                handleDelete(rows.map((r) => r.id))
-                clear()
-              }}
-            >
-              <Trash2Icon className="mr-1 size-3.5" />
-              Delete
-            </Button>
           </>
         )}
-      />
+      </div>
 
-      <p className="text-xs text-muted-foreground">
-        Showing {filtered.length} of {items.length} subscribers
-      </p>
+      {segment !== "subscribers" && overviewFailed ? (
+        <p className="text-sm text-muted-foreground">
+          Could not load the customer list.{" "}
+          <button
+            type="button"
+            onClick={() => void loadOverview()}
+            className="underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </p>
+      ) : segment !== "subscribers" ? (
+        <>
+          <CustomersOverviewTable
+            rows={filteredOverview}
+            onSelect={openOverviewRow}
+          />
+          <p className="text-xs text-muted-foreground">
+            Showing {filteredOverview.length} of {overview.length} customers
+          </p>
+        </>
+      ) : (
+        <>
+        <DataTable
+          caption="Customers and subscribers"
+          data={filtered}
+          columns={columns}
+          onRowClick={openProfile}
+          renderBulkActions={(rows, clear) => (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  handleSetStatus(
+                    rows.map((r) => r.id),
+                    "active"
+                  )
+                  clear()
+                }}
+              >
+                Mark active
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  handleSetStatus(
+                    rows.map((r) => r.id),
+                    "paused"
+                  )
+                  clear()
+                }}
+              >
+                Pause
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  handleSetStatus(
+                    rows.map((r) => r.id),
+                    "cancelled"
+                  )
+                  clear()
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-destructive/30 text-destructive hover:bg-destructive/5"
+                onClick={() => {
+                  handleDelete(rows.map((r) => r.id))
+                  clear()
+                }}
+              >
+                <Trash2Icon className="mr-1 size-3.5" />
+                Delete
+              </Button>
+            </>
+          )}
+        />
+
+        <p className="text-xs text-muted-foreground">
+          Showing {filtered.length} of {items.length} subscribers
+        </p>
+        </>
+      )}
 
       <DeleteDialog
         open={deleteOpen}
@@ -550,6 +729,12 @@ export function Subscribers() {
             setDeleteTarget(null)
           }
         }}
+      />
+      <GuestCustomerSheet
+        email={guestTarget?.email ?? null}
+        name={guestTarget?.name ?? ""}
+        open={guestOpen}
+        onOpenChange={setGuestOpen}
       />
       <SubscriberProfileSheet
         subscriber={profileTarget}

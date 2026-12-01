@@ -15,7 +15,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useNotifications } from "@/hooks/use-notifications"
+import { useAdminNotifications } from "@/context/NotificationsContext"
 
 function formatBadge(count: number) {
   return count > 9 ? "9+" : String(count)
@@ -24,7 +24,7 @@ function formatBadge(count: number) {
 export function NotificationsBell() {
   const { isMobile } = useSidebar()
   const { items, loading, failed, unreadCount, isUnread, refresh, markAllRead } =
-    useNotifications()
+    useAdminNotifications()
   const [open, setOpen] = useState(false)
   const previousUnread = useRef<number | null>(null)
   const [announcement, setAnnouncement] = useState("")
