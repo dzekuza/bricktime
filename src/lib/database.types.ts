@@ -1955,6 +1955,79 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_invoices: {
+        Row: {
+          amount_paid_cents: number
+          billing_interval: string | null
+          coupon_name: string | null
+          created_at: string
+          credit_cents: number
+          discount_cents: number
+          paid_at: string
+          period_end: string | null
+          period_start: string | null
+          plan: Database["public"]["Enums"]["plan_tier"] | null
+          stripe_invoice_id: string
+          stripe_subscription_id: string | null
+          subscriber_id: string
+          subtotal_cents: number
+        }
+        Insert: {
+          amount_paid_cents: number
+          billing_interval?: string | null
+          coupon_name?: string | null
+          created_at?: string
+          credit_cents?: number
+          discount_cents?: number
+          paid_at: string
+          period_end?: string | null
+          period_start?: string | null
+          plan?: Database["public"]["Enums"]["plan_tier"] | null
+          stripe_invoice_id: string
+          stripe_subscription_id?: string | null
+          subscriber_id: string
+          subtotal_cents: number
+        }
+        Update: {
+          amount_paid_cents?: number
+          billing_interval?: string | null
+          coupon_name?: string | null
+          created_at?: string
+          credit_cents?: number
+          discount_cents?: number
+          paid_at?: string
+          period_end?: string | null
+          period_start?: string | null
+          plan?: Database["public"]["Enums"]["plan_tier"] | null
+          stripe_invoice_id?: string
+          stripe_subscription_id?: string | null
+          subscriber_id?: string
+          subtotal_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_invoices_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard"
+            referencedColumns: ["subscriber_id"]
+          },
+          {
+            foreignKeyName: "subscription_invoices_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscription_invoices_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "subscribers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_achievements: {
         Row: {
           achievement_id: string

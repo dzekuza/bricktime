@@ -40,7 +40,7 @@ import {
 } from "@/data/subscribers"
 import { LIVE_TIERS } from "@/data/products"
 import { supabase } from "@/lib/supabase"
-import { fetchPlanPrices } from "@/lib/plan-prices"
+import { fetchLastPayments, fetchPlanPrices, formatEuro } from "@/lib/plan-prices"
 
 import {
   DataTable,
@@ -70,19 +70,21 @@ export function Subscribers() {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [profileTarget, setProfileTarget] = useState<Subscriber | null>(null)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [syncState, setSyncState] = useState<string | null>(null)
   // A ref, not state: the table's memoized columns call handleSetStatus from
   // an earlier render and must still see the loaded prices.
   const planPrices = useRef<Record<string, number>>({})
 
   useEffect(() => {
     async function load() {
-      const [{ data: subs }, { data: orderRows }, prices] = await Promise.all([
+      const [{ data: subs }, { data: orderRows }, prices, payments] = await Promise.all([
         supabase
           .from("subscribers")
           .select("*")
           .order("joined_at", { ascending: false }),
         supabase.from("orders").select("subscriber_id"),
         fetchPlanPrices(),
+        fetchLastPayments(),
       ])
       planPrices.current = prices
 
@@ -100,8 +102,14 @@ export function Subscribers() {
             plan: s.plan as Subscriber["plan"],
             status: s.status as SubscriberStatus,
             joined: s.joined_at.split("T")[0],
-            monthlySpend: s.status === "active" ? (prices[s.plan] ?? 0) : 0,
+            // What they actually pay (codes, gift cards); plan price until a
+            // paid invoice is recorded.
+            monthlySpend:
+              s.status === "active"
+                ? (payments[s.id]?.monthly ?? prices[s.plan] ?? 0)
+                : 0,
             setsRented: countMap[s.id] ?? 0,
+            lastPayment: payments[s.id],
           }))
         )
       }
@@ -129,6 +137,22 @@ export function Subscribers() {
     .filter((s) => s.status === "active")
     .reduce((sum, s) => sum + s.monthlySpend, 0)
   const churn = items.filter((s) => s.status === "cancelled").length
+
+  // Copies paid invoices from Stripe (incl. ones from before the webhook
+  // recorded them), then reloads so the amounts show.
+  async function handleSyncPayments() {
+    setSyncState("Syncing…")
+    const { data, error } = await supabase.functions.invoke<{
+      invoices?: number
+      error?: string
+    }>("sync-subscription-invoices")
+    if (error || data?.error) {
+      setSyncState(`Sync failed: ${error?.message ?? data?.error}`)
+      return
+    }
+    setSyncState(`Synced ${data?.invoices ?? 0} invoices`)
+    window.location.reload()
+  }
 
   function openProfile(sub: Subscriber) {
     setProfileTarget(sub)
@@ -172,7 +196,7 @@ export function Subscribers() {
               monthlySpend:
                 status === "cancelled" || status === "paused"
                   ? 0
-                  : (planPrices.current[s.plan] ?? 0),
+                  : (s.lastPayment?.monthly ?? planPrices.current[s.plan] ?? 0),
             }
           : s
       )
@@ -185,7 +209,7 @@ export function Subscribers() {
             monthlySpend:
               status === "cancelled" || status === "paused"
                 ? 0
-                : (planPrices.current[prev.plan] ?? 0),
+                : (prev.lastPayment?.monthly ?? planPrices.current[prev.plan] ?? 0),
           }
         : prev
     )
@@ -291,7 +315,7 @@ export function Subscribers() {
           return (
             <span className="block text-right text-sm tabular-nums">
               {v > 0 ? (
-                `€${v}`
+                formatEuro(v)
               ) : (
                 <span className="text-muted-foreground">—</span>
               )}
@@ -299,6 +323,46 @@ export function Subscribers() {
           )
         },
         size: 90,
+      },
+      {
+        id: "lastPayment",
+        accessorFn: (s) => s.lastPayment?.amount ?? -1,
+        header: ({ column }) => (
+          <SortableHeader column={column} className="w-full justify-end">
+            Last paid
+          </SortableHeader>
+        ),
+        cell: ({ row }) => {
+          const p = row.original.lastPayment
+          if (!p) {
+            return (
+              <span className="block text-right text-sm text-muted-foreground">
+                —
+              </span>
+            )
+          }
+          const notes = [
+            p.couponName,
+            p.discount > 0 ? `−${formatEuro(p.discount)}` : null,
+            p.credit > 0 ? `credit ${formatEuro(p.credit)}` : null,
+          ].filter(Boolean)
+          return (
+            <span className="flex flex-col items-end text-sm tabular-nums">
+              <span>
+                {formatEuro(p.amount)}
+                {p.interval === "year" && (
+                  <span className="text-muted-foreground">/yr</span>
+                )}
+              </span>
+              {notes.length > 0 && (
+                <span className="text-xs text-muted-foreground">
+                  {notes.join(" · ")}
+                </span>
+              )}
+            </span>
+          )
+        },
+        size: 120,
       },
       {
         accessorKey: "setsRented",
@@ -392,14 +456,27 @@ export function Subscribers() {
             {loading ? "Loading…" : `${items.length} total members`}
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => openAssistant("Find a client named ")}
-        >
-          <SparklesIcon className="size-4" />
-          Ask assistant
-        </Button>
+        <div className="flex items-center gap-2">
+          {syncState && (
+            <span className="text-xs text-muted-foreground">{syncState}</span>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={syncState === "Syncing…"}
+            onClick={handleSyncPayments}
+          >
+            Sync payments
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => openAssistant("Find a client named ")}
+          >
+            <SparklesIcon className="size-4" />
+            Ask assistant
+          </Button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -421,7 +498,7 @@ export function Subscribers() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">€{mrr.toLocaleString()}</div>
+            <div className="text-2xl font-bold">{formatEuro(mrr)}</div>
           </CardContent>
         </Card>
         <Card>
