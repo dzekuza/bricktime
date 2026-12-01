@@ -13,9 +13,16 @@ export function getArticleUrl(slug: string) {
 const SITE_CONTENT_PREFIX = "/storage/v1/object/public/site-content/"
 
 // Covers are uploaded under a fresh random name each time, so a cover belongs
-// to one article only and can go once that article drops it.
+// to one article only and can go once no article uses it.
 export async function removeCoverFromStorage(url: string | null) {
   if (!url) return
+  // Another editor (a stale tab) may have saved this URL back meanwhile; only
+  // delete the file once no article points at it.
+  const { count, error: countError } = await supabase
+    .from("articles")
+    .select("id", { count: "exact", head: true })
+    .eq("cover_image_url", url)
+  if (countError || (count ?? 0) > 0) return
   const index = url.indexOf(SITE_CONTENT_PREFIX)
   if (index === -1) return
   const path = decodeURIComponent(url.slice(index + SITE_CONTENT_PREFIX.length))
