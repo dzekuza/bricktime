@@ -78,35 +78,28 @@ function toDateString(d: Date) {
 }
 
 async function fetchGa4(accessToken: string, propertyId: string, startDate: string, endDate: string) {
-  const totalsRes = await fetch(
-    `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`,
-    {
+  const runReport = (body: Record<string, unknown>) =>
+    fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`, {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        dateRanges: [{ startDate, endDate }],
-        // `conversions` was renamed `keyEvents` in GA4 (2024).
-        metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "keyEvents" }],
-      }),
-    }
-  )
+      body: JSON.stringify({ dateRanges: [{ startDate, endDate }], ...body }),
+    })
+
+  const [totalsRes, seriesRes, channels] = await Promise.all([
+    // `conversions` was renamed `keyEvents` in GA4 (2024).
+    runReport({ metrics: [{ name: "sessions" }, { name: "activeUsers" }, { name: "keyEvents" }] }),
+    runReport({
+      dimensions: [{ name: "date" }],
+      metrics: [{ name: "sessions" }, { name: "activeUsers" }],
+      orderBys: [{ dimension: { dimensionName: "date" } }],
+    }),
+    fetchChannels(runReport),
+  ])
+
   const totalsJson = await totalsRes.json()
   if (!totalsRes.ok) throw new Error(`GA4 totals failed: ${JSON.stringify(totalsJson)}`)
   const totalsRow = totalsJson.rows?.[0]?.metricValues ?? []
 
-  const seriesRes = await fetch(
-    `https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        dateRanges: [{ startDate, endDate }],
-        dimensions: [{ name: "date" }],
-        metrics: [{ name: "sessions" }, { name: "activeUsers" }],
-        orderBys: [{ dimension: { dimensionName: "date" } }],
-      }),
-    }
-  )
   const seriesJson = await seriesRes.json()
   if (!seriesRes.ok) throw new Error(`GA4 series failed: ${JSON.stringify(seriesJson)}`)
 
@@ -121,6 +114,39 @@ async function fetchGa4(accessToken: string, propertyId: string, startDate: stri
       sessions: Number(row.metricValues[0]?.value ?? 0),
       users: Number(row.metricValues[1]?.value ?? 0),
     })),
+    channels,
+  }
+}
+
+// Where visitors come from (Paid Social, Organic Search, Direct, ...). `null`
+// when the report fails, so the rest of the GA data still loads.
+async function fetchChannels(runReport: (body: Record<string, unknown>) => Promise<Response>) {
+  try {
+    const res = await runReport({
+      dimensions: [{ name: "sessionDefaultChannelGroup" }],
+      metrics: [
+        { name: "sessions" },
+        { name: "activeUsers" },
+        { name: "newUsers" },
+        { name: "keyEvents" },
+        { name: "engagementRate" },
+      ],
+      orderBys: [{ metric: { metricName: "sessions" }, desc: true }],
+      limit: 20,
+    })
+    const json = await res.json()
+    if (!res.ok) throw new Error(JSON.stringify(json))
+    return (json.rows ?? []).map((row: { dimensionValues: { value: string }[]; metricValues: { value: string }[] }) => ({
+      channel: row.dimensionValues[0].value,
+      sessions: Number(row.metricValues[0]?.value ?? 0),
+      users: Number(row.metricValues[1]?.value ?? 0),
+      newUsers: Number(row.metricValues[2]?.value ?? 0),
+      conversions: Number(row.metricValues[3]?.value ?? 0),
+      engagementRate: Number(row.metricValues[4]?.value ?? 0),
+    }))
+  } catch (e) {
+    console.error(`GA4 channels failed: ${e instanceof Error ? e.message : String(e)}`)
+    return null
   }
 }
 
