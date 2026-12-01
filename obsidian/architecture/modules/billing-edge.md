@@ -1,7 +1,7 @@
 ---
 tags: [architecture, codebase-map]
-updated: 2026-11-16
-synced_commit: a985f7f
+updated: 2026-12-01
+synced_commit: 0940cb9
 ---
 
 # Billing edge functions
@@ -29,6 +29,9 @@ Used by: [[storefront-pages]] (`Account.tsx`, `Checkout.tsx`, `Subscribe.tsx`), 
 | `findSubscriber` | `stripe-webhook/index.ts:443` | `({email, customerId, subscriptionId}) => Promise<...>` | Locates the row by ids, then email | webhook |
 | `redeemMerchGiftCard`, `countMerchCoupon`, `deleteCouponHold` | `stripe-webhook/index.ts:248,278,306` | internal | Post-payment coupon / gift card accounting | webhook |
 | `sendWelcomeEvent`, `pushOmnisendEvent` | `stripe-webhook/index.ts:756,66` | internal | Omnisend event `subscription started`; retried only on 429/5xx | webhook |
+| `invoice.paid` branch (webhook) | `stripe-webhook/index.ts:1255` (at `b56db97`) | case | Mirrors the subscription, then saves the paid invoice with `saveSubscriptionInvoice` for the subscriber whose `stripe_subscription_id` matches; failure only logged | webhook |
+| `sync-subscription-invoices` | `sync-subscription-invoices/index.ts:28` (at `b56db97`) | POST, admin JWT (`app_metadata.role = 'admin'`, else 403) | Backfills up to 24 paid invoices per subscribed member from Stripe into `subscription_invoices`; since PR #231 (merged as `e60362c`) skips subscriptions live Stripe lacks (`resource_missing`, `index.ts:72`), logs each with `console.warn` (`:74`) and lists them; returns `{subscribers, invoices, skipped}`; safe to rerun (upsert) | admin `Subscribers.tsx` ("Sync payments") |
+| `toInvoiceRow`, `saveSubscriptionInvoice` | `_shared/subscription-invoice.ts:14,63` (at `b56db97`) | see [[codebase-map]] Shared plan rules | Stripe invoice → `subscription_invoices` row; upsert on `stripe_invoice_id` | webhook, sync function |
 | `create-checkout` | `create-checkout/index.ts:33` | POST body `{planKey, billing, successUrl, cancelUrl, giftCardCode, couponCode, homeDelivery}` -> Checkout URL | Creates the subscription Checkout session; holds gift card 35 min; blocks duplicates and downgrades | `Subscribe.tsx`, `Checkout.tsx`, `Account.tsx` |
 | `create-rental-courier-checkout` | `create-rental-courier-checkout/index.ts:54` | POST `{productId, successUrl, cancelUrl}` -> `{url}` (JWT required) | One-off Checkout (mode `payment`, card only, `locale: lt`, 30 min TTL) for the 3 EUR (`COURIER_FEE_CENTS = 300`) courier fee of one rental, with the 21% inclusive VAT rate; refuses with 400 when the plan is `mega` or `home_delivery` is already on; dry-runs `rpc record_paid_courier_rental` (`p_dry_run`) so no payment is taken for a rental the rules would refuse; reuses the stored Stripe customer only if its email matches (`getOwnedCustomerId`, line 35); metadata `type=rental_courier`, `userId`, `productId`. The rental itself is created later by the webhook | `Checkout.tsx` |
 | `holdGiftCard`, `releaseGiftCard` | `create-checkout/index.ts:362,401` | internal | Conditional UPDATE hold on `gift_cards.reserved_until` | create-checkout |
@@ -51,8 +54,12 @@ Used by: [[storefront-pages]] (`Account.tsx`, `Checkout.tsx`, `Subscribe.tsx`), 
 | `fitsWithinCredits`, `getHeldBrickValue`, `releaseSchedule`, `schedulePlanChange` | `_shared/plan-schedule.ts:9,13,27,42` | see file | Subscription-schedule helpers for downgrades; `rpc held_brick_value` | cancel, change, pause, process-plan-changes; test `plan-schedule_test.ts` |
 | `assertNoDowngradeWhileHolding` | `_shared/downgrade-guard.ts:5` | `(supabase, userId, currentKey, newKey, newPrice) => Promise<void>` throws | Refuses cheaper plan while sets held | create-checkout, change-subscription |
 | `applyCoupon` | `_shared/coupon.ts:12` | `(stripe, terms, monthlyPrice, monthsPerInterval) => {monthlyPrice, stripeCouponId}` | Open-ended coupon cuts price; timed coupon becomes a one-redemption Stripe coupon | create-checkout, change-subscription |
+| `get-checkout-value` | `get-checkout-value/index.ts:26` | POST `{sessionId}` -> `{amountCents, currency}` | Since `8b7e9f9` (PR #229, merged to main as `5ed6f66`; not on branch `feat/admin-article-rich-editor`): amount charged by a `complete` and settled (`payment_status` `paid`/`no_payment_required`, `9b92eb0`) Checkout Session, for purchase analytics; 400 bad id or body, 404 unpaid/unknown, 500 other Stripe errors | `src/hooks/usePurchaseTracking.ts` |
 | `getVatTaxRateId` | `_shared/vat.ts:8` | `(stripe) => Promise<string>` | Finds or creates the 21% inclusive LT VAT rate | create-checkout, change-subscription |
+| `admin-sales` | `admin-sales/index.ts:63` | POST `{days}` (1-730, default 90) -> `{sales, days}`, admin JWT (`app_metadata.role = 'admin'`, else 403) | Since `b9b7277`: read-only sales ledger straight from Stripe: paid invoices that have a subscription (expanded charge and subscription, state and next charge from `toNextCharge`, `:192`) plus completed, paid `payment` Checkout Sessions, classified by `metadata.type` (`merch`, `penalty`, `rental_courier`, `mystery_courier`) in `describeCheckout` (`:247`); gift cards have no `type` and are recognised by `code` + `recipientEmail`; merch item names from `merch_orders` by `stripe_session_id` (failure logged, rows fall back to "Merch order"); plan names from `plans`; at most 5000 rows per list; does not read `subscription_invoices` | admin `lib/sales.ts` `fetchSales` |
 <!-- auto:end -->
+
+Note (2026-12-01): only the three rows marked `at b56db97` were checked on this run; the other line numbers in this note were last checked at `a985f7f` and are stale (the webhook handler is at `index.ts:1101` now). The [[codebase-map]] webhook and billing tables carry current line numbers.
 
 Counts: 10 user-facing handlers + webhook + cron handler, 6 shared exports groups (11 exported functions), about 21 internal helpers listed.
 

@@ -1,32 +1,37 @@
 # Bricktime tasks (read-only mirror of GvozdCRM, CRM wins on conflict)
 
-Last scanned: 2026-11-16T13:28:30+02:00
+Last scanned: 2026-11-22T20:12:44+02:00 (PARTIAL: the scan stopped here on budget; more messages exist after this, the next run continues from here)
 Group: Bricktime x P.idea (120363429156450686@g.us)
-CRM project: bricks 7bdc2530-a76a-4751-aa77-7801cc91cb21 (workspace 8005092e-d6fe-408d-8c38-fcf10c9cf811)
-Snapshot generated: 2026-11-16 (first run)
+CRM project: bricks 0f1fe970-befe-4fbd-bea0-94cdf4ef7da8 (workspace 8005092e-d6fe-408d-8c38-fcf10c9cf811)
+Roles: BRICK TIME / Justinas (number kept in the CRM) = client/owner; Renata (number kept in the CRM) = client side; Paulius Rudokas (number kept in the CRM) = agency (P.idea); Rysard = developer.
 
-## todo
-- [P1] b6efa416-e1d1-459c-b2ea-b5c8dada3543 Fix Stripe invoices: seller details, VAT code, consistent VAT, numbering
-- [P1] f5797cbe-287e-47ae-a628-8ca053320c8e Send welcome email on subscription activation (Omnisend)
-- [P1] a92ab6b5-c334-43e3-a65d-0e5cefbf1e0b Admin orders: show courier delivery address and shipping label
-- [P2] 2c96e082-dbb5-450e-aa17-fc2800ed2c28 Fix when next set can be ordered after return
-- [P2] 535858d1-9983-4f90-b74a-5d2d5eba2ebc Fix inconsistent monthly price shown (52.99 vs 49.99) with courier
-- [P2] 900ea548-f408-412e-bb21-d022d9abc0db Show merch (hoodie) orders in admin panel
+## Open CRM tasks (snapshot 2026-12-01)
 
-## needsVerify (dev says done, no evidence yet)
-- [P1] 1aab630b-8630-4ec7-881b-27f9a1fc3e69 Fix gift code state after cancelling a plan change
-- [P1] d2d9f341-6a52-4adf-a689-6b10192b5d4c Add payment confirmation to plan change and refresh state after change
-- [P1] 5b0a1377-23f8-4545-bb18-18d9580b09ad Fix admin subscription cancel/delete and cancelled plan reappearing
-- [P1] 0a5f326a-b6ca-48b0-9a89-f793dad9c2a7 Add +3 EUR courier delivery option on every plan
-- [P2] 0effc9fc-3ad7-41bb-b4a3-6bd38b5bbdcc Gift voucher email: show chosen message and format expiry date
-- [P2] 931ecf5e-1aa9-4899-bb3c-5fdacc428f29 Admin: show per-customer rental history
+| ID | Status | Title |
+|---|---|---|
+| c01a9223-dae6-4a96-8535-b05eca348934 | todo | [P1] Rotate Stripe live secret key and Twilio password posted in the group |
+| c873ef6d-b3db-4c0a-b152-476aeb775c5c | todo | [P1] Fix Stripe invoices: seller details, VAT code, consistent VAT, numbering |
+| cee89799-d832-4649-b673-ed51ad1dabc0 | todo | [P1] Send welcome email on subscription activation (Omnisend) |
+| b4115993-f0dc-4baf-8d31-23df123c53a5 | todo | [P2] Count set stock as total units, not per set variant |
+| 86be6150-5931-4f79-8628-537a63d6506d | todo | [P2] Show merch (hoodie) orders in admin panel |
+| e7773c91-9c39-456e-929f-7f8aa46603f7 | todo | [P2] Fix inconsistent monthly price shown (52.99 vs 49.99) with courier |
+| 0a7ce226-df66-4be3-aacb-3c6bbfc72749 | needsVerify | [P1] Shopping cart: order several sets or merch items in one order |
+| f1013d52-530b-44e9-aa3f-831d7e644a4b | needsVerify | [P1] Mystery Box: customer requests box, admin picks set, set filters and history |
+| 33510bb1-93f4-4541-96be-4bd67a823ac8 | needsVerify | [P1] Admin orders: show courier delivery address and shipping label |
+| 8a3265c0-28af-44fd-b396-728dd71e5b7c | needsVerify | [P1] Add payment confirmation to plan change and refresh state after change |
+| ee587f1d-54bd-4b57-a686-848a1292ab8b | needsVerify | [P1] Fix gift code state after cancelling a plan change |
+| 77a9bdea-664e-4c55-bf5e-cec6355a47ed | needsVerify | [P1] Fix admin subscription cancel/delete and cancelled plan reappearing |
+| 9096e1b6-d58e-4d40-afae-a53b2c3c9c76 | needsVerify | [P1] Add +3 EUR courier delivery option on every plan |
+| 3a18e594-3532-4195-8fcb-b939ab2d4956 | needsVerify | [P2] Fix when next set can be ordered after return |
+| f68dbefd-d90f-4cc2-b9be-4c8b563865ed | needsVerify | [P2] Admin: show per-customer rental history (what, when, returned) |
+| 35cf5d20-781f-43e3-9c13-cb53c973abec | needsVerify | [P2] Gift voucher email: show chosen message and format expiry date |
+| 0ee40d6c-9579-492a-8337-0254032a2345 | needsVerify | [P3] Show star rating on set cards; simplify merch list page |
+| 67acc1a6-27a1-49f4-9f5b-ddd977cec6c1 | blocked | [P2] WhatsApp notifications for new subscribers, orders and form submissions |
+| 5706ecfd-f6a2-4b26-96d6-a71c16888320 | blocked | [P2] Clarify "2000 bricks" limit in pending plan-change banner |
+| 65e86f63-616e-4a8f-b7d8-3af33bfb6ad9 | blocked | [P2] Let customer stop/cancel subscription from account |
+| 9f9197cd-2892-4291-ad92-dbb503c3d4c6 | blocked | [P2] Explain Legenda upgrade proration amount (EUR323 due) |
+| 4362d94d-d827-4d3f-98f2-fd1fa872eb29 | blocked | [P3] Admin Analytics shows Edge Function error and no data |
+| 1fa480ee-5767-43a7-8cb8-1d7fcb6e2175 | blocked | [P3] Brick balance shows negative (-200/100) on profile |
 
-## blocked (waiting on an answer)
-- [P2] 8d809b7c-2df0-4c3d-8eee-d4eb0b32d271 Let customer stop/cancel subscription from account
-- [P2] 9b6741fc-b2e1-46cb-9045-3e3ef41a112b Clarify "2000 bricks" limit in pending plan-change banner
-- [P2] 1756bfc5-3ef7-4fe7-a956-d29001ec922c Explain Legenda upgrade proration amount (EUR323 due)
-- [P3] dba2d7da-5073-4b10-9b78-e5723c5c4891 Admin Analytics shows Edge Function error and no data
-- [P3] 6a81156e-286e-4e96-9393-7743b72084f4 Brick balance shows negative (-200/100) on profile
-
-## done in CRM without Evidence line
-- 92d45d3e-330c-49ed-87c5-a43d2ccd6700 Optimize landing (done 2026-05-15, untouched)
+## Done in CRM without an Evidence line (flagged, not changed)
+- 20d5550c-b91f-4134-bcf8-147d79aa2912 Optimize landing (no notes)

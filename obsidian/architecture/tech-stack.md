@@ -21,6 +21,7 @@ Versions from `package.json` at `9b4413c`. Update with a [[changelog]] entry whe
 | tailwindcss, @tailwindcss/vite | ^4.2.1 | styling, no config file |
 | radix-ui, shadcn, class-variance-authority, clsx, tailwind-merge, tw-animate-css | see file | shadcn `radix-nova` primitives |
 | gsap, @gsap/react | ^3.15.0, ^2.1.2 | animation |
+| three, @types/three | ^0.187.0 | 3D bookcase on `/lentyna` (lazy chunk, `src/lib/shelf/`) |
 | lucide-react | ^1.14.0 | icons |
 | react-helmet-async | ^3.0.0 | SEO tags |
 | dompurify | ^3.4.15 | sanitising CMS HTML (`ExpandableHtml`) |

@@ -1,6 +1,6 @@
 ---
 tags: [architecture, codebase-map]
-updated: 2026-11-16
+updated: 2026-12-01
 synced_commit: a985f7f
 ---
 
@@ -19,7 +19,9 @@ Used by: all other modules.
 | Function / export | File:line | Signature (one line) | Does | Called from |
 |---|---|---|---|---|
 | Tables (29 in `src/lib/database.types.ts`) | `src/lib/database.types.ts:16` | n/a | `achievements`, `challenge_completions`, `challenges`, `coming_soon_subscribers`, `coupon_holds`, `coupons`, `cron_secrets`, `faq_items`, `feed_item_anon_likes`, `feed_items`, `feed_likes`, `gift_cards`, `home_content`, `home_how_it_works_steps`, `home_marquee_items`, `home_testimonials`, `legal_pages`, `merch_items`, `merch_orders`, `missing_part_requests`, `orders`, `page_headers`, `plans`, `product_categories`, `product_reviews`, `products`, `reports`, `subscriber_penalties`, `subscribers`, `user_achievements` | storefront, admin, edge |
+| `subscription_invoices` | `20261201173154_subscription_invoices.sql` (`b56db97`) | table | What a member actually paid per Stripe subscription invoice (cents: paid, subtotal, discount, credit); RLS: admin select only, service role writes; rows can be rebuilt from Stripe | `stripe-webhook`, `sync-subscription-invoices`, admin `fetchLastPayments` |
 | Views | `20260512000001_best_practices_fixes.sql` and later | n/a | `community_feed` (moderation-filtered), `leaderboard` (live view), `product_availability`, `public_stats`, `user_profile_view`, `public_profiles` | storefront, admin |
+| `customers_overview` (view) | `supabase/migrations/20261201190000_customers_overview.sql` | n/a | One row per lowercased email: union of `subscribers`, `merch_orders.buyer_email` and `gift_cards.buyer_email`, joined to rentals (`orders`) and paid totals (`subscription_invoices`); `security_invoker = true`, `revoke all ... from anon`; since `f1df1e9` the subscriber side keeps one row per lowercased email (newest `joined_at`) and `last_activity` includes the latest invoice `paid_at`; since `9a5f8fd` (edited in place, so a remote already on the earlier text would not get it; not checked) merch totals skip `cancelled`/`refunded` orders and `pending` gift cards are excluded, so unpaid cards no longer create a customer row; whether it is applied on the remote project was not checked | admin `Customers` |
 | `used_credits(subscriber_id)` | `20261105225000_annual_budget_monthly_window.sql` (latest of 4 redefinitions) | `uuid -> numeric` | Budget used in the current monthly window | `useCredits.ts` |
 | `held_brick_value(subscriber)` | `20261030140000_pending_plan_change.sql` | `uuid -> numeric` | Value of sets currently held | `_shared/plan-schedule.ts` |
 | `begin_subscription_pause(subscriber, until)` | `20261105190551_budget_fallback_and_pause_reentry.sql` | `(uuid, timestamptz)` | Atomic pause start, refuses while sets held | `pause-subscription` |
@@ -37,6 +39,6 @@ Used by: all other modules.
 | Storage buckets | `20260907140000_site_content_media_storage_policies.sql`, client use | n/a | `site-content`, `site-media`, `products`, `community-images` (the last two are referenced by client code; creation not found in migrations) | admin uploads, Community |
 <!-- auto:end -->
 
-Counts: 29 tables (`orders` gained unique `stripe_session_id`), 6 views, about 22 functions, about 12 triggers, 1 migration-defined cron job.
+Counts: 29 tables (`orders` gained unique `stripe_session_id`), 7 views, about 22 functions, about 12 triggers, 1 migration-defined cron job.
 
 Notes (hand-written, flagged as drift): `coupons`, `subscriber_penalties`, `public_profiles` and `redeem_coupon` are used by code and present in generated types but **have no CREATE in `supabase/migrations/`**; per `meta/status.md` some migrations (#97's `20261105220000` to `220400`) were applied by hand in the SQL editor and are not in `schema_migrations`. Several functions were redefined 3 to 4 times (`used_credits`, `guard_member_order_insert`, `record_merch_order`); only the last file is live truth. The `process-plan-changes` cron schedule is also absent. Enum `plan_tier` is `nano, mini, standard, pro, mega, mystery_s, mystery_m` (generated types); `pro` is retired in data but still an enum value. Order status enum also has `return_requested` and `return_declined` (migration `20260707182808`). See [[database]] for the hand-written schema notes.

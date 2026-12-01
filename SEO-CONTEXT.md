@@ -46,10 +46,10 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 - Never claim: official LEGO partnership or endorsement, review counts or ratings unless shown on the page, set availability guarantees.
 
 ## Access map
-- GSC: sc-domain:bricktime.lt (connected in OpenSEO).
+- GSC: sc-domain:bricktime.lt (connected in OpenSEO). Launch 2026-12-01: Rysard submitted sitemap.xml and requested indexing for /, /prenumerata, /rinkiniai and top product pages; re-inspect around 2026-12-08.
 - GA4: properties/548715432 "Bricktime", stream G-6K6MD798Q7 (connected). GTM GTM-K85CBBBC. Since commit c96413d (2026-11-30) GA, GTM and Omnisend load only after cookie consent.
 - OpenSEO project: b62153bf-ac38-4332-bafe-cf011bb7b3bc ("Bricks", LT 2440, lt). seo-audits client slug: `bricktime`. DataForSEO via OpenSEO: yes.
-- Merchant Center: no feed (Rysard, 2026-12-01). The GA4 "Organic Shopping" sessions are not from a Bricktime feed; treat that channel label as misattributed. Bing Webmaster: TODO(Rysard). Hosting logs: Vercel (runtime logs only).
+- Merchant Center: no feed (Rysard, 2026-12-01). The GA4 "Organic Shopping" sessions are not from a Bricktime feed; treat that channel label as misattributed. Bing Webmaster: TODO(Rysard): import from GSC (kanban task, due 2026-12-05). Hosting logs: Vercel (runtime logs only).
 
 ## Rules and decisions
 - URLs: Lithuanian paths; legacy English paths 301 in `vercel.json` (/archive to /rinkiniai, /drop/:id to /rinkinys/:id, etc.). Set URLs are `/rinkinys/<slug>`.

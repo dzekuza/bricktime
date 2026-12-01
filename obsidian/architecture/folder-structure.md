@@ -10,7 +10,7 @@ Where everything lives and what belongs where. Verified against `git ls-files` a
 ```
 src/
 ├── main.tsx, App.tsx   ← providers and routes (react-router-dom)
-├── pages/              ← 20 route views (Checkout, Account, Community are 1400-2100 lines)
+├── pages/              ← 21 route views (incl. lazy `Shelf`) (Checkout, Account, Community are 1400-2100 lines)
 ├── components/
 │   ├── ui/             ← shadcn primitives
 │   ├── account/ checkout/ community/ merch/ reviews/ coming-soon/   ← feature components
