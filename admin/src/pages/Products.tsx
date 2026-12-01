@@ -66,6 +66,8 @@ export function Products() {
   const [params, setParams] = useSearchParams()
   const activeTab = params.get("tab") === "reviews" ? "reviews" : "sets"
   const [pendingReviews, setPendingReviews] = useState(0)
+  // Copies out with a member right now, from the same view the rental guard uses.
+  const [rentedById, setRentedById] = useState<Record<number, number>>({})
   // The panel's count is newer than the initial head-count request once it has reported.
   const hasPanelCount = useRef(false)
 
@@ -94,6 +96,23 @@ export function Products() {
       .eq("approved", false)
       .then(({ count }) => {
         if (!hasPanelCount.current) setPendingReviews(count ?? 0)
+      })
+  }, [])
+
+  useEffect(() => {
+    supabase
+      .from("product_availability")
+      .select("product_id, rented")
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("Failed to load booked counts:", error.message)
+          return
+        }
+        const counts: Record<number, number> = {}
+        for (const row of data ?? []) {
+          if (row.product_id !== null) counts[row.product_id] = row.rented ?? 0
+        }
+        setRentedById(counts)
       })
   }, [])
 
@@ -311,6 +330,31 @@ export function Products() {
         size: 80,
       },
       {
+        id: "booked",
+        accessorFn: (p) => rentedById[p.id] ?? 0,
+        header: ({ column }) => (
+          <SortableHeader column={column} className="w-full justify-end">
+            Booked
+          </SortableHeader>
+        ),
+        cell: ({ row, getValue }) => {
+          const rented = getValue<number>()
+          const stock = row.original.stock ?? 0
+          return (
+            <span
+              className={cn(
+                "block text-right text-sm tabular-nums",
+                rented === 0 && "text-muted-foreground",
+                stock > 0 && rented >= stock && "font-semibold"
+              )}
+            >
+              {rented} / {stock}
+            </span>
+          )
+        },
+        size: 90,
+      },
+      {
         accessorKey: "minifigs",
         header: "Minifigs",
         cell: ({ getValue }) => (
@@ -424,7 +468,7 @@ export function Products() {
       },
       // eslint-disable-next-line react-hooks/exhaustive-deps
     ],
-    [items]
+    [items, rentedById]
   )
 
   return (
