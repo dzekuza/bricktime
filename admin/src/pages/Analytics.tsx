@@ -14,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import {
   Select,
@@ -246,32 +247,14 @@ export function Analytics() {
         </Alert>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Sesijos"
-          value={data?.ga?.totals.sessions}
-          icon={UsersIcon}
-          loading={loading}
-        />
-        <StatCard
-          label="Konversijos"
-          value={data?.ga?.totals.conversions}
-          icon={TargetIcon}
-          loading={loading}
-        />
-        <StatCard
-          label="Paspaudimai (GSC)"
-          value={data?.gsc?.totals.clicks}
-          icon={MousePointerClickIcon}
-          loading={loading}
-        />
-        <StatCard
-          label="Rodymai (GSC)"
-          value={data?.gsc?.totals.impressions}
-          icon={EyeIcon}
-          loading={loading}
-        />
-      </div>
+      <StatCards
+        stats={[
+          { label: "Sesijos", value: loading ? "—" : (data?.ga?.totals.sessions ?? 0).toLocaleString(), icon: UsersIcon },
+          { label: "Konversijos", value: loading ? "—" : (data?.ga?.totals.conversions ?? 0).toLocaleString(), icon: TargetIcon },
+          { label: "Paspaudimai (GSC)", value: loading ? "—" : (data?.gsc?.totals.clicks ?? 0).toLocaleString(), icon: MousePointerClickIcon },
+          { label: "Rodymai (GSC)", value: loading ? "—" : (data?.gsc?.totals.impressions ?? 0).toLocaleString(), icon: EyeIcon },
+        ]}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
@@ -446,37 +429,5 @@ export function Analytics() {
         </TableSection>
       </div>
     </div>
-  )
-}
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  loading,
-}: {
-  label: string
-  value: number | undefined
-  icon: React.ComponentType<{ className?: string }>
-  loading: boolean
-}) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {label}
-        </CardTitle>
-        <Icon className="size-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <Skeleton className="h-8 w-20" />
-        ) : (
-          <div className="text-2xl font-bold">
-            {(value ?? 0).toLocaleString()}
-          </div>
-        )}
-      </CardContent>
-    </Card>
   )
 }

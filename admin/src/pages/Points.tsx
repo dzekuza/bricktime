@@ -4,7 +4,7 @@ import { AwardIcon, SearchIcon } from "lucide-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { SearchInput } from "@/components/ui/search-input"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
 import {
   Sheet,
   SheetContent,
@@ -168,38 +168,14 @@ export function Points() {
         <h1 className="text-2xl font-semibold tracking-tight">Points</h1>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Ranked members
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalMembers}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total points awarded
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalPointsAwarded}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Top score
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{topScore}</div>
-          </CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={3}
+        stats={[
+          { label: "Ranked members", value: String(totalMembers) },
+          { label: "Total points awarded", value: String(totalPointsAwarded) },
+          { label: "Top score", value: String(topScore) },
+        ]}
+      />
 
       <div className="relative max-w-sm">
         <SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

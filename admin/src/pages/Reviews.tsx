@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo } from "react"
 import { CheckIcon, StarIcon, Trash2Icon, UndoIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import { StatCards } from "@/components/application/dashboard/stat-cards"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { supabase } from "@/lib/supabase"
 import type { Tables } from "@/lib/supabase"
@@ -163,30 +164,13 @@ export function Reviews() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Pending
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold text-amber-600">
-              {pending.length}
-            </span>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pt-4 pb-1">
-            <CardTitle className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Published
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pb-4">
-            <span className="text-2xl font-bold">{approved.length}</span>
-          </CardContent>
-        </Card>
-      </div>
+      <StatCards
+        columns={3}
+        stats={[
+          { label: "Pending", value: String(pending.length), valueColor: "orange" },
+          { label: "Published", value: String(approved.length) },
+        ]}
+      />
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>

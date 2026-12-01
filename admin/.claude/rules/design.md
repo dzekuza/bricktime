@@ -31,6 +31,9 @@ radius, or font — use the semantic token or a shadcn component.
 
 - shadcn primitives in `src/components/ui/` (style `radix-nova`); add via `pnpm dlx shadcn@latest add <c>`.
 - **Tables**: always use the shared `DataTable.tsx` (TanStack Table v8) for tabular data — don't hand-roll `<table>`.
+- **KPI / stat rows**: BoardUI `StatCards` (`@/components/application/dashboard/stat-cards`) — pass
+  `stats` (label, value, optional Lucide `icon`, `valueColor` for attention states) and `columns`.
+  BoardUI tokens load via `src/styles/boardui.css`; use them only inside BoardUI components.
 - **Charts**: Recharts; color series with the `--chart-1..5` tokens, not arbitrary colors.
 - **Detail/edit UX**: slide-over Sheets (`OrderDetailSheet`, `SubscriberProfileSheet`) and tabbed
   dialogs (`ProductEditDialog`) — follow these patterns for new detail/edit surfaces rather than full pages.
