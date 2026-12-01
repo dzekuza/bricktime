@@ -76,7 +76,16 @@ function wrapLines(
   if (line) lines.push(line)
   if (lines.length <= maxLines) return lines
   const kept = lines.slice(0, maxLines)
-  kept[maxLines - 1] = kept[maxLines - 1].replace(/\s*\S*$/, "…")
+  // Keep the whole last line and append the ellipsis, dropping words only if
+  // the result no longer fits.
+  const words = kept[maxLines - 1].split(" ")
+  while (
+    words.length > 1 &&
+    ctx.measureText(`${words.join(" ")}…`).width > maxWidth
+  ) {
+    words.pop()
+  }
+  kept[maxLines - 1] = `${words.join(" ")}…`
   return kept
 }
 
@@ -102,10 +111,15 @@ const TAG_H = 512
 // Readable text colour on an accent: ink on light fills, paper on dark ones.
 function onAccent(accent: string, palette: ShelfPalette) {
   const value = parseInt(accent.replace("#", ""), 16)
-  const channel = (shift: number) => ((value >> shift) & 255) / 255
+  // WCAG relative luminance: linearise the channels first. Ink beats paper as
+  // text colour on anything brighter than about 0.179.
+  const channel = (shift: number) => {
+    const c = ((value >> shift) & 255) / 255
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  }
   const luminance =
     0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
-  return luminance > 0.45 ? palette.ink : palette.paper
+  return luminance > 0.179 ? palette.ink : palette.paper
 }
 
 function drawCheck(ctx: CanvasRenderingContext2D, cx: number, cy: number) {

@@ -18,6 +18,10 @@ import {
   type ShelfPalette,
 } from "@/lib/shelf/textures"
 
+// The ghost artwork is drawn on a 460 x 560 canvas; keep that aspect.
+const GHOST_WIDTH = 2.3
+const GHOST_ASPECT = 560 / 460
+
 // Everything every row reuses. Rows come and go as the page scrolls, so these
 // are flagged `shared` and left alone when a row is disposed.
 export interface ShelfResources {
@@ -86,7 +90,7 @@ export function createResources(palette: ShelfPalette): ShelfResources {
     share(createStringGeometry()),
     share(createTagGeometry()),
     share(new THREE.PlaneGeometry(TAG_WIDTH, TAG_HEIGHT)),
-    share(new THREE.PlaneGeometry(2.3, 2.3 * (560 / 460) * 0.95)),
+    share(new THREE.PlaneGeometry(GHOST_WIDTH, GHOST_WIDTH * GHOST_ASPECT)),
   ] as const
 
   return {

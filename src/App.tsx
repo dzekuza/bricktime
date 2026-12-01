@@ -84,7 +84,11 @@ export default function App() {
         <Route
           path="/lentyna"
           element={
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <div className="min-h-screen bg-paper" aria-busy="true" />
+              }
+            >
               <Shelf />
             </Suspense>
           }
