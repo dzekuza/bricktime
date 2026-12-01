@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react"
-import { TableSection } from "@/components/TableSection"
+import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/lib/toast"
 import {
   PlusIcon,
@@ -473,9 +473,11 @@ export function ChallengesPanel() {
         </Button>
       </div>
 
-      <TableSection title="Time-boxed goals" loading={loading}>
+      {loading ? (
+        <Skeleton className="h-40 w-full" />
+      ) : (
         <DataTable caption="Challenges" columns={columns} data={items} />
-      </TableSection>
+      )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-md">

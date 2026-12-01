@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react"
-import { TableSection } from "@/components/TableSection"
+import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/lib/toast"
 import { PlusIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import type { ColumnDef } from "@tanstack/react-table"
@@ -295,9 +295,11 @@ export function AchievementsPanel() {
         </Button>
       </div>
 
-      <TableSection title="Achievement Catalog" loading={loading}>
+      {loading ? (
+        <Skeleton className="h-40 w-full" />
+      ) : (
         <DataTable caption="Rewards" columns={columns} data={items} />
-      </TableSection>
+      )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="sm:max-w-md">
