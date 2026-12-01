@@ -98,7 +98,7 @@ export function MissingPartsCharge({
         value={missing}
         onChange={(e) => setMissing(e.target.value)}
         rows={3}
-        className="bg-white text-sm"
+        className="bg-white text-sm text-amber-950"
       />
       <p className="text-xs text-amber-700">Charge (€)</p>
       <Input
@@ -106,7 +106,7 @@ export function MissingPartsCharge({
         placeholder="e.g. 7.50"
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
-        className="bg-white"
+        className="bg-white text-amber-950"
       />
       {error && <p className="text-xs text-destructive">{error}</p>}
       <div className="flex gap-2">
