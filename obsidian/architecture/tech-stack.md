@@ -5,7 +5,7 @@ updated: 2026-12-01
 
 # Tech Stack
 
-Versions from `package.json` at `9b4413c`. Update with a [[changelog]] entry when dependencies change.
+Versions from the root `package.json` at `9b4413c`, except the Admin app section, which comes from `admin/package.json` at `c777608`. Update with a [[changelog]] entry when dependencies change.
 
 ## Core
 | Package | Version | Why |
