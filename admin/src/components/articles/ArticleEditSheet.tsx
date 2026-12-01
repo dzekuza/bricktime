@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Loader2Icon } from "lucide-react"
 
 import { MediaDropzone } from "@/components/content/MediaDropzone"
+import { ArticleBodyEditor } from "@/components/articles/ArticleBodyEditor"
 import { ArticleBodyPreview } from "@/components/articles/ArticleBodyPreview"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -256,15 +257,25 @@ export function ArticleEditSheet({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="article-body">Body (HTML)</Label>
+            <Label htmlFor="article-body">Body</Label>
             <Tabs defaultValue="write">
               <TabsList>
                 <TabsTrigger value="write">Write</TabsTrigger>
+                <TabsTrigger value="html">HTML</TabsTrigger>
                 <TabsTrigger value="preview">Preview</TabsTrigger>
               </TabsList>
               <TabsContent value="write">
-                <Textarea
+                <ArticleBodyEditor
                   id="article-body"
+                  value={form.body}
+                  isDisabled={isSaving}
+                  onChange={(html) => set("body", html)}
+                />
+              </TabsContent>
+              <TabsContent value="html">
+                <Textarea
+                  id="article-body-html"
+                  aria-label="Article body HTML"
                   rows={18}
                   className="font-mono text-xs"
                   value={form.body}
@@ -277,8 +288,9 @@ export function ArticleEditSheet({
               </TabsContent>
             </Tabs>
             <span className="text-xs text-muted-foreground">
-              Use p, h2, h3, ul/ol, a, strong, blockquote and img. Scripts are
-              stripped on the site.
+              Use headings H2/H3, lists, bold and links. Link to site pages with
+              a path like /rinkiniai. The HTML tab edits the source; tags the
+              editor does not support are dropped once you edit in Write.
             </span>
           </div>
 
