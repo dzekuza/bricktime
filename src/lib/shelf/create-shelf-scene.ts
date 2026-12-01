@@ -290,6 +290,10 @@ export function createShelfScene(
     container.classList.remove("cursor-pointer")
   }
   const handleClick = (event: MouseEvent) => {
+    // Overlay controls (cards, buttons, keyboard links) live inside the same
+    // container and React's stopPropagation runs after this native listener,
+    // so only clicks that land on the canvas itself select a box.
+    if (event.target !== renderer.domElement) return
     const bay = pick(event.clientX, event.clientY)
     setOut(bay && bay !== outBay ? bay : null)
   }
