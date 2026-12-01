@@ -22,7 +22,7 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 | / | home | lego prenumerata (10/mo), brand | GSC: all clicks so far, branded |
 | /prenumerata | pricing | lego rinkinių nuoma / prenumerata kaina | no Offer schema |
 | /rinkiniai | catalog | lego nuoma (no measured volume) | 25 of ~127 sets linked, the rest behind "Rodyti daugiau" |
-| /rinkinys/<slug> | product (127 in sitemap) | set name + number, e.g. "lego bugatti" 210/mo | ~500-word unique LT copy in the DOM; meta description = theme name |
+| /rinkinys/<slug> | product (127 in sitemap) | set name + number, e.g. "lego bugatti" 210/mo | ~500-word unique LT copy in the DOM; meta description = the product's `subtitle` (currently the theme name), else its `description` |
 | /dovanu-kuponas | gift card | lego dovana | Christmas |
 | (missing) theme pages | category | lego technic 3 600, lego gėlės 3 600, lego botanicals 1 300, lego minecraft 1 600, lego friends 1 600, lego suaugusiems 720 | DataForSEO via OpenSEO, LT, 2026-12-01 |
 

@@ -30,7 +30,7 @@ Plans (DB enum `plan_tier` → display name, monthly price per live `/prenumerat
 15% off): `mystery_s` Mystery Box
 Mėgėjams €19.99 · `nano` Mėgėjas €24.99 · `mystery_m` Mystery Box Kūrėjams €29.99 · `mini` Kūrėjas €34.99 ·
 `standard` Meistras €49.99 · `mega` Legenda €79.99 (door delivery included). `pro` is a leftover enum value with no
-plan row. Display names live in `src/lib/subscription-branding.ts` — don't call plans "Nano → Mega" in copy.
+plan row. The plan cards on `/prenumerata` read the name from `plans.name` in the DB; `src/lib/subscription-branding.ts` holds the same names for tier labels elsewhere (badges, profiles) — change both together, and don't call plans "Nano → Mega" in copy.
 Copy is **Lithuanian** — match tone, don't translate to English.
 
 ## Data & backend
