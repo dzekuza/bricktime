@@ -6,7 +6,14 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'src/components/ui/**']),
+  globalIgnores([
+    'dist',
+    'src/components/ui/**',
+    // Vendored BoardUI source (npx boardui add), same as shadcn's ui/.
+    'src/components/base/**',
+    'src/components/foundations/**',
+    'src/utils/**',
+  ]),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

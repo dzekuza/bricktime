@@ -1,51 +1,52 @@
-import * as React from 'react'
+import * as React from "react"
 import {
   type Column,
   type ColumnDef,
+  type PaginationState,
   type SortingState,
   flexRender,
   getCoreRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-} from '@tanstack/react-table'
-import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { cn } from '@/lib/utils'
+} from "@tanstack/react-table"
+
+import { Checkbox } from "@/components/base/checkbox/checkbox"
+import { Pagination } from "@/components/base/pagination/pagination"
+import { ChevronSortDown } from "@/components/foundations/icons/chevrons"
+import { cx } from "@/utils/cx"
+
+const DEFAULT_PAGE_SIZE = 25
 
 // ── Selection column helper ─────────────────────────────────────────────────
 // eslint-disable-next-line react-refresh/only-export-components
 export function selectionColumn<TData>(
-  getRowLabel?: (row: TData) => string,
+  getRowLabel?: (row: TData) => string
 ): ColumnDef<TData> {
   return {
-    id: 'select',
+    id: "select",
     header: ({ table }) => (
-      <>
-        <span className="sr-only">Select</span>
-        <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() ? 'indeterminate' : false)
-        }
-        onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+      <Checkbox
         aria-label="Select all rows on this page"
-        />
-      </>
+        isSelected={table.getIsAllPageRowsSelected()}
+        isIndeterminate={
+          table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()
+        }
+        onChange={(v) => table.toggleAllPageRowsSelected(v)}
+      />
     ),
     cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(v) => row.toggleSelected(!!v)}
-        aria-label={getRowLabel ? `Select ${getRowLabel(row.original)}` : 'Select row'}
-        onClick={(e) => e.stopPropagation()}
-      />
+      // The checkbox is a <label>; its click would also bubble to the row and
+      // open the row's detail sheet.
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          aria-label={
+            getRowLabel ? `Select ${getRowLabel(row.original)}` : "Select row"
+          }
+          isSelected={row.getIsSelected()}
+          onChange={(v) => row.toggleSelected(v)}
+        />
+      </div>
     ),
     enableSorting: false,
     enableHiding: false,
@@ -57,8 +58,9 @@ export function selectionColumn<TData>(
 function getUnlabelledColumnIds<TData>(columns: ColumnDef<TData, unknown>[]) {
   const ids = new Set<string>()
   for (const col of columns) {
-    const accessorKey = 'accessorKey' in col ? String(col.accessorKey) : undefined
-    const hasText = col.header !== undefined && col.header !== ''
+    const accessorKey =
+      "accessorKey" in col ? String(col.accessorKey) : undefined
+    const hasText = col.header !== undefined && col.header !== ""
     if (hasText) continue
     if (accessorKey && col.header === undefined) continue
     const id = col.id ?? accessorKey
@@ -68,18 +70,22 @@ function getUnlabelledColumnIds<TData>(columns: ColumnDef<TData, unknown>[]) {
 }
 
 function getSrHeaderLabel(id: string) {
-  const text = id.replace(/[_-]/g, ' ')
+  const text = id.replace(/[_-]/g, " ")
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 function getAriaSort<TData>(column: Column<TData, unknown>) {
   const sorted = column.getIsSorted()
-  if (sorted === 'asc') return 'ascending'
-  if (sorted === 'desc') return 'descending'
-  return column.getCanSort() ? 'none' : undefined
+  if (sorted === "asc") return "ascending"
+  if (sorted === "desc") return "descending"
+  return column.getCanSort() ? "none" : undefined
 }
 
 // ── DataTable ───────────────────────────────────────────────────────────────
+// BoardUI look (`.bui-table`, Checkbox, Pagination, sort chevrons) on a plain
+// <table>: BoardUI's React Aria Table would take over row clicks and keyboard
+// handling, and many cells here hold buttons, menus and switches that rely on
+// ordinary click events and stopPropagation.
 interface DataTableProps<TData> {
   data: TData[]
   /** Accessible name for the table, announced by screen readers. */
@@ -88,8 +94,10 @@ interface DataTableProps<TData> {
   onRowClick?: (row: TData) => void
   renderBulkActions?: (
     selectedRows: TData[],
-    clearSelection: () => void,
+    clearSelection: () => void
   ) => React.ReactNode
+  /** Rows per page; the pager only shows when there is more than one page. */
+  pageSize?: number
   className?: string
   /** Shown when there are no rows. */
   emptyMessage?: string
@@ -101,41 +109,58 @@ export function DataTable<TData>({
   columns,
   onRowClick,
   renderBulkActions,
+  pageSize = DEFAULT_PAGE_SIZE,
   className,
-  emptyMessage = "No results.",
+  emptyMessage = 'No results.',
 }: DataTableProps<TData>) {
-  const unlabelledIds = React.useMemo(() => getUnlabelledColumnIds(columns), [columns])
+  const unlabelledIds = React.useMemo(
+    () => getUnlabelledColumnIds(columns),
+    [columns]
+  )
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [rowSelection, setRowSelection] = React.useState({})
+  const [pagination, setPagination] = React.useState<PaginationState>({
+    pageIndex: 0,
+    pageSize,
+  })
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,
-    state: { sorting, rowSelection },
+    state: { sorting, rowSelection, pagination },
     onSortingChange: setSorting,
     onRowSelectionChange: setRowSelection,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
     enableRowSelection: true,
   })
 
   const selectedRows = table
     .getFilteredSelectedRowModel()
     .rows.map((r) => r.original)
-
-  const hasSelection = selectedRows.length > 0
+  const showBulkBar = selectedRows.length > 0 && !!renderBulkActions
+  const totalPages = table.getPageCount()
+  const rows = table.getRowModel().rows
 
   function clearSelection() {
     setRowSelection({})
   }
 
   return (
-    <div className={cn('flex flex-col gap-0', className)}>
-      {/* Bulk action toolbar */}
-      {hasSelection && renderBulkActions && (
-        <div className="flex items-center gap-3 rounded-t-lg border border-b-0 bg-muted/50 px-4 py-2.5">
-          <span className="text-sm font-medium text-muted-foreground">
+    <section
+      aria-label={caption}
+      className={cx(
+        "flex w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border-table",
+        totalPages > 1 && "pb-3",
+        className
+      )}
+    >
+      {showBulkBar && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-separator-border bg-background-secondary-default px-3 py-2">
+          <span className="text-body-medium text-text-secondary">
             {selectedRows.length} selected
           </span>
           <div className="flex items-center gap-2">
@@ -144,63 +169,92 @@ export function DataTable<TData>({
         </div>
       )}
 
-      {/* Table */}
-      <div className={cn('overflow-hidden border', hasSelection && renderBulkActions ? 'rounded-b-lg' : 'rounded-lg')}>
-        <Table scrollLabel={`${caption} table`}>
+      <div className="w-full overflow-x-auto">
+        <table className="bui-table">
           <caption className="sr-only">{caption}</caption>
-          <TableHeader>
+          <thead>
             {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id} className="hover:bg-transparent">
+              <tr key={hg.id}>
                 {hg.headers.map((header) => (
-                  <TableHead
+                  <th
                     key={header.id}
+                    scope="col"
                     aria-sort={getAriaSort(header.column)}
-                    style={{ width: header.column.getSize() !== 150 ? header.column.getSize() : undefined }}
+                    style={{
+                      width:
+                        header.column.getSize() !== 150
+                          ? header.column.getSize()
+                          : undefined,
+                    }}
                   >
-                    {header.isPlaceholder ? null : unlabelledIds.has(header.column.id) ? (
-                      <span className="sr-only">{getSrHeaderLabel(header.column.id)}</span>
+                    {header.isPlaceholder ? null : unlabelledIds.has(
+                        header.column.id
+                      ) ? (
+                      <span className="sr-only">
+                        {getSrHeaderLabel(header.column.id)}
+                      </span>
                     ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
+                      flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )
                     )}
-                  </TableHead>
+                  </th>
                 ))}
-              </TableRow>
+              </tr>
             ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
+          </thead>
+          <tbody>
+            {rows.length ? (
+              rows.map((row) => (
+                <tr
                   key={row.id}
-                  data-state={row.getIsSelected() ? 'selected' : undefined}
-                  className={cn(onRowClick && 'cursor-pointer')}
+                  data-state={row.getIsSelected() ? "selected" : undefined}
+                  className={cx(
+                    row.getIsSelected() && "bg-background-secondary-default",
+                    onRowClick &&
+                      "cursor-pointer hover:bg-background-secondary-default"
+                  )}
                   onClick={() => onRowClick?.(row.original)}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
+                    <td key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </td>
                   ))}
-                </TableRow>
+                </tr>
               ))
             ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+              <tr>
+                <td
+                  colSpan={columns.length}
+                  className="h-24 text-center text-text-tertiary"
+                >
                   {emptyMessage}
-                </TableCell>
-              </TableRow>
+                </td>
+              </tr>
             )}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
-    </div>
+
+      {totalPages > 1 && (
+        <div className="border-t border-separator-border px-3 pt-3">
+          <Pagination
+            page={pagination.pageIndex + 1}
+            totalPages={totalPages}
+            onChange={(p) => table.setPageIndex(p - 1)}
+          />
+        </div>
+      )}
+    </section>
   )
 }
 
 // ── Sortable header helper ──────────────────────────────────────────────────
-import { ArrowUpDownIcon, ArrowUpIcon, ArrowDownIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-
 export function SortableHeader<TData>({
   column,
   children,
@@ -212,20 +266,23 @@ export function SortableHeader<TData>({
 }) {
   const sorted = column.getIsSorted()
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className={cn('-ml-3 h-8 gap-1.5 font-medium data-[state=open]:bg-accent', className)}
-      onClick={() => column.toggleSorting(sorted === 'asc')}
+    <button
+      type="button"
+      className={cx(
+        "flex cursor-pointer items-center gap-0.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+        className
+      )}
+      onClick={() => column.toggleSorting(sorted === "asc")}
     >
       {children}
-      {sorted === 'asc' ? (
-        <ArrowUpIcon className="size-3.5" />
-      ) : sorted === 'desc' ? (
-        <ArrowDownIcon className="size-3.5" />
-      ) : (
-        <ArrowUpDownIcon className="size-3.5 opacity-50" />
-      )}
-    </Button>
+      <ChevronSortDown
+        aria-hidden
+        className={cx(
+          "size-6 shrink-0 transition-[transform,color] duration-150",
+          sorted === "asc" && "rotate-180",
+          sorted ? "text-text-secondary" : "text-text-tertiary"
+        )}
+      />
+    </button>
   )
 }
