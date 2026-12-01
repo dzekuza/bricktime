@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react"
+import { lazy, Suspense, useState, useCallback, useEffect } from "react"
 import { Routes, Route, useLocation, useNavigationType } from "react-router-dom"
 import Home from "@/pages/Home"
 import Cart from "@/pages/Cart"
@@ -26,6 +26,9 @@ import Contacts from "@/pages/Contacts"
 import PrivacyPolicy from "@/pages/PrivacyPolicy"
 import StoreRules from "@/pages/StoreRules"
 import NotFound from "@/pages/NotFound"
+
+// three.js is heavy and only this page needs it.
+const Shelf = lazy(() => import("@/pages/Shelf"))
 import Articles from "@/pages/Articles"
 import Article from "@/pages/Article"
 import LoadingScreen from "@/components/LoadingScreen"
@@ -78,6 +81,14 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/rinkiniai" element={<Archive />} />
         <Route path="/paskyra" element={<Account />} />
+        <Route
+          path="/lentyna"
+          element={
+            <Suspense fallback={null}>
+              <Shelf />
+            </Suspense>
+          }
+        />
         <Route path="/nustatyti-slaptazodi" element={<ResetPassword />} />
         <Route path="/bendruomene" element={<Community />} />
         <Route path="/prenumerata" element={<Subscribe />} />

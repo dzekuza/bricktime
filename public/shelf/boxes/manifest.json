@@ -1,0 +1,107 @@
+{
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795894278648-8yn7s7imi0l.jpg": {
+  "width": 0.902,
+  "depth": 0.293,
+  "color": "rgb(194,214,242)",
+  "front": "/shelf/boxes/set01-front.webp",
+  "left": "/shelf/boxes/set01-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795893806985-12myl18u732.jpg": {
+  "width": 0.995,
+  "depth": 0.257,
+  "color": "rgb(145,146,203)",
+  "front": "/shelf/boxes/set02-front.webp",
+  "left": "/shelf/boxes/set02-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795893342404-9k11jmn71l.jpg": {
+  "width": 0.993,
+  "depth": 0.306,
+  "color": "rgb(218,191,143)",
+  "front": "/shelf/boxes/set03-front.webp",
+  "left": "/shelf/boxes/set03-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795892773788-dqgf2n9w5k.jpg": {
+  "width": 1.328,
+  "depth": 0.14,
+  "color": "rgb(23,51,73)",
+  "front": "/shelf/boxes/set04-front.webp",
+  "left": "/shelf/boxes/set04-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795866341982-npcj7qly2xd.jpg": {
+  "width": 0.932,
+  "depth": 0.229,
+  "color": "rgb(202,221,243)",
+  "front": "/shelf/boxes/set05-front.webp",
+  "left": "/shelf/boxes/set05-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795865793819-sri739u8trs.jpg": {
+  "width": 1.125,
+  "depth": 0.186,
+  "color": "rgb(0,64,187)",
+  "front": "/shelf/boxes/set06-front.webp",
+  "left": "/shelf/boxes/set06-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795865298457-8uspuo8wpq.jpg": {
+  "width": 0.815,
+  "depth": 0.204,
+  "color": "rgb(31,39,59)",
+  "front": "/shelf/boxes/set07-front.webp",
+  "left": "/shelf/boxes/set07-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795817806350-r39jm3quqsb.jpg": {
+  "width": 1.352,
+  "depth": 0.244,
+  "color": "rgb(0,96,207)",
+  "front": "/shelf/boxes/set08-front.webp",
+  "left": "/shelf/boxes/set08-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795817259160-wwsuf0760xa.jpg": {
+  "width": 1.554,
+  "depth": 0.241,
+  "color": "rgb(0,147,255)",
+  "front": "/shelf/boxes/set09-front.webp",
+  "left": "/shelf/boxes/set09-left.webp",
+  "top": "/shelf/boxes/set09-top.webp"
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795524258488-gqp5vwgmfnu.jpg": {
+  "width": 0.71,
+  "depth": 0.183,
+  "color": "rgb(77,178,5)",
+  "front": "/shelf/boxes/set10-front.webp",
+  "left": "/shelf/boxes/set10-left.webp",
+  "top": null
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795523792013-x80vp88b2hc.jpg": {
+  "width": 1.48,
+  "depth": 0.351,
+  "color": "rgb(6,92,187)",
+  "front": "/shelf/boxes/set11-front.webp",
+  "left": "/shelf/boxes/set11-left.webp",
+  "top": "/shelf/boxes/set11-top.webp"
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795523569992-l7esrwfwkis.jpg": {
+  "width": 1.527,
+  "depth": 0.325,
+  "color": "rgb(115,176,254)",
+  "front": "/shelf/boxes/set12-front.webp",
+  "left": "/shelf/boxes/set12-left.webp",
+  "top": "/shelf/boxes/set12-top.webp"
+ },
+ "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791459644501-hymdbzh6c-opt.webp": {
+  "width": 1.605,
+  "depth": 0.33,
+  "color": "rgb(67,57,65)",
+  "front": "/shelf/boxes/set13-front.webp",
+  "left": "/shelf/boxes/set13-left.webp",
+  "top": null,
+  "back": "/shelf/boxes/set13-back.webp"
+ }
+}

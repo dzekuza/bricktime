@@ -1,0 +1,167 @@
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Link } from "react-router-dom"
+import { ArrowUpIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { rowCountFor } from "@/lib/shelf/layout"
+import { SHELF_FONTS } from "@/lib/shelf/textures"
+import {
+  createShelfScene,
+  type ShelfScene,
+} from "@/lib/shelf/create-shelf-scene"
+import type { ShelfSet } from "@/lib/shelf/types"
+
+interface ShelfStageProps {
+  sets: ShelfSet[]
+  /** Slots in the whole case: one per set in the catalog. */
+  totalSlots: number
+}
+
+// Page scroll (px) that moves the camera down by one shelf row, and the gap the
+// site header leaves above the pinned stage (matches `top-24`).
+const SCROLL_PER_ROW = 300
+const STICKY_TOP = 96
+const FONT_WAIT_MS = 2500
+
+// The tag textures are drawn on a canvas, so the brand fonts must be ready first.
+function fontsReady() {
+  const loading = Promise.all(
+    SHELF_FONTS.map((font) => document.fonts.load(font))
+  )
+  const timeout = new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS))
+  return Promise.race([loading, timeout]).catch(() => undefined)
+}
+
+export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const sceneRef = useRef<ShelfScene | null>(null)
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [position, setPosition] = useState({ row: 1, rows: 2 })
+  const [focused, setFocused] = useState<ShelfSet | null>(null)
+
+  const syncScroll = useCallback(() => {
+    const track = trackRef.current
+    const stage = stageRef.current
+    if (!track || !stage) return
+    const rect = track.getBoundingClientRect()
+    const range = rect.height - stage.clientHeight
+    sceneRef.current?.setProgress(
+      range > 0 ? (STICKY_TOP - rect.top) / range : 0
+    )
+  }, [])
+
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    let cancelled = false
+    let scene: ShelfScene | null = null
+
+    fontsReady().then(() => {
+      if (cancelled) return
+      try {
+        scene = createShelfScene(stage, {
+          onFocus: setFocused,
+          onRowChange: (row, rows) => setPosition({ row, rows }),
+        })
+      } catch {
+        setFailed(true)
+        return
+      }
+      sceneRef.current = scene
+      setReady(true)
+    })
+
+    return () => {
+      cancelled = true
+      scene?.dispose()
+      sceneRef.current = null
+      setReady(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const track = trackRef.current
+    const stage = stageRef.current
+    if (!ready || !track || !stage) return
+    const rows = rowCountFor(Math.max(totalSlots, sets.length))
+    // The scroll distance depends on how many rows the catalog needs, so the
+    // track height is data-driven and set here instead of in a class.
+    track.style.height = `${stage.clientHeight + (rows - 1) * SCROLL_PER_ROW}px`
+    sceneRef.current?.setData(sets, totalSlots, true)
+    syncScroll()
+  }, [ready, sets, totalSlots, syncScroll])
+
+  useEffect(() => {
+    window.addEventListener("scroll", syncScroll, { passive: true })
+    window.addEventListener("resize", syncScroll)
+    return () => {
+      window.removeEventListener("scroll", syncScroll)
+      window.removeEventListener("resize", syncScroll)
+    }
+  }, [syncScroll])
+
+  const scrollToTop = () => {
+    const track = trackRef.current
+    if (!track) return
+    const top = window.scrollY + track.getBoundingClientRect().top - STICKY_TOP
+    window.scrollTo({ top, behavior: "smooth" })
+  }
+
+  return (
+    <div ref={trackRef} className="relative">
+      <div
+        ref={stageRef}
+        role="img"
+        aria-label="Trimatė lentyna su grąžintais rinkiniais"
+        className="brick-card sticky top-24 h-[min(78vh,860px)] min-h-[520px] bg-brand-indigo bg-[url(/patterns/brick-outline.svg)] bg-[length:240px_240px]"
+      >
+        {failed && (
+          <p className="absolute inset-0 grid place-items-center p-6 text-center font-bold text-paper">
+            Šiai naršyklei nepavyko paleisti 3D vaizdo.
+          </p>
+        )}
+        {ready && (
+          <>
+            {focused && (
+              <div
+                onClick={(event) => event.stopPropagation()}
+                className="brick-card absolute bottom-16 left-1/2 z-10 flex w-[min(92%,420px)] -translate-x-1/2 flex-col gap-3 bg-paper p-4"
+              >
+                <p className="font-display text-[17px] leading-[1.05] text-ink uppercase">
+                  {focused.title}
+                </p>
+                <p className="label-mono text-ink/60">
+                  {focused.pieces} det.
+                  {focused.minAge ? ` · ${focused.minAge}+` : ""} ·{" "}
+                  {focused.value} Briksių
+                </p>
+                <Button asChild className="rounded-full">
+                  <Link to={`/rinkinys/${focused.slug}`}>
+                    Atidaryti rinkinį
+                  </Link>
+                </Button>
+              </div>
+            )}
+            <p className="label-mono pointer-events-none absolute bottom-4 left-4 z-10 rounded-full border-2 border-ink bg-paper px-3 py-1.5 text-ink tabular-nums">
+              {focused
+                ? "Spausk dar kartą – padėsi atgal"
+                : `Eilutė ${position.row} / ${position.rows}`}
+            </p>
+            {position.row > 1 && (
+              <Button
+                size="icon"
+                variant="outline"
+                aria-label="Atgal į lentynos viršų"
+                className="absolute right-4 bottom-4 z-10 rounded-full border-2 border-ink bg-paper"
+                onClick={scrollToTop}
+              >
+                <ArrowUpIcon />
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
