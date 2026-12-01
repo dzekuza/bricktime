@@ -16,6 +16,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/straipsniai/:slug",
+      "destination": "/index.html"
+    },
+    {
       "source": "/nustatyti-slaptazodi",
       "destination": "/index.html"
     },

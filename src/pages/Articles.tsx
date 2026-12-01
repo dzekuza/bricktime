@@ -3,12 +3,12 @@ import Footer from "@/components/Footer"
 import { Seo } from "@/components/Seo"
 import { ArticleCard } from "@/components/articles/ArticleCard"
 import { useArticles } from "@/hooks/useArticles"
-import { ARTICLES_PATH } from "@/lib/articles"
+import { ARTICLES_PATH, LOAD_ERROR_TEXT } from "@/lib/articles"
 
 const SKELETON_COUNT = 3
 
 export default function Articles() {
-  const { articles, isLoading } = useArticles()
+  const { articles, isLoading, hasError } = useArticles()
 
   return (
     <>
@@ -34,6 +34,8 @@ export default function Articles() {
                   />
                 ))}
               </div>
+            ) : hasError ? (
+              <p className="text-[17px] text-ink/65">{LOAD_ERROR_TEXT}</p>
             ) : articles.length === 0 ? (
               <p className="text-[17px] text-ink/65">
                 Straipsnių dar nėra – užsuk netrukus.

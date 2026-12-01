@@ -215,7 +215,9 @@ async function writePage(template, page) {
   await writeFile(path.join(dir, "index.html"), renderPage(template, page))
 }
 
-async function fetchRows(table, query) {
+// With isStrict, a failed request (not missing credentials) stops the build, so
+// a deploy never replaces existing pages and sitemap entries with an empty set.
+async function fetchRows(table, query, { isStrict = false } = {}) {
   const baseUrl = process.env.VITE_SUPABASE_URL
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY
   if (!baseUrl || !anonKey) {
@@ -229,6 +231,8 @@ async function fetchRows(table, query) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } catch (error) {
+    if (isStrict)
+      throw new Error(`[seo] could not load ${table}: ${error.message}`)
     // A failed fetch must not break the deploy; the SPA still serves these URLs.
     console.warn(`[seo] could not load ${table}: ${error.message}`)
     return []
@@ -330,7 +334,8 @@ async function main() {
 
   const articles = await fetchRows(
     "articles",
-    "select=slug,title,excerpt,meta_title,meta_description,cover_image_url,published_at,updated_at&order=published_at.desc"
+    "select=slug,title,excerpt,meta_title,meta_description,cover_image_url,published_at,updated_at&order=published_at.desc",
+    { isStrict: true }
   )
   for (const article of articles) {
     const description = truncate(
