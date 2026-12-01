@@ -12,7 +12,7 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
   - Meistras €49.99 (up to 4 400 pieces, 300 kreditų, early access)
   - Legenda €79.99 (up to 12 000 pieces, card and comparison table agree since 2026-12-01; 400 kreditų, courier delivery)
   - Also sells merch (/merch) and gift cards (/dovanu-kuponas).
-  - The old "Nano to Mega" tier names in older briefs are out of date (`public/llms.txt` was corrected on 2026-12-01).
+  - The old "Nano to Mega" tier names in older briefs are out of date (`public/llms.txt` uses the current names and, since 2026-12-01, excludes Mystery Box plans from the Briksiai budget).
 - Audience and buyer questions: TODO(Rysard). From the site: adult fans (Icons, Technic, Botanicals sets marked 18+) and families with kids. Buyer questions on /duk (FAQPage schema).
 - Seasonality: Christmas (gift cards, "lego advento kalendorius" 720/mo). TODO(Rysard): launch promos and campaign calendar.
 

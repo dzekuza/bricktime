@@ -1,11 +1,11 @@
 # Brick Time
 
-> Brick Time (bricktime.lt) is a LEGO® set rental subscription in Lithuania. Subscribers pick a plan that gives a monthly Briksiai (points) budget, claim sets from the catalogue whose Briksiai value fits that budget, keep them as long as the subscription is active, and return them to swap for new ones. Site copy is in Lithuanian.
+> Brick Time (bricktime.lt) is a LEGO® set rental subscription in Lithuania. On the regular plans subscribers get a monthly Briksiai (points) budget, claim sets from the catalogue whose Briksiai value fits that budget, keep them as long as the subscription is active, and return them to swap for new ones. Site copy is in Lithuanian.
 
 ## How it works
-- Choose a subscription plan; each plan gives a monthly budget of Briksiai (Brick Time points).
+- Choose a subscription plan. The regular plans (Mėgėjas, Kūrėjas, Meistras, Legenda) give a monthly budget of Briksiai (Brick Time points); the Mystery Box plans have no Briksiai budget and no catalogue choice: the member requests a box and Brick Time picks the set.
 - Plans (monthly): Mystery Box Mėgėjams €19.99, Mėgėjas €24.99, Mystery Box Kūrėjams €29.99, Kūrėjas €34.99, Meistras €49.99, Legenda €79.99 (includes door delivery).
-- Claim several catalogue sets at once as long as their total Briksiai value stays within the budget.
+- On a regular plan, claim several catalogue sets at once as long as their total Briksiai value stays within the budget.
 - Return a set to free up budget and pick another. No fixed return deadline while the subscription is active.
 - Delivery across Lithuania (parcel terminals and courier).
 
