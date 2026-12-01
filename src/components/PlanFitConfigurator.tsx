@@ -55,10 +55,9 @@ export function PlanFitConfigurator({
       .select("id, title, subtitle, image_url, tier, value")
       .contains("allowed_tiers", [planKey])
       .or(`release_date.is.null,release_date.lte.${new Date().toISOString()}`)
+      // Every set the plan can rent, so search finds any of them. The rows are
+      // small; the whole catalog is ~130 sets.
       .order("id", { ascending: false })
-      // NOTE: this is a lightweight preview, not the full catalog — a cap keeps
-      // the payload small. Move to a paginated/searchable fetch if this grows.
-      .limit(60)
       .then(({ data }) => {
         if (data) {
           setProducts(
