@@ -41,14 +41,15 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 
 ## Approved claims and sources
 - Plans, prices, piece limits, credits and delivery type: the live /prenumerata page (above). Delivery: parcel lockers (paštomatas) and courier; nationwide in Lithuania (homepage meta).
-- "Pirmoji Lietuvoje LEGO® rinkinių prenumerata" appears on the live site and Facebook. TODO(Rysard): confirm it is approved for SEO copy.
+- "Pirmoji Lietuvoje LEGO® rinkinių prenumerata" appears on the live site and Facebook. Approved for SEO copy (Rysard, 2026-12-01).
+- Set page ratings are real member ratings (Rysard, 2026-12-01): AggregateRating schema may use them, with the same values shown on the page.
 - Never claim: official LEGO partnership or endorsement, review counts or ratings unless shown on the page, set availability guarantees.
 
 ## Access map
 - GSC: sc-domain:bricktime.lt (connected in OpenSEO, account gvozdrysard@gmail.com, siteFullUser).
 - GA4: properties/548715432 "Bricktime", stream G-6K6MD798Q7 (connected). GTM GTM-K85CBBBC. Since commit c96413d (2026-11-30) GA, GTM and Omnisend load only after cookie consent.
 - OpenSEO project: b62153bf-ac38-4332-bafe-cf011bb7b3bc ("Bricks", LT 2440, lt). seo-audits client slug: `bricktime`. DataForSEO via OpenSEO: yes.
-- Merchant Center: TODO(Rysard) (GA4 shows "Organic Shopping" sessions, so a feed may exist). Bing Webmaster: TODO(Rysard). Hosting logs: Vercel (runtime logs only).
+- Merchant Center: no feed (Rysard, 2026-12-01). The GA4 "Organic Shopping" sessions are not from a Bricktime feed; treat that channel label as misattributed. Bing Webmaster: TODO(Rysard). Hosting logs: Vercel (runtime logs only).
 
 ## Rules and decisions
 - URLs: Lithuanian paths; legacy English paths 301 in `vercel.json` (/archive to /rinkiniai, /drop/:id to /rinkinys/:id, etc.). Set URLs are `/rinkinys/<slug>`.
@@ -56,3 +57,4 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 - Unreleased sets (future `release_date`) are excluded from sitemap and prerender.
 - Catalog filters are client state, not indexable URLs. Keep it that way unless a theme page with search demand is built on purpose.
 - AI bots: robots.txt allows all except /admin; `llms.txt` exists (low priority).
+- Trackers (2026-12-01): OpenSEO rank tracker b677d355 (14 keywords, weekly, mobile, LT) and AI-visibility tracker 14bed4f9 (8 LT prompts, ChatGPT/Gemini/AI Overviews/Perplexity, monthly). OpenSEO brand name is "Brick Time".
