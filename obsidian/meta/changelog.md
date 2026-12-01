@@ -7,6 +7,10 @@ updated: 2026-12-01
 
 Chronological log of notable changes to the project. Newest first.
 
+## 2026-12-01 — admin article body rich text editor
+
+- **Admin:** article body field is a Tiptap WYSIWYG editor with an HTML source tab; stored HTML format unchanged (branch `feat/admin-article-rich-editor`).
+
 ## 2026-12-01 — architecture docs sync (`d62de39` → `bc6d7b6`)
 
 - **Docs:** [[codebase-map]] admin articles writer (`bbed73b`), `articles_slug_format` check and safe-slug guards in `postbuild-seo.mjs` (`bc6d7b6`), Articles rows no longer branch-only (PR #216 `a35429c`); [[deepening-candidates]] #18 (slug rule in three places).
