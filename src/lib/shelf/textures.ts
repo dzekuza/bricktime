@@ -169,7 +169,7 @@ export function drawFilledTag(
   const stats = [
     [String(set.pieces), "DETALIŲ"],
     [set.minAge ? `${set.minAge}+` : "–", "AMŽIUS"],
-    [String(set.value), "BRIKSIŲ"],
+    [set.value == null ? "–" : String(set.value), "BRIKSIŲ"],
   ]
   const cell = (TAG_W - 32) / 3
   ctx.fillStyle = palette.ink

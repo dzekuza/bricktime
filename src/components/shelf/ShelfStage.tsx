@@ -39,6 +39,17 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
   const [failed, setFailed] = useState(false)
   const [position, setPosition] = useState({ row: 1, rows: 2 })
   const [focused, setFocused] = useState<ShelfSet | null>(null)
+  const rowsRef = useRef(2)
+
+  // The scroll distance depends on how many rows the catalog needs and on the
+  // stage height (which follows the viewport), so the track height is
+  // data-driven and set here instead of in a class.
+  const sizeTrack = useCallback(() => {
+    const track = trackRef.current
+    const stage = stageRef.current
+    if (!track || !stage) return
+    track.style.height = `${stage.clientHeight + (rowsRef.current - 1) * SCROLL_PER_ROW}px`
+  }, [])
 
   const syncScroll = useCallback(() => {
     const track = trackRef.current
@@ -84,22 +95,24 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
     const track = trackRef.current
     const stage = stageRef.current
     if (!ready || !track || !stage) return
-    const rows = rowCountFor(Math.max(totalSlots, sets.length))
-    // The scroll distance depends on how many rows the catalog needs, so the
-    // track height is data-driven and set here instead of in a class.
-    track.style.height = `${stage.clientHeight + (rows - 1) * SCROLL_PER_ROW}px`
+    rowsRef.current = rowCountFor(Math.max(totalSlots, sets.length))
+    sizeTrack()
     sceneRef.current?.setData(sets, totalSlots, true)
     syncScroll()
-  }, [ready, sets, totalSlots, syncScroll])
+  }, [ready, sets, totalSlots, sizeTrack, syncScroll])
 
   useEffect(() => {
+    const handleResize = () => {
+      sizeTrack()
+      syncScroll()
+    }
     window.addEventListener("scroll", syncScroll, { passive: true })
-    window.addEventListener("resize", syncScroll)
+    window.addEventListener("resize", handleResize)
     return () => {
       window.removeEventListener("scroll", syncScroll)
-      window.removeEventListener("resize", syncScroll)
+      window.removeEventListener("resize", handleResize)
     }
-  }, [syncScroll])
+  }, [sizeTrack, syncScroll])
 
   const scrollToTop = () => {
     const track = trackRef.current
@@ -112,7 +125,7 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
     <div ref={trackRef} className="relative">
       <div
         ref={stageRef}
-        role="img"
+        role="region"
         aria-label="Trimatė lentyna su grąžintais rinkiniais"
         className="brick-card sticky top-24 h-[min(78vh,860px)] min-h-[520px] bg-brand-indigo bg-[url(/patterns/brick-outline.svg)] bg-[length:240px_240px]"
       >
@@ -133,8 +146,8 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
                 </p>
                 <p className="label-mono text-ink/60">
                   {focused.pieces} det.
-                  {focused.minAge ? ` · ${focused.minAge}+` : ""} ·{" "}
-                  {focused.value} Briksių
+                  {focused.minAge ? ` · ${focused.minAge}+` : ""}
+                  {focused.value != null ? ` · ${focused.value} Briksių` : ""}
                 </p>
                 <Button asChild className="rounded-full">
                   <Link to={`/rinkinys/${focused.slug}`}>
@@ -154,7 +167,11 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
                 variant="outline"
                 aria-label="Atgal į lentynos viršų"
                 className="absolute right-4 bottom-4 z-10 rounded-full border-2 border-ink bg-paper"
-                onClick={scrollToTop}
+                onClick={(event) => {
+                  // Keep the click away from the scene underneath.
+                  event.stopPropagation()
+                  scrollToTop()
+                }}
               >
                 <ArrowUpIcon />
               </Button>
@@ -162,6 +179,14 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
           </>
         )}
       </div>
+      {/* Keyboard and screen-reader route to every set on the shelf. */}
+      <ul className="sr-only" aria-label="Lentynos rinkiniai">
+        {sets.map((set) => (
+          <li key={set.orderId}>
+            <Link to={`/rinkinys/${set.slug}`}>{set.title}</Link>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

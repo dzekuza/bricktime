@@ -48,16 +48,16 @@ export function ShelfSummary({
         </div>
         <dl className="mt-5 grid grid-cols-2 gap-4 border-t-2 border-ink/10 pt-4">
           <div>
+            <dt className="label-mono mb-1.5 text-ink/60">detalių surinkta</dt>
             <dd className="font-display text-3xl leading-none tabular-nums">
               {formatNumber(pieceCount)}
             </dd>
-            <dt className="label-mono mt-1.5 text-ink/60">detalių surinkta</dt>
           </div>
           <div>
+            <dt className="label-mono mb-1.5 text-ink/60">laisvų vietų</dt>
             <dd className="font-display text-3xl leading-none tabular-nums">
               {formatNumber(empty)}
             </dd>
-            <dt className="label-mono mt-1.5 text-ink/60">laisvų vietų</dt>
           </div>
         </dl>
       </div>
@@ -82,10 +82,6 @@ export function ShelfSummary({
           </div>
         </div>
       )}
-
-      <p className="label-mono text-ink/50">
-        Ritink žemyn – lentyna tęsiasi. Paspaudęs rinkinį atversi jo puslapį.
-      </p>
     </div>
   )
 }

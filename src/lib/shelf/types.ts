@@ -6,6 +6,6 @@ export interface ShelfSet {
   image: string | null
   pieces: number
   minAge: number | null
-  value: number
+  value: number | null
   returnedAt: string
 }

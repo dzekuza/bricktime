@@ -109,13 +109,9 @@ async function buildCutout(url: string): Promise<Cutout> {
   if (!ctx) return { source: img, width: img.width, height: img.height }
   ctx.drawImage(img, 0, 0, w, h)
 
-  let pixels: ImageData
-  try {
-    pixels = ctx.getImageData(0, 0, w, h)
-  } catch {
-    // A host without CORS headers taints the canvas; keep the plain photo.
-    return { source: img, width: img.width, height: img.height }
-  }
+  // The image is loaded with CORS, so a host that doesn't allow it fails in
+  // loadImage and the caller falls back to a placeholder box.
+  const pixels = ctx.getImageData(0, 0, w, h)
   const seen = clearBackground(pixels.data, w, h)
   softenEdge(pixels.data, seen, w, h)
   ctx.putImageData(pixels, 0, 0)
@@ -145,7 +141,10 @@ export function loadCutout(url: string): Promise<Cutout> {
   }
   const pending = buildCutout(url)
   cache.set(url, pending)
-  pending.catch(() => cache.delete(url))
+  pending.catch(() => {
+    // An evicted request may have been replaced by a newer one for this URL.
+    if (cache.get(url) === pending) cache.delete(url)
+  })
   if (cache.size > CACHE_LIMIT) {
     const oldest = cache.keys().next().value
     if (oldest !== undefined) cache.delete(oldest)

@@ -112,6 +112,7 @@ export function createShelfScene(
   sun.shadow.camera.bottom = -11
   sun.shadow.camera.near = 1
   sun.shadow.camera.far = 40
+  sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.0004
   scene.add(sun, sun.target)
 

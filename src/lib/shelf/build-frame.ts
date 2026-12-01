@@ -11,7 +11,6 @@ import {
   frameTopY,
 } from "@/lib/shelf/layout"
 import type { ShelfResources } from "@/lib/shelf/resources"
-import { drawSoftShadow } from "@/lib/shelf/textures"
 
 const STUD_PITCH = 0.6
 
@@ -92,12 +91,10 @@ function buildStuds(height: number, centerY: number, res: ShelfResources) {
 }
 
 function buildFloorShadow(floorY: number, res: ShelfResources) {
-  const texture = new THREE.CanvasTexture(drawSoftShadow(res.palette.ink, 0.5))
-  texture.colorSpace = THREE.SRGBColorSpace
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(OUTER_WIDTH + 4, 4.2),
     new THREE.MeshBasicMaterial({
-      map: texture,
+      map: res.shadowTexture,
       transparent: true,
       depthWrite: false,
     })

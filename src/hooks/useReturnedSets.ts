@@ -8,14 +8,17 @@ interface ReturnedSetsState {
   error: boolean
 }
 
+interface LoadedState extends ReturnedSetsState {
+  forUser: string
+}
+
+// One shared array so callers get a stable identity while nothing is loaded.
+const NO_SETS: ShelfSet[] = []
+
 // Every set the member has sent back, newest first. A set returned twice
 // appears twice, once per rental.
 export function useReturnedSets(userId: string | undefined): ReturnedSetsState {
-  const [state, setState] = useState<ReturnedSetsState>({
-    sets: [],
-    loading: true,
-    error: false,
-  })
+  const [loaded, setLoaded] = useState<LoadedState | null>(null)
 
   useEffect(() => {
     if (!userId) return
@@ -30,15 +33,15 @@ export function useReturnedSets(userId: string | undefined): ReturnedSetsState {
         .not("product_id", "is", null)
         .order("returned_at", { ascending: false, nullsFirst: false })
 
-      if (error || !orders) return { sets: [], error: true }
+      if (error || !orders) return { sets: NO_SETS, error: true }
       const productIds = [...new Set(orders.map((o) => o.product_id as number))]
-      if (productIds.length === 0) return { sets: [], error: false }
+      if (productIds.length === 0) return { sets: NO_SETS, error: false }
 
       const { data: products, error: productError } = await supabase
         .from("products")
         .select("id, slug, title, image_url, bricks, min_age, value")
         .in("id", productIds)
-      if (productError || !products) return { sets: [], error: true }
+      if (productError || !products) return { sets: NO_SETS, error: true }
 
       const byId = new Map(products.map((p) => [p.id, p]))
       const sets: ShelfSet[] = orders.flatMap((order) => {
@@ -53,7 +56,8 @@ export function useReturnedSets(userId: string | undefined): ReturnedSetsState {
             image: product.image_url,
             pieces: product.bricks,
             minAge: product.min_age,
-            value: Number(product.value),
+            // Unknown stays unknown instead of reading as a free set.
+            value: product.value == null ? null : Number(product.value),
             returnedAt: order.returned_at ?? order.updated_at,
           },
         ]
@@ -62,12 +66,15 @@ export function useReturnedSets(userId: string | undefined): ReturnedSetsState {
     }
 
     load(userId).then((result) => {
-      if (!cancelled) setState({ ...result, loading: false })
+      if (!cancelled) setLoaded({ ...result, loading: false, forUser: userId })
     })
     return () => {
       cancelled = true
     }
   }, [userId])
 
-  return userId ? state : { sets: [], loading: false, error: false }
+  if (!userId) return { sets: NO_SETS, loading: false, error: false }
+  // Another member's result must never show while this one is still loading.
+  if (loaded?.forUser === userId) return loaded
+  return { sets: NO_SETS, loading: true, error: false }
 }

@@ -17,12 +17,13 @@ export default function Shelf() {
   const { sets, loading, error } = useReturnedSets(user?.id)
   const catalogSize = useCatalogSize()
 
-  const totalSlots = Math.max(catalogSize, sets.length, MIN_SLOTS)
+  const totalSlots = Math.max(catalogSize ?? 0, sets.length, MIN_SLOTS)
   const pieceCount = useMemo(
     () => sets.reduce((sum, set) => sum + set.pieces, 0),
     [sets]
   )
-  const waiting = authLoading || (user !== null && loading)
+  const waiting =
+    authLoading || catalogSize === null || (user !== null && loading)
 
   return (
     <>
@@ -60,11 +61,14 @@ export default function Shelf() {
                 </Button>
               </div>
             ) : (
-              <ShelfSummary
-                setCount={sets.length}
-                totalSlots={totalSlots}
-                pieceCount={pieceCount}
-              />
+              !waiting &&
+              !error && (
+                <ShelfSummary
+                  setCount={sets.length}
+                  totalSlots={totalSlots}
+                  pieceCount={pieceCount}
+                />
+              )
             )}
             {error && (
               <p

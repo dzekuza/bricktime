@@ -39,8 +39,15 @@ let manifestPromise: Promise<Manifest> | null = null
 
 function loadManifest() {
   manifestPromise ??= fetch("/shelf/boxes/manifest.json")
-    .then((response) => (response.ok ? response.json() : {}))
-    .catch(() => ({}))
+    .then((response) => {
+      if (!response.ok) throw new Error("manifest not found")
+      return response.json() as Promise<Manifest>
+    })
+    .catch(() => {
+      // Don't remember the failure: the next box may find the file.
+      manifestPromise = null
+      return {} as Manifest
+    })
   return manifestPromise
 }
 
@@ -52,6 +59,9 @@ function loadImage(url: string): Promise<HTMLImageElement> {
     img.src = url
   })
 }
+
+// Rows are rebuilt as the page scrolls, so read each photo's colour only once.
+const colorCache = new Map<string, string>()
 
 // Weighted average of the saturated pixels: the colour the box reads as.
 function vividColor(cutout: Cutout) {
@@ -84,26 +94,35 @@ export async function loadBoxSpec(set: ShelfSet): Promise<BoxSpec> {
   if (!set.image) throw new Error("no image")
   const entry = (await loadManifest())[set.image]
   if (entry) {
-    const [front, left, top, back] = await Promise.all([
-      loadImage(entry.front),
-      loadImage(entry.left),
-      entry.top ? loadImage(entry.top) : Promise.resolve(null),
-      entry.back ? loadImage(entry.back) : Promise.resolve(null),
-    ])
-    return {
-      aspect: entry.width,
-      depthRatio: entry.depth,
-      color: entry.color,
-      faces: { front, left, top, back },
-      cutout: null,
+    try {
+      const [front, left, top, back] = await Promise.all([
+        loadImage(entry.front),
+        loadImage(entry.left),
+        entry.top ? loadImage(entry.top) : Promise.resolve(null),
+        entry.back ? loadImage(entry.back) : Promise.resolve(null),
+      ])
+      return {
+        aspect: entry.width,
+        depthRatio: entry.depth,
+        color: entry.color,
+        faces: { front, left, top, back },
+        cutout: null,
+      }
+    } catch {
+      // A missing face image shouldn't cost the box its photo: use the cut-out.
     }
   }
   const cutout = await loadCutout(set.image)
   const aspect = cutout.width / cutout.height
+  let color = colorCache.get(set.image)
+  if (color === undefined) {
+    color = vividColor(cutout)
+    colorCache.set(set.image, color)
+  }
   return {
     aspect,
     depthRatio: Math.min(0.5, Math.max(0.3, aspect * 0.28)),
-    color: vividColor(cutout),
+    color,
     faces: null,
     cutout,
   }
