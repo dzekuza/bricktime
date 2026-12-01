@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom"
-import { TrophyIcon } from "lucide-react"
+import { RiTrophyLine } from "@remixicon/react"
 
 import { AchievementsPanel } from "@/components/rewards/AchievementsPanel"
 import { ChallengesPanel } from "@/components/rewards/ChallengesPanel"
@@ -24,8 +24,8 @@ export function Rewards() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-2">
-        <TrophyIcon className="size-5" />
-        <h1 className="text-2xl font-semibold tracking-tight">Rewards</h1>
+        <RiTrophyLine className="size-5" aria-hidden="true" />
+        <h1 className="text-title-1-semibold">Rewards</h1>
       </div>
 
       <Tabs

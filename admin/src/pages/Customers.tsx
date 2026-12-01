@@ -194,6 +194,7 @@ export function Customers() {
     }
     const sub = items.find((s) => s.id === row.subscriberId)
     if (sub) openProfile(sub)
+    else toast.error("Subscribers are still loading. Try again in a moment.")
   }
 
   const filtered = useMemo(

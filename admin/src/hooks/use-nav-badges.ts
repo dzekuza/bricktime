@@ -21,10 +21,16 @@ const KIND_ROUTES: Record<NotificationKind, string[]> = {
 
 const BADGE_ROUTES = [...new Set(Object.values(KIND_ROUTES).flat())]
 
+/** Pages reached from a notification that count as visiting a sidebar route. */
+const ROUTE_ALIASES: Record<string, string> = { "/gift-cards": "/sales" }
+
 function readSeen(): Record<string, string> {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored) return JSON.parse(stored) as Record<string, string>
+    const parsed: unknown = stored ? JSON.parse(stored) : null
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, string>
+    }
   } catch {
     // Storage can be blocked or hold junk; start from the first-visit window.
   }
@@ -38,7 +44,10 @@ function readSeen(): Record<string, string> {
 export function useNavBadges(pathname: string) {
   const { items } = useAdminNotifications()
   const [seen, setSeen] = useState(readSeen)
-  const activeRoute = BADGE_ROUTES.find((r) => pathname.startsWith(r)) ?? null
+  const aliasKey = Object.keys(ROUTE_ALIASES).find((r) => pathname.startsWith(r))
+  const activeRoute =
+    BADGE_ROUTES.find((r) => pathname.startsWith(r)) ??
+    (aliasKey ? ROUTE_ALIASES[aliasKey] : null)
 
   // Re-runs on every refresh so items arriving while the page is open count as seen too.
   useEffect(() => {

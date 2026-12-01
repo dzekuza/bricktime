@@ -63,6 +63,7 @@ export function Orders() {
   const tabParam = params.get('tab')
   const activeTab = tabParam === 'merch' || tabParam === 'missing-parts' ? tabParam : 'rentals'
   const [missingByOrder, setMissingByOrder] = useState<Record<string, number>>({})
+  const missingRequestId = useRef(0)
   const pendingMissingTotal = Object.values(missingByOrder).reduce((sum, n) => sum + n, 0)
   // The table columns are memoised, so their status handler reads the latest orders through a ref.
   const itemsRef = useRef(items)
@@ -150,10 +151,13 @@ export function Orders() {
   // Re-read when the tab changes: resolving a request in the Missing parts tab
   // must clear its badge in the rentals table.
   const loadMissing = useCallback(async () => {
-    const { data } = await supabase
+    const requestId = ++missingRequestId.current
+    const { data, error } = await supabase
       .from('missing_part_requests')
       .select('order_id')
       .eq('status', 'pending')
+    // A failed read keeps the previous counts, and an older response never overwrites a newer one.
+    if (error || requestId !== missingRequestId.current) return
     const counts: Record<string, number> = {}
     for (const r of data ?? []) counts[r.order_id] = (counts[r.order_id] ?? 0) + 1
     setMissingByOrder(counts)
@@ -344,7 +348,7 @@ export function Orders() {
       cell: ({ row }) => {
         const count = missingByOrder[row.original.id] ?? 0
         return count > 0 ? (
-          <Badge className="bg-amber-100 text-amber-800">{count} pending</Badge>
+          <Badge variant="secondary">{count} pending</Badge>
         ) : null
       },
       size: 120,
@@ -431,7 +435,7 @@ export function Orders() {
           <TabsTrigger value="missing-parts">
             Missing parts
             {pendingMissingTotal > 0 && (
-              <Badge variant="secondary" className="ml-1.5">{pendingMissingTotal}</Badge>
+              <Badge variant="secondary" className="ms-1.5">{pendingMissingTotal}</Badge>
             )}
           </TabsTrigger>
         </TabsList>

@@ -237,7 +237,7 @@ export function Analytics() {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="flex min-w-0">
           {loading ? (
-            <Skeleton className="h-[384px] w-full rounded-2xl" />
+            <Skeleton className="h-[460px] w-full rounded-2xl" />
           ) : data?.ga ? (
             <>
               <ChartDataTable
@@ -252,6 +252,8 @@ export function Analytics() {
               <AreaChartCard
                 title="Srautas"
                 variant="overlap"
+                tiles
+                className="h-[460px]"
                 periods={[
                   {
                     id: days,
@@ -278,7 +280,7 @@ export function Analytics() {
 
         <div className="flex min-w-0">
           {loading ? (
-            <Skeleton className="h-[384px] w-full rounded-2xl" />
+            <Skeleton className="h-[460px] w-full rounded-2xl" />
           ) : data?.gsc ? (
             <>
               <ChartDataTable
@@ -294,7 +296,8 @@ export function Analytics() {
                 title="Paieška"
                 barLabel="Paspaudimai"
                 lineLabel="Rodymai"
-                className="h-[384px]"
+                tiles
+                className="h-[460px]"
                 periods={[
                   {
                     id: days,

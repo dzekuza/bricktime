@@ -4,8 +4,11 @@
 create or replace view public.customers_overview
 with (security_invoker = true) as
 with subs as (
-  select id as subscriber_id, lower(email) as email, name, plan, status, joined_at
+  -- One subscriber per normalized email, so a case-variant duplicate cannot repeat a customer.
+  select distinct on (lower(email))
+    id as subscriber_id, lower(email) as email, name, plan, status, joined_at
   from public.subscribers
+  order by lower(email), joined_at desc
 ),
 merch as (
   select
@@ -35,7 +38,7 @@ rentals as (
   group by 1
 ),
 paid as (
-  select subscriber_id, sum(amount_paid_cents) as paid_cents
+  select subscriber_id, sum(amount_paid_cents) as paid_cents, max(paid_at) as last_at
   from public.subscription_invoices
   group by 1
 ),
@@ -61,7 +64,7 @@ select
     + round(coalesce(m.merch_amount, 0) * 100)
     + coalesce(c.gift_cents, 0)
   )::bigint as total_spent_cents,
-  greatest(s.joined_at, r.last_at, m.last_at, c.last_at) as last_activity
+  greatest(s.joined_at, r.last_at, m.last_at, c.last_at, p.last_at) as last_activity
 from keys k
 left join subs s on s.email = k.email
 left join merch m on m.email = k.email

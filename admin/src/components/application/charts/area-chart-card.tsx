@@ -219,7 +219,8 @@ export function AreaChartCard({
               value: point
                 ? formatCount(valueOf(point, s.key))
                 : formatCompact(total),
-              delta: point
+              // Overlapping series are not parts of one whole, so no share.
+              delta: point || variant === "overlap"
                 ? undefined
                 : {
                     label: `${Math.round((total / Math.max(grand, 1)) * 100)}%`,

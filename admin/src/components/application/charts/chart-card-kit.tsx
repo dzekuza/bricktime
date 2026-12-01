@@ -131,14 +131,14 @@ export function ChartLegend({
   className?: string
 }) {
   return (
-    <dl
+    <ul
       className={cx(
         "flex flex-wrap items-center gap-x-4 gap-y-1 text-body-2-medium text-text-secondary",
         className
       )}
     >
       {items.map((item) => (
-        <div
+        <li
           key={item.key}
           className={cx(
             "flex items-center gap-1.5 transition-opacity duration-150",
@@ -150,7 +150,7 @@ export function ChartLegend({
             className="size-2 shrink-0 rounded-full"
             style={{ background: item.color }}
           />
-          <dt>
+          <span>
             {onHover ? (
               <button
                 type="button"
@@ -166,10 +166,10 @@ export function ChartLegend({
             ) : (
               item.label
             )}
-          </dt>
-        </div>
+          </span>
+        </li>
       ))}
-    </dl>
+    </ul>
   )
 }
 

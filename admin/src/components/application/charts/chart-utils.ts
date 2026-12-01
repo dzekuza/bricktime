@@ -10,7 +10,7 @@ export type ChartPeriod<T> = { id: string; label: string; data: T }
 /* ---------- formatting ---------- */
 
 export const formatCount = (value: number) =>
-  Math.round(value).toLocaleString("en-US")
+  Math.round(value).toLocaleString("lt-LT")
 
 export const formatCompact = (value: number) =>
   Math.abs(value) >= 1_000_000

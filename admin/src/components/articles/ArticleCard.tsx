@@ -27,44 +27,45 @@ export function ArticleCard({
   const isPublished = article.status === "published"
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <button
-        type="button"
-        onClick={() => onEdit(article)}
-        aria-label={`Edit ${article.title}`}
-        className="flex flex-1 cursor-pointer flex-col text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <div className="relative aspect-video w-full bg-muted">
-          {article.cover_image_url ? (
-            <img
-              src={article.cover_image_url}
-              alt=""
-              loading="lazy"
-              className="size-full object-cover"
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center text-muted-foreground">
-              <NewspaperIcon className="size-8" aria-hidden="true" />
-            </div>
-          )}
-          <div className="absolute top-3 left-3">
-            {isPublished ? (
-              <Badge>Published</Badge>
-            ) : (
-              <Badge variant="secondary">Draft</Badge>
-            )}
+    <Card className="relative gap-0 overflow-hidden py-0">
+      <div className="relative aspect-video w-full bg-muted">
+        {article.cover_image_url ? (
+          <img
+            src={article.cover_image_url}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center text-muted-foreground">
+            <NewspaperIcon className="size-8" aria-hidden="true" />
           </div>
+        )}
+        <div className="absolute start-3 top-3">
+          {isPublished ? (
+            <Badge>Published</Badge>
+          ) : (
+            <Badge variant="secondary">Draft</Badge>
+          )}
         </div>
-        <div className="flex flex-1 flex-col gap-2 p-4">
-          <h3 className="line-clamp-2 text-base leading-snug font-semibold">
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4 text-start">
+        <h3 className="line-clamp-2 text-base leading-snug font-semibold">
+          {/* The button's ::after stretches over the whole card, so a click
+              anywhere outside the footer actions opens the editor. */}
+          <button
+            type="button"
+            onClick={() => onEdit(article)}
+            className="cursor-pointer text-start outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          >
             {article.title}
-          </h3>
-          <p className="line-clamp-3 text-sm text-muted-foreground">
-            {article.excerpt}
-          </p>
-        </div>
-      </button>
-      <div className="flex items-center justify-between gap-2 border-t px-4 py-2">
+          </button>
+        </h3>
+        <p className="line-clamp-3 text-sm text-muted-foreground">
+          {article.excerpt}
+        </p>
+      </div>
+      <div className="relative z-10 flex items-center justify-between gap-2 border-t px-4 py-2">
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-xs text-muted-foreground">
             /straipsniai/{article.slug}

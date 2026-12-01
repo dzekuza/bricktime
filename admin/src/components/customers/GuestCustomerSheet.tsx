@@ -28,6 +28,7 @@ interface GuestPurchases {
     code: string
     amount_cents: number
     status: string
+    expires_at: string
     created_at: string
   }[]
 }
@@ -46,10 +47,12 @@ function escapeLike(value: string) {
 
 // Same wording as the Gift Cards page; the database writes "used", and
 // "redeemed" is kept for older rows.
-function giftCardStatusLabel(status: string) {
+function giftCardStatusLabel(status: string, expiresAt: string) {
   if (status === "used" || status === "redeemed") return "Išnaudota"
-  if (status === "pending") return "Neapmokėta"
-  return status
+  if (status === "expired" || new Date(expiresAt) < new Date()) {
+    return "Pasibaigusi"
+  }
+  return "Aktyvi"
 }
 
 export function GuestCustomerSheet({
@@ -76,8 +79,10 @@ export function GuestCustomerSheet({
         .order("created_at", { ascending: false }),
       supabase
         .from("gift_cards")
-        .select("id, code, amount_cents, status, created_at")
+        .select("id, code, amount_cents, status, expires_at, created_at")
         .ilike("buyer_email", pattern)
+        // A pending card was never paid for, so it is not a purchase.
+        .neq("status", "pending")
         .order("created_at", { ascending: false }),
     ]).then(([merch, cards]) => {
       if (isCancelled) return
@@ -167,7 +172,7 @@ export function GuestCustomerSheet({
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge variant="secondary">
-                            {giftCardStatusLabel(g.status)}
+                            {giftCardStatusLabel(g.status, g.expires_at)}
                           </Badge>
                           <span className="text-sm tabular-nums">
                             {formatEuro(g.amount_cents / 100)}

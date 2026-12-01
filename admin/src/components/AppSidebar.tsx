@@ -155,6 +155,13 @@ export function AppSidebar() {
                           </span>
                         </SidebarMenuBadge>
                       )}
+                      {!isActive(item.to) && (badges[item.to] ?? 0) > 0 && (
+                        // The count badge is hidden when the sidebar is icon-only.
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute end-1 top-1 hidden size-2 rounded-full bg-primary group-data-[collapsible=icon]:block"
+                        />
+                      )}
                     </SidebarMenuItem>
                   ))}
                 </SidebarMenu>
