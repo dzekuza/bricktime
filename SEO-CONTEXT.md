@@ -10,7 +10,7 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
   - Mystery Box Kūrėjams €29.99 (up to 2 000 pieces)
   - Kūrėjas €34.99 (up to 2 000 pieces, 200 kreditų, marked "Populiariausias")
   - Meistras €49.99 (up to 4 400 pieces, 300 kreditų, early access)
-  - Legenda €79.99 (up to 11 000 pieces on the card, 12 000 in the comparison table: TODO(Rysard) which is right; 400 kreditų, courier delivery)
+  - Legenda €79.99 (up to 12 000 pieces, card and comparison table agree since 2026-12-01; 400 kreditų, courier delivery)
   - Also sells merch (/merch) and gift cards (/dovanu-kuponas).
   - The old "Nano to Mega" tier names in `public/llms.txt` and older briefs are out of date.
 - Audience and buyer questions: TODO(Rysard). From the site: adult fans (Icons, Technic, Botanicals sets marked 18+) and families with kids. Buyer questions on /duk (FAQPage schema).
