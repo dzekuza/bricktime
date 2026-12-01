@@ -1,16 +1,17 @@
 # Brick Time
 
-> Brick Time (bricktime.lt) is a LEGO® set rental subscription in Lithuania. Subscribers pick a plan (Nano to Mega) that gives a monthly Briksiai (points) budget, claim sets from the catalogue whose Briksiai value fits that budget, keep them as long as the subscription is active, and return them to swap for new ones. Site copy is in Lithuanian.
+> Brick Time (bricktime.lt) is a LEGO® set rental subscription in Lithuania. On the regular plans subscribers get a monthly Briksiai (points) budget, claim sets from the catalogue whose Briksiai value fits that budget, keep them as long as the subscription is active, and return them to swap for new ones. Site copy is in Lithuanian.
 
 ## How it works
-- Choose a subscription tier; each tier gives a monthly budget of Briksiai (Brick Time points).
-- Claim several catalogue sets at once as long as their total Briksiai value stays within the budget.
+- Choose a subscription plan. The regular plans (Mėgėjas, Kūrėjas, Meistras, Legenda) give a monthly budget of Briksiai (Brick Time points); the Mystery Box plans have no Briksiai budget and no catalogue choice: the member requests a box and Brick Time picks the set.
+- Plans (monthly): Mystery Box Mėgėjams €19.99, Mėgėjas €24.99, Mystery Box Kūrėjams €29.99, Kūrėjas €34.99, Meistras €49.99, Legenda €79.99 (includes door delivery).
+- On a regular plan, claim several catalogue sets at once as long as their total Briksiai value stays within the budget.
 - Return a set to free up budget and pick another. No fixed return deadline while the subscription is active.
 - Delivery across Lithuania (parcel terminals and courier).
 
 ## Key pages
 - [Katalogas / Catalogue](https://www.bricktime.lt/rinkiniai): all rentable LEGO® sets, filterable by plan and age.
-- [Prenumeratos planai / Plans](https://www.bricktime.lt/prenumerata): tiers and their monthly Briksiai (points) budgets.
+- [Prenumeratos planai / Plans](https://www.bricktime.lt/prenumerata): plans, prices and their monthly Briksiai (points) budgets.
 - [D.U.K. / FAQ](https://www.bricktime.lt/duk): answers on billing, sets, returns and pausing.
 - [Pristatymas / Shipping](https://www.bricktime.lt/pristatymas)
 - [Grąžinimai / Returns](https://www.bricktime.lt/grazinimai)
