@@ -160,7 +160,9 @@ export function Articles() {
           <NewspaperIcon className="size-5" />
           <h1 className="text-2xl font-semibold tracking-tight">Articles</h1>
         </div>
-        <Button onClick={openCreate}>
+        {/* Disabled until the list loads, so a late initial response can't
+            drop an article created before it arrived. */}
+        <Button onClick={openCreate} disabled={isLoading}>
           <PlusIcon className="size-4" />
           New article
         </Button>

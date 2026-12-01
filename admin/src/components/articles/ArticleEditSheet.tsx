@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Loader2Icon } from "lucide-react"
 
 import { MediaDropzone } from "@/components/content/MediaDropzone"
@@ -78,16 +78,46 @@ export function ArticleEditSheet({
 }: ArticleEditSheetProps) {
   const [form, setForm] = useState<ArticleForm>(EMPTY_FORM)
   const [isSaving, setIsSaving] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+  // Bumped whenever the sheet opens, closes or switches article, and by every
+  // new cover upload: a finishing upload only lands if it is still the latest
+  // one for the same editor session.
+  const uploadTokenRef = useRef(0)
 
   useEffect(() => {
+    uploadTokenRef.current += 1
+    setIsUploading(false)
     if (open) setForm(article ? toForm(article) : EMPTY_FORM)
   }, [open, article])
+
+  // While saving, the sheet cannot close: the request would still change the
+  // article after the editor thinks it was cancelled.
+  function handleOpenChange(next: boolean) {
+    if (isSaving) return
+    onOpenChange(next)
+  }
+
+  async function handleCoverUpload(file: File) {
+    const token = ++uploadTokenRef.current
+    setIsUploading(true)
+    try {
+      const url = await uploadToStorage(file)
+      if (token === uploadTokenRef.current) set("cover_image_url", url)
+    } catch {
+      if (token === uploadTokenRef.current) {
+        toast.error("Could not upload the image. Try again.")
+      }
+    } finally {
+      if (token === uploadTokenRef.current) setIsUploading(false)
+    }
+  }
 
   function set<K extends keyof ArticleForm>(key: K, value: ArticleForm[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
   async function handleSave() {
+    if (isUploading) return
     if (!form.title.trim()) {
       toast.error("Add a title first.")
       return
@@ -132,7 +162,7 @@ export function ArticleEditSheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent className="flex flex-col gap-0 overflow-y-auto sm:max-w-2xl">
         <SheetHeader className="pb-4">
           <SheetTitle>{article ? "Edit article" : "New article"}</SheetTitle>
@@ -142,7 +172,10 @@ export function ArticleEditSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col gap-5 px-6 pb-6">
+        <fieldset
+          disabled={isSaving}
+          className="flex min-w-0 flex-col gap-5 border-0 px-6 pb-6"
+        >
           <div className="flex items-center justify-between rounded-lg border px-4 py-3">
             <div className="flex flex-col">
               <Label htmlFor="article-published">Published</Label>
@@ -204,10 +237,12 @@ export function ArticleEditSheet({
               acceptPrefix="image/"
               placeholder="Drop an image here or click to upload"
               aspectClassName="aspect-[16/9]"
-              onUpload={async (file) =>
-                set("cover_image_url", await uploadToStorage(file))
-              }
-              onRemove={() => set("cover_image_url", null)}
+              onUpload={handleCoverUpload}
+              onRemove={() => {
+                uploadTokenRef.current += 1
+                setIsUploading(false)
+                set("cover_image_url", null)
+              }}
               renderPreview={(url) => (
                 <img src={url} alt="" className="h-full w-full object-cover" />
               )}
@@ -264,15 +299,25 @@ export function ArticleEditSheet({
               {form.meta_description.length}/160 characters
             </span>
           </div>
-        </div>
+        </fieldset>
 
         <SheetFooter className="mt-auto border-t px-6 py-4">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            disabled={isSaving}
+            onClick={() => handleOpenChange(false)}
+          >
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={isSaving}>
-            {isSaving && <Loader2Icon className="size-4 animate-spin" />}
-            {form.status === "published" ? "Save & publish" : "Save draft"}
+          <Button onClick={handleSave} disabled={isSaving || isUploading}>
+            {(isSaving || isUploading) && (
+              <Loader2Icon className="size-4 animate-spin" />
+            )}
+            {isUploading
+              ? "Uploading cover…"
+              : form.status === "published"
+                ? "Save & publish"
+                : "Save draft"}
           </Button>
         </SheetFooter>
       </SheetContent>
