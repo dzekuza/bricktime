@@ -231,6 +231,48 @@ body,
     }
   }
 
+  /* Article body: HTML from the articles table, sanitized before render */
+  .article-body {
+    @apply text-[17px] leading-[1.75] text-ink/80;
+    & > * + * {
+      @apply mt-5;
+    }
+    & h2 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(24px, 2.8vw, 40px);
+      @apply mt-12 leading-tight text-ink;
+    }
+    & h3 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(18px, 2vw, 28px);
+      @apply mt-8 leading-tight text-ink;
+    }
+    & a {
+      @apply font-bold text-ink underline decoration-brand-orange decoration-2 underline-offset-4;
+    }
+    & strong,
+    & b {
+      @apply font-bold text-ink;
+    }
+    & ul {
+      @apply list-disc pl-6;
+    }
+    & ol {
+      @apply list-decimal pl-6;
+    }
+    & li + li {
+      @apply mt-2;
+    }
+    & blockquote {
+      @apply border-l-4 border-brand-yellow pl-5 italic;
+    }
+    & img {
+      @apply w-full rounded-2xl border-2 border-ink;
+    }
+  }
+
   /* Display heading base — font + case + tight leading + tracking */
   .heading-display {
     font-family: var(--font-display);
