@@ -211,6 +211,10 @@ function renderPage(template, page) {
 
 async function writePage(template, page) {
   const dir = path.join(DIST, page.urlPath)
+  // Slugs come from the database; never write outside dist/ whatever they hold.
+  if (!dir.startsWith(DIST + path.sep)) {
+    throw new Error(`[seo] refusing to write outside dist: ${page.urlPath}`)
+  }
   await mkdir(dir, { recursive: true })
   await writeFile(path.join(dir, "index.html"), renderPage(template, page))
 }
@@ -337,7 +341,15 @@ async function main() {
     "select=slug,title,excerpt,meta_title,meta_description,cover_image_url,published_at,updated_at&order=published_at.desc",
     { isStrict: true }
   )
-  for (const article of articles) {
+  // Mirrors the articles_slug_format constraint; a slug like "../rinkiniai"
+  // would otherwise overwrite another page's prerender.
+  const safeArticles = articles.filter((article) => {
+    const isSafe = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(article.slug)
+    if (!isSafe)
+      console.warn(`[seo] skipping article with unsafe slug: ${article.slug}`)
+    return isSafe
+  })
+  for (const article of safeArticles) {
     const description = truncate(
       article.meta_description ||
         article.excerpt ||
@@ -378,7 +390,7 @@ async function main() {
     })),
     ...products.map((p) => ({ loc: `/rinkinys/${p.slug}`, priority: "0.7" })),
     ...merch.map((m) => ({ loc: `/merch/${m.slug}`, priority: "0.4" })),
-    ...articles.map((a) => ({
+    ...safeArticles.map((a) => ({
       loc: `/straipsniai/${a.slug}`,
       priority: "0.6",
     })),
@@ -409,7 +421,7 @@ async function main() {
   )
 
   console.log(
-    `[seo] wrote ${STATIC_ROUTES.length} static, ${products.length} product, ${merch.length} merch, ${articles.length} article pages + sitemap + 404`
+    `[seo] wrote ${STATIC_ROUTES.length} static, ${products.length} product, ${merch.length} merch, ${safeArticles.length} article pages + sitemap + 404`
   )
 }
 

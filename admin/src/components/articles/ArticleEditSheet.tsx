@@ -21,6 +21,7 @@ import { supabase } from "@/lib/supabase"
 import { toast } from "@/lib/toast"
 import { uploadToStorage } from "@/lib/upload-to-storage"
 import {
+  SLUG_PATTERN,
   UNIQUE_VIOLATION,
   type Article,
   type ArticleStatus,
@@ -91,11 +92,18 @@ export function ArticleEditSheet({
       toast.error("Add a title first.")
       return
     }
+    const slug = form.slug.trim()
+    if (slug && !SLUG_PATTERN.test(slug)) {
+      toast.error(
+        "URL slug: use lowercase letters, numbers and single hyphens only."
+      )
+      return
+    }
     setIsSaving(true)
     // An empty slug lets the database build one from the title.
     const payload = {
       title: form.title.trim(),
-      slug: form.slug.trim(),
+      slug,
       excerpt: form.excerpt.trim(),
       body: form.body,
       cover_image_url: form.cover_image_url,
