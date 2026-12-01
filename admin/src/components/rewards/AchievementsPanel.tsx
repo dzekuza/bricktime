@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { TableSection } from "@/components/TableSection"
 import { toast } from "@/lib/toast"
-import { PlusIcon, PencilIcon, Trash2Icon, TrophyIcon } from "lucide-react"
+import { PlusIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
@@ -113,7 +113,7 @@ function slugify(label: string): string {
     .replace(/^_+|_+$/g, "")
 }
 
-export function Achievements() {
+export function AchievementsPanel() {
   const [items, setItems] = useState<Achievement[]>([])
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -288,11 +288,7 @@ export function Achievements() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <TrophyIcon className="size-5" />
-          <h1 className="text-2xl font-semibold tracking-tight">Rewards</h1>
-        </div>
+      <div className="flex items-center justify-end">
         <Button onClick={openCreate}>
           <PlusIcon className="size-4" />
           New Achievement

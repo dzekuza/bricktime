@@ -14,7 +14,6 @@ import {
   LineChartIcon,
   TrophyIcon,
   MessageSquareIcon,
-  FlagIcon,
   AwardIcon,
   NewspaperIcon,
 } from "lucide-react"
@@ -75,7 +74,6 @@ const navGroups = [
     items: [
       { label: "Rewards", to: "/achievements", icon: TrophyIcon },
       { label: "Points", to: "/points", icon: AwardIcon },
-      { label: "Challenges", to: "/challenges", icon: FlagIcon },
       { label: "Community", to: "/community", icon: MessageSquareIcon },
     ],
   },

@@ -5,7 +5,6 @@ import {
   PlusIcon,
   PencilIcon,
   Trash2Icon,
-  FlagIcon,
   UsersIcon,
   UploadIcon,
   XIcon,
@@ -125,7 +124,7 @@ function challengeToForm(c: Challenge): ChallengeForm {
   }
 }
 
-export function Challenges() {
+export function ChallengesPanel() {
   const [items, setItems] = useState<Challenge[]>([])
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -467,11 +466,7 @@ export function Challenges() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <FlagIcon className="size-5" />
-          <h1 className="text-2xl font-semibold tracking-tight">Challenges</h1>
-        </div>
+      <div className="flex items-center justify-end">
         <Button onClick={openCreate}>
           <PlusIcon className="size-4" />
           New Challenge

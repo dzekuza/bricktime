@@ -14,7 +14,6 @@ export const ROUTE_TITLES: Record<string, string> = {
   "/subscribers": "Customers",
   "/achievements": "Rewards",
   "/points": "Points",
-  "/challenges": "Challenges",
   "/community": "Community",
   "/settings": "Settings",
 }
