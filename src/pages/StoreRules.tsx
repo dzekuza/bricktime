@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav"
 import Footer from "@/components/Footer"
+import { LegalParagraph } from "@/components/LegalParagraph"
 import { Seo } from "@/components/Seo"
 import { useLegalPage } from "@/hooks/useLegalPage"
 
@@ -104,12 +105,7 @@ export default function StoreRules() {
 
                 <div id={section.id} className="mt-5 space-y-4">
                   {section.body.map((paragraph) => (
-                    <p
-                      key={paragraph}
-                      className="text-[15px] leading-7 text-ink/74 md:text-[16px]"
-                    >
-                      {paragraph}
-                    </p>
+                    <LegalParagraph key={paragraph} text={paragraph} />
                   ))}
 
                   {section.bullets && (
