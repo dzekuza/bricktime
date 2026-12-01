@@ -21,6 +21,7 @@ import { supabase } from "@/lib/supabase"
 import { toast } from "@/lib/toast"
 import { uploadToStorage } from "@/lib/upload-to-storage"
 import {
+  removeCoverFromStorage,
   SLUG_PATTERN,
   UNIQUE_VIOLATION,
   type Article,
@@ -157,6 +158,9 @@ export function ArticleEditSheet({
     toast.success(
       form.status === "published" ? "Article published." : "Draft saved."
     )
+    if (article?.cover_image_url !== data.cover_image_url) {
+      void removeCoverFromStorage(article?.cover_image_url ?? null)
+    }
     onSaved(data)
     onOpenChange(false)
   }

@@ -210,8 +210,14 @@ function renderPage(template, page) {
 }
 
 async function writePage(template, page) {
+  // Slugs come from the database. "." and ".." segments could still land on
+  // another page inside dist/ (e.g. /rinkinys/../index.html), so reject them
+  // before joining, and never write outside dist/ whatever they hold.
+  const segments = page.urlPath.split("/")
+  if (segments.some((segment) => segment === "." || segment === "..")) {
+    throw new Error(`[seo] refusing a dot segment in ${page.urlPath}`)
+  }
   const dir = path.join(DIST, page.urlPath)
-  // Slugs come from the database; never write outside dist/ whatever they hold.
   if (!dir.startsWith(DIST + path.sep)) {
     throw new Error(`[seo] refusing to write outside dist: ${page.urlPath}`)
   }

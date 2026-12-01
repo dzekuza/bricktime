@@ -15,7 +15,14 @@ import { TableSection } from "@/components/TableSection"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
-import { getArticleUrl, type Article } from "@/lib/articles"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useAuth } from "@/context/AuthContext"
+import {
+  getArticleUrl,
+  hasAdminRoleClaim,
+  removeCoverFromStorage,
+  type Article,
+} from "@/lib/articles"
 import { supabase } from "@/lib/supabase"
 import { toast } from "@/lib/toast"
 
@@ -25,6 +32,8 @@ export function Articles() {
   const [editTarget, setEditTarget] = useState<Article | null>(null)
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<Article | null>(null)
+  const { session } = useAuth()
+  const canEdit = hasAdminRoleClaim(session?.user.app_metadata?.role)
 
   useEffect(() => {
     supabase
@@ -60,14 +69,18 @@ export function Articles() {
     if (!deleteTarget) return
     const target = deleteTarget
     setDeleteTarget(null)
-    const { error } = await supabase
+    // .select() returns the deleted rows: an RLS refusal deletes nothing
+    // without raising an error.
+    const { data, error } = await supabase
       .from("articles")
       .delete()
       .eq("id", target.id)
-    if (error) {
+      .select("id")
+    if (error || !data?.length) {
       toast.error("Could not delete the article. Try again.")
       return
     }
+    void removeCoverFromStorage(target.cover_image_url)
     setItems((prev) => prev.filter((a) => a.id !== target.id))
     toast.success("Article deleted.")
   }
@@ -127,7 +140,11 @@ export function Articles() {
               <IconButton
                 label={`Open ${row.original.title} on the site`}
                 onClick={() =>
-                  window.open(getArticleUrl(row.original.slug), "_blank")
+                  window.open(
+                    getArticleUrl(row.original.slug),
+                    "_blank",
+                    "noopener,noreferrer"
+                  )
                 }
               >
                 <ExternalLinkIcon className="size-4" />
@@ -162,11 +179,21 @@ export function Articles() {
         </div>
         {/* Disabled until the list loads, so a late initial response can't
             drop an article created before it arrived. */}
-        <Button onClick={openCreate} disabled={isLoading}>
+        <Button onClick={openCreate} disabled={isLoading || !canEdit}>
           <PlusIcon className="size-4" />
           New article
         </Button>
       </div>
+
+      {!canEdit && (
+        <Alert>
+          <AlertTitle>Read-only</AlertTitle>
+          <AlertDescription>
+            Editing articles needs the admin role on your account. Ask an admin
+            to invite you from Settings.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <TableSection
         title="All articles"
