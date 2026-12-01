@@ -24,6 +24,7 @@ type SeoProps = {
   noindex?: boolean
   image?: string
   jsonLd?: Record<string, unknown>
+  type?: "website" | "article"
 }
 
 export function Seo({
@@ -33,6 +34,7 @@ export function Seo({
   noindex = false,
   image = DEFAULT_IMAGE,
   jsonLd,
+  type = "website",
 }: SeoProps) {
   const url = `${SITE_URL}${path}`
   const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`
@@ -48,7 +50,7 @@ export function Seo({
       ) : (
         <meta name="robots" content="index, follow" />
       )}
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

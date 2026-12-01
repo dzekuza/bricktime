@@ -17,6 +17,7 @@ const EXACT: Record<string, Crumb[]> = {
   "/pristatymas": [{ label: "Pristatymas" }],
   "/grazinimai": [{ label: "Grąžinimai" }],
   "/apie": [{ label: "Apie mus" }],
+  "/straipsniai": [{ label: "Straipsniai" }],
   "/privatumo-politika": [{ label: "Privatumo politika" }],
   "/parduotuves-taisykles": [{ label: "Parduotuvės taisyklės" }],
   "/nustatyti-slaptazodi": [{ label: "Slaptažodžio atstatymas" }],
@@ -32,6 +33,11 @@ const PREFIX: Array<{ match: string; parent: Crumb; fallback: string }> = [
     match: "/merch/",
     parent: { label: "Merch", to: "/merch" },
     fallback: "Produktas",
+  },
+  {
+    match: "/straipsniai/",
+    parent: { label: "Straipsniai", to: "/straipsniai" },
+    fallback: "Straipsnis",
   },
   {
     match: "/profilis/",
