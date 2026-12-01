@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams, Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
+import { HOME_DELIVERY_FEE } from "@/lib/courier"
 import { supabase } from "@/lib/supabase"
 import { readFunctionError } from "@/lib/function-error"
 import { waitForSubscriberBilling } from "@/lib/wait-for-subscriber"
@@ -21,7 +22,6 @@ import { VatNote } from "@/components/VatNote"
 
 // ── static data ────────────────────────────────────────────────────────────
 
-const HOME_DELIVERY_FEE = 3
 
 // ── page ───────────────────────────────────────────────────────────────────
 

@@ -37,6 +37,7 @@ import { VatNote } from "@/components/VatNote"
 import { WalletCheckout } from "@/components/WalletCheckout"
 import { PlanFitConfigurator } from "@/components/PlanFitConfigurator"
 import { getDisplayPlan } from "@/lib/product-filters"
+import { COURIER_FEE, HOME_DELIVERY_FEE } from "@/lib/courier"
 import { UpgradePriceNotes } from "@/components/checkout/UpgradePriceNotes"
 import { usePaidCourierReturn } from "@/hooks/usePaidCourierReturn"
 import {
@@ -45,7 +46,6 @@ import {
 } from "@/components/checkout/PlanChangeConfirm"
 import type { Tier } from "@/components/ProductCard"
 
-const HOME_DELIVERY_FEE = 3
 const CANCELLATION_GRACE_DAYS = 14
 
 // ── tier config ──────────────────────────────────────────────────────────────
@@ -166,10 +166,10 @@ export default function Checkout() {
   // one order by paying the fee in Stripe Checkout.
   const isDoorDeliveryInPlan = userSub?.key === "mega" || hasPlanHomeDelivery
   const isCourierFeeDue = homeDelivery && !isDoorDeliveryInPlan
-  const orderTotal = isCourierFeeDue ? HOME_DELIVERY_FEE : 0
+  const orderTotal = isCourierFeeDue ? COURIER_FEE : 0
   const homeDeliveryLabel = isDoorDeliveryInPlan
     ? "Įskaičiuota"
-    : `+€${HOME_DELIVERY_FEE}`
+    : `+€${COURIER_FEE}`
   const paidCourierState = usePaidCourierReturn(
     user?.id,
     params.get("courier_paid") === "true" ? params.get("session_id") : null
@@ -2136,7 +2136,7 @@ export default function Checkout() {
             </DialogTitle>
             <DialogDescription className="mt-2 text-[13px] leading-[1.6] text-ink/50">
               {isCourierFeeDue
-                ? `Sumokėsi €${HOME_DELIVERY_FEE} už pristatymą kurjeriu, o produktas bus pridėtas į tavo dėžutę ir išsiųstas su kita siunta.`
+                ? `Sumokėsi €${COURIER_FEE} už pristatymą kurjeriu, o produktas bus pridėtas į tavo dėžutę ir išsiųstas su kita siunta.`
                 : "Produktas bus pridėtas į tavo dėžutę ir išsiųstas su kita siunta."}
             </DialogDescription>
 
@@ -2177,7 +2177,7 @@ export default function Checkout() {
                 {confirming
                   ? "Apdorojama…"
                   : isCourierFeeDue
-                    ? `Apmokėti €${HOME_DELIVERY_FEE} →`
+                    ? `Apmokėti €${COURIER_FEE} →`
                     : "Taip, patvirtinti →"}
               </Button>
               {confirmError && (

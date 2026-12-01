@@ -1,3 +1,4 @@
+import { HOME_DELIVERY_FEE_CENTS } from "../_shared/courier.ts"
 import Stripe from "https://esm.sh/stripe@14.21.0"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
@@ -22,7 +23,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
 }
 
-const HOME_DELIVERY_FEE_CENTS = 300
 const SWAPPABLE_STATUSES = new Set(["active", "trialing"])
 
 const json = (body: unknown, status = 200) =>
