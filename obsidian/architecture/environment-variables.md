@@ -1,6 +1,6 @@
 ---
 tags: [architecture]
-updated: 2026-11-30
+updated: 2026-12-01
 ---
 
 # Environment Variables
@@ -30,11 +30,15 @@ Note (`e9881a6`): the GTM container id and Omnisend brand id are not env vars; t
 | `VITE_SITE_ACCESS_CODE` | client | optional | `src/hooks/useSiteAccess.ts`, coming-soon gate; bundled into the client, so a soft gate, not a secret |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | server (edge, injected) | yes | every edge function |
 | `SUPABASE_SERVICE_ROLE_KEY` | server | yes | 20 functions (admin writes) |
-| `STRIPE_SECRET_KEY` | server | yes | all Stripe functions, `stripe-webhook` |
+| `STRIPE_SECRET_KEY` | server | yes | all Stripe functions, `stripe-webhook`; also `get-checkout-value` (`index.ts:8`, `8b7e9f9`, PR #229, merged as `5ed6f66`), its only env var |
 | `STRIPE_WEBHOOK_SECRET` | server | yes | `stripe-webhook` |
 | `VITE_STRIPE_PUBLISHABLE_KEY` | client | needed for the on-page Apple Pay / Google Pay button (hidden when unset); must match the environment of `STRIPE_SECRET_KEY` | `src/lib/stripe.ts` |
 | `CHECKOUT_RETURN_ORIGINS` | server | optional, comma-separated; default `https://www.bricktime.lt,https://bricktime.lt`. Origins a wallet checkout may return to | `_shared/stripe-elements.ts` |
 | `OMNISEND_API_KEY` | server | yes | `omnisend-subscribe`, `stripe-webhook`, `omnisend-sync-catalog` |
+
+Note (`b56db97`): new admin-only function `sync-subscription-invoices` reads `STRIPE_SECRET_KEY` (`index.ts:6`), `SUPABASE_URL` + `SUPABASE_ANON_KEY` (`:38-39`, to check the caller's admin claim) and `SUPABASE_SERVICE_ROLE_KEY` (`:51`, to read `subscribers` and write `subscription_invoices`). No new variable names.
+
+Note (`b9b7277`, branch `feat/admin-sales-boardui`): new admin-only function `admin-sales` reads `STRIPE_SECRET_KEY` (`index.ts:7`), `SUPABASE_URL` + `SUPABASE_ANON_KEY` (`:73-74`, caller's admin claim) and `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (`:92-93`, reads `plans` and `merch_orders`). No new variable names.
 
 Note (`e7bc43d`): `omnisend-subscribe` also reads `SUPABASE_URL` + `SUPABASE_ANON_KEY` (`omnisend-subscribe/index.ts:46-47`, to read the caller's session for the registration opt-in) and `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (`:208-209`, to stamp `newsletter_synced_at`).
 | `GEMINI_API_KEY` | server | needed for the admin assistant (503 "not configured" when unset) | `admin-assistant-chat/index.ts:47` |

@@ -1,12 +1,131 @@
 ---
 tags: [meta, changelog]
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
 
+## 2026-12-02 — architecture docs sync (`c43de4e` → `ebf212f`)
+
+- **Docs:** `createShelfScene` click handler ignores clicks not on the canvas; no interface change. Updated [[codebase-map]].
+
+## 2026-12-02 — architecture docs sync (`0e56fe3` → `c43de4e`)
+
+- **Docs:** `ShelfStage` focus-reveal of keyboard set links. Updated [[codebase-map]], [[storefront-pages]].
+
+## 2026-12-02 — architecture docs sync (`6d82a22` → `0e56fe3`)
+
+- **Docs:** shelf review fixes (hook signatures, nullable `value`, plan gate in `useCatalogSize`). Updated [[codebase-map]], [[storefront-pages]], [[deepening-candidates]] #24.
+
+## 2026-12-01 — architecture docs sync (`6b8bd04` → `6d82a22`)
+
+- **Docs:** new `/lentyna` 3D shelf page (hooks, components, `src/lib/shelf/`, `three` dependency). Updated [[codebase-map]], [[storefront-pages]], [[tech-stack]], [[folder-structure]]; added [[deepening-candidates]] #24.
+
+## 2026-12-01 — architecture docs sync (`0b09eb4` → `6b8bd04`)
+
+- **Docs:** `Archive` scroll/filter restore on Back (`sessionStorage` `scroll-state:/rinkiniai`) and the `App` scroll-to-top exception. Updated [[codebase-map]], [[storefront-pages]].
+
+## 2026-12-01 — architecture docs sync (`f1df1e9` → `0b09eb4`)
+
+- **Docs:** one admin commit: `Products` `Booked` column from `product_availability`. Updated [[codebase-map]], [[admin-module]].
+
+## 2026-12-01 — architecture docs sync (`9a5f8fd` → `f1df1e9`)
+
+- **Docs:** two admin review-fix commits (nav badge aliases, sidebar badge styling) and a second in-place edit of the `customers_overview` view. Updated [[codebase-map]].
+
+## 2026-12-01 — architecture docs sync (`1486fc9` → `9a5f8fd`)
+
+- **Docs:** admin review-fix commit (charts, Customers sheet, MissingPartsPanel `onResolved`) and `customers_overview` view edit. Updated [[codebase-map]], [[admin-module]], [[database-module]].
+
+## 2026-12-01 — architecture docs sync (`51548c5` → `1486fc9`)
+
+- **Docs:** admin sidebar unseen badges (`useNavBadges`, `NotificationsProvider`). Updated [[codebase-map]], [[admin-module]].
+
+## 2026-12-01 — architecture docs sync (`0940cb9` → `839c883`)
+
+- **Docs:** admin Customers page (was Subscribers) and view `customers_overview`, Reviews and Missing Parts folded into tabs, Articles cards, BoardUI chart cards, new route redirects. Updated [[codebase-map]], [[admin-module]], [[database-module]], candidate #23 in [[deepening-candidates]], [[README]] index. PR #232 merge as `502a1a6` now confirmed locally.
+
+## 2026-12-01 — architecture docs sync (`e60362c` → `0940cb9`)
+
+- **Docs:** admin Sales page and `admin-sales` edge function (branch `feat/admin-sales-boardui`, PR #232). Updated [[codebase-map]], [[admin-module]], [[billing-edge]], [[integrations]], [[environment-variables]], new candidate #22 in [[deepening-candidates]], [[README]] index.
+
+## 2026-12-01 — admin Sales page
+
+- **Admin (PR #232 → `502a1a6`):** new `/sales` page listing all paid Stripe payments by type with next charge date; `admin-sales` edge function (v2 live); every admin list table restyled with BoardUI (checkbox, sort chevrons, pagination at 25 rows); Gift Cards removed from the sidebar.
+
+## 2026-12-01 — architecture docs sync (`daaa75a` → `e60362c`)
+
+- **Docs:** PR #231 merged as `e60362c`; `sync-subscription-invoices` now logs each skipped subscription (`console.warn`). Updated [[codebase-map]], [[billing-edge]], [[integrations]], line ref in [[deepening-candidates]], [[README]] index.
+
+## 2026-12-01 — architecture docs sync (`c777608` → `daaa75a`)
+
+- **Docs:** `sync-subscription-invoices` skips `resource_missing` subscriptions and returns `skipped` (PR #231, not merged): rows in [[codebase-map]], [[billing-edge]], [[integrations]]; line ref fixed in [[deepening-candidates]]; [[README]] index.
+
+## 2026-12-01 — architecture docs sync (`9b92eb0` → `c777608`)
+
+- **Docs:** [[admin-module]] rows for the article rich text editor (`ArticleBodyEditor`, `ArticleEditorToolbar`, `toCleanArticleHtml`, `/articles` route); [[codebase-map]] sync note and Articles note; PR #229 marks changed from "unmerged" to "merged as `5ed6f66`" in [[codebase-map]], [[billing-edge]], [[storefront-shared]], [[integrations]], [[data-flow]], [[environment-variables]], [[deepening-candidates]].
+
+## 2026-12-01 — architecture docs sync (`8b7e9f9` → `9b92eb0`)
+
+- **Docs:** [[codebase-map]], [[billing-edge]], [[storefront-shared]], [[integrations]], [[data-flow]], [[deepening-candidates]] #21 updated for the PR #229 fix commit: settled-only `get-checkout-value`, URL value only without session, no €0 Meta `Purchase`.
+
+## 2026-12-01 — architecture docs sync (`78addc1` → `8b7e9f9`)
+
+- **Docs:** [[codebase-map]], [[billing-edge]], [[storefront-shared]], [[integrations]], [[environment-variables]], [[data-flow]], [[deepening-candidates]] updated for PR #229 (unmerged): `get-checkout-value`, purchase `value`, Meta `Purchase`/`CompleteRegistration` mapping; new candidate #21.
+
+## 2026-12-01 — architecture docs sync (`b56db97` → `78addc1`)
+
+- **Docs:** [[codebase-map]], [[admin-module]], [[deepening-candidates]] updated for PR #228 (admin only): BoardUI `StatCards` replaces local KPI cards on nine admin screens; vendored kit listed; page line numbers refreshed; new candidate #20.
+
+## 2026-12-01 — architecture docs sync (`69eaeb9` → `b56db97`)
+
+- **Docs:** [[codebase-map]], [[billing-edge]], [[database-module]], [[admin-module]], [[data-flow]], [[integrations]], [[environment-variables]], [[deepening-candidates]] updated for PR #227: table `subscription_invoices`, `_shared/subscription-invoice.ts`, `invoice.paid` saves paid invoices, `sync-subscription-invoices`, admin `fetchLastPayments` / "Last paid" / "Sync payments"; webhook line numbers shifted; new candidate #19.
+
+## 2026-12-01 — architecture docs sync (`1441ce2` → `69eaeb9`)
+
+- **Docs:** [[codebase-map]], [[fulfilment-edge]], [[admin-module]] updated for PR #226 merged: `get-analytics` runs GA4 reports in parallel, new `fetchChannels` returns `null` on failure; admin "Kanalai" table shows an unavailable message; `DataTable` `emptyMessage` prop.
+
+## 2026-12-01 — architecture docs sync (`ea23ef0` → `1441ce2`)
+
+- **Docs:** [[codebase-map]], [[storefront-shared]], [[fulfilment-edge]], [[admin-module]], [[integrations]], [[deepening-candidates]] updated for `e3fbe1a` (PR #225 merged) and `1441ce2`: Stripe `session_id` as GA `transaction_id`, Pixel event queue, `get-analytics` channels report and admin "Kanalai" table, `fetchPlanPricing` `null` on error, `formatEuro`.
+
+## 2026-12-01 — architecture docs sync (`cb78259` → `ea23ef0`)
+
+- **Docs:** [[codebase-map]], [[storefront-shared]], [[fulfilment-edge]], [[admin-module]], [[data-flow]], [[integrations]], [[deepening-candidates]] updated for PR #224 and `ea23ef0` (PR #225): `usePurchaseTracking`, `sign_up` event, GA event queue, `get-analytics` `keyEvents`, admin dashboard paid-only counts and annual pricing.
+
+## 2026-12-01 — architecture docs sync (`e00451c` → `cb78259`)
+
+- **Docs:** [[codebase-map]] synced to `origin/main` `cb78259`: `PlanFitConfigurator` no longer caps the set list at 60 (PR #223).
+
+## 2026-12-01 — architecture docs sync (`4af3431` → `e00451c`)
+
+- **Docs:** [[codebase-map]] and [[fulfilment-edge]] synced to `e00451c`: free merch courier for active Legenda members (`hasFreeMerchCourier`, server check in `create-merch-checkout`); [[deepening-candidates]] #12 evidence extended.
+
+## 2026-12-01 — architecture docs sync (`9ad4832` → `4af3431`)
+
+- **Docs:** [[codebase-map]] synced to `4af3431` (`fix/merch-locker-checkout`); [[fulfilment-edge]] `create-merch-checkout` row refreshed (locker note only on hosted sessions, line numbers, `MerchCartSection` caller); slug migration path updated to `20261201151807`.
+
+## 2026-12-01 — architecture docs sync (`a870a93` → `9ad4832`)
+
+- **Docs:** [[codebase-map]] synced to `9ad4832` (`feat/admin-articles`); admin `removeCoverFromStorage` now deletes a cover only when no article still uses it.
+
+## 2026-12-01 — architecture docs sync (`62cdfbd` → `a870a93`)
+
+- **Docs:** [[codebase-map]] synced to `a870a93`; the Legenda comparison migration `20261201130000` is now committed (content unchanged).
+
+## 2026-12-01 — architecture docs sync (`bdaf2ea` → `62cdfbd`)
+
+- **Docs:** [[codebase-map]] synced to `62cdfbd` (admin cover drops ignored while saving) and noted the uncommitted data migration `20261201130000_legenda_comparison_12000.sql`.
+
+## 2026-12-01 — architecture docs sync (`e0d9e61` → `bdaf2ea`)
+
+- **Docs:** [[codebase-map]] sync note (HEAD on `chore/legenda-migration-and-vault-notes`, admin articles editor branch-only) and migration note for `20261201002739_legenda_12000_pieces.sql`.
+
+## 2026-12-01 — architecture docs sync (`bc6d7b6` → `e0d9e61`)
+
+- **Docs:** [[codebase-map]] admin article editor race fixes (`e0d9e61`); [[deepening-candidates]] #18 line refs.
 ## 2026-12-01 — admin article body rich text editor
 
 - **Admin:** article body field is a Tiptap WYSIWYG editor with an HTML source tab; the body is still one HTML string with the same tags. Loading an article leaves it untouched; an edit in Write normalises the HTML and drops tags the editor does not support (branch `feat/admin-article-rich-editor`).
@@ -443,3 +562,11 @@ _what_; the diff already covers _what_.
 - Project brain scaffolded from the shared `.project-brain` template: vault,
   root shims (`AGENTS.md` / `CLAUDE.md` / `.cursorrules`), and the three Claude
   Code hooks that keep this vault in sync.
+
+## 2026-12-01 — architecture docs sync to `51548c5`
+
+- `synced_commit` `839c883` → `51548c5`: `Rewards` tabbed page replaces `Achievements` + `Challenges` pages in [[admin-module]].
+
+## 2026-12-02 — architecture docs sync to `21981aa`
+
+- `synced_commit` `ebf212f` → `21981aa`: shelf rebuilt from bricks with a 3D side screen; [[storefront-pages]] shelf section updated.

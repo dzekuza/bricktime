@@ -1,3 +1,275 @@
+## 2026-12-02 — architecture docs sync to `21981aa`
+
+- **Changed:** vault only. `synced_commit` `ebf212f` → `21981aa`: shelf built from LEGO-style bricks, new `brick-geometry.ts` and `build-screen.ts`, `ShelfStage` props `onWideChange`/`notice`, 2/3-column layout. Shelf section in `storefront-pages.md` updated.
+- **Status:** chats and CRM skipped (automated run).
+- **Next:** re-check once `feat/lentyna-shelf` is merged.
+
+## 2026-12-02 — architecture docs sync to `ebf212f`
+
+- **Changed:** vault only. `synced_commit` `c43de4e` → `ebf212f`: `createShelfScene` click handler now ignores clicks that do not hit the canvas. No other code change.
+- **Status:** chats and CRM skipped (automated run).
+- **Next:** re-check once `pr235-review-fixes` is merged.
+
+## 2026-12-02 — architecture docs sync to `c43de4e`
+
+- **Changed:** vault only. `synced_commit` `0e56fe3` → `c43de4e`: `ShelfStage` keyboard link list now revealed on focus. No other code change.
+- **Status:** chats and CRM skipped (automated run).
+- **Next:** re-check once `pr235-review-fixes` is merged.
+
+## 2026-12-02 — architecture docs sync to `0e56fe3`
+
+- **Changed:** vault only. `synced_commit` `6d82a22` → `0e56fe3`: shelf review fixes documented (hook signatures, nullable `value`, plan gate, resize handling). Candidate #24 updated.
+- **Status:** facts via `git show HEAD:` (shelf files still deleted in the working copy, 189 uncommitted). Chats and CRM skipped (automated run).
+- **Next:** re-check once the branch is merged.
+
+## 2026-12-01 — architecture docs sync to `6d82a22`
+
+- **Changed:** vault only. `synced_commit` `6b8bd04` → `6d82a22`: `/lentyna` 3D shelf page documented (`three`, `src/lib/shelf/`, two hooks, `Account` link). Candidate #24 added.
+- **Status:** facts read via `git show HEAD:` because the shelf files are deleted in the working copy (187 uncommitted changes). Chats and CRM skipped (automated run).
+- **Next:** re-check once the branch is merged or the working tree settles.
+
+## 2026-12-01 — architecture docs sync to `6b8bd04`
+
+- **Changed:** vault only. `synced_commit` `0b09eb4` → `6b8bd04`: Archive scroll/filter restore on Back, `App` scroll-to-top skip on POP.
+- **Status:** facts from `git diff 0b09eb4..HEAD` (not an ancestor; admin work arrived as squash `68bb773`). Working tree (135 uncommitted) not documented. Chats and CRM skipped.
+- **Next:** document working-tree edits once committed.
+
+## 2026-12-01 — architecture docs sync to `0b09eb4`
+
+- **Changed:** vault only. `synced_commit` `f1df1e9` → `0b09eb4`: admin `Products` `Booked` column (`product_availability` read).
+- **Status:** facts from `git diff f1df1e9..HEAD`; working tree not documented. Chats and CRM skipped (automated run).
+- **Next:** document working-tree edits once committed.
+
+## 2026-12-01 — architecture docs sync to `f1df1e9`
+
+- **Changed:** vault only. `synced_commit` `9a5f8fd` → `f1df1e9`: admin nav-badge aliases, sidebar badge styling, `customers_overview` view edited again (dedupe by email, invoice `paid_at` in `last_activity`).
+- **Status:** facts from `git diff 9a5f8fd..HEAD`; working tree not documented. Chats and CRM skipped (automated run). Article/Orders/Analytics diffs not read in detail.
+- **Next:** check the remote has the edited view; document working-tree edits once committed.
+
+## 2026-12-01 — architecture docs sync to `9a5f8fd`
+
+- **Changed:** vault only. `synced_commit` `1486fc9` → `9a5f8fd`: admin review fixes (charts, Customers sheet, MissingPartsPanel) and `customers_overview` view edited in place.
+- **Status:** facts from `git show HEAD:`; working tree uncommitted files not documented. Chats and CRM skipped (automated run). `Articles`/`Products` diffs not read in detail.
+- **Next:** check the remote has the edited view; document working-tree edits once committed.
+
+## 2026-12-01 — architecture docs sync to `1486fc9`
+
+- **Changed:** vault only. `synced_commit` `51548c5` → `1486fc9`: admin sidebar badges (`useNavBadges`, `NotificationsProvider`, bell now reads the shared context).
+- **Status:** facts from `git show HEAD:`; working tree (131 uncommitted files) not documented. Chats and CRM skipped on this automated run.
+- **Next:** document working-tree edits once committed.
+
+## 2026-12-01 — architecture docs sync to `51548c5`
+
+- **Changed:** vault only. `synced_commit` `839c883` → `51548c5`: admin `Rewards` page (tabs Achievements/Challenges, `?tab=challenges`), `/challenges` redirect, sidebar and `ROUTE_TITLES` entry removed.
+- **Status:** facts from `git show HEAD:`; working tree has uncommitted files, not documented. Chats and CRM skipped on this automated run.
+- **Next:** document working-tree edits once committed.
+
+## 2026-12-01 — architecture docs sync to `839c883`
+
+- **Changed:** vault only. `synced_commit` `0940cb9` → `839c883` (HEAD of `feat/admin-nav-restructure`): `Customers` page and view `customers_overview`, Reviews and Missing Parts as tabs with redirects, `ArticleCard`, chart cards, sidebar regroup; candidate #23.
+- **Status:** facts from `git show HEAD:`; the working tree has uncommitted files, not documented. Chats and CRM not read on this automated run. Whether migration `20261201190000` is applied remotely was not checked.
+- **Next:** document the working-tree edits once committed.
+
+## 2026-12-01 — architecture docs sync to `0940cb9`
+
+- **Changed:** vault only. `synced_commit` `e60362c` → `0940cb9` (HEAD of `feat/admin-sales-boardui`): rows for `/sales`, `Sales`, `SalesTable`, `SalesSummary`, `lib/sales.ts`, rebuilt `DataTable` (BoardUI, `pageSize` 25), more BoardUI kit files, sidebar without Gift Cards; `admin-sales` row in [[billing-edge]]; Stripe read in [[integrations]]; env note; candidate #22 (payment kind is a `metadata.type` string with four writers and two readers; Sales reads Stripe live while Subscribers/Dashboard read `subscription_invoices`).
+- **Status:** facts from `git show HEAD:` (working tree has 79 uncommitted files and was not documented). Chats and CRM not read on this automated run. The changelog says PR #232 merged as `502a1a6`, but that commit is not in local refs: unverified.
+- **Next:** after a fetch, check `502a1a6` against `0940cb9` and move `synced_commit` to `origin/main`.
+
+## 2026-12-01 — admin Sales page (BoardUI + Stripe ledger)
+
+- **Changed:** admin `/sales` page (sidebar → Sales) with BoardUI data table: date, customer, type chip, details, refund status, amount, Stripe link; type filter, search, sort, 15 per page; tiles for net revenue, subscriptions, merch, gift cards; period 30/90/365 days. BoardUI installed in `admin/` (init + `data-table`; demo avatars and demo table removed; vendored folders ignored in eslint like shadcn `ui/`). New `admin-sales` edge function reads Stripe paid subscription invoices and completed one-off Checkout Sessions, classified by `metadata.type` (gift cards by `code` + `recipientEmail`); deployed v1 via supabase-project-2 MCP. Admin `pnpm-lock.yaml` updated with `--ignore-workspace` (a plain install wrote an `admin` importer into the root lockfile; reverted).
+- **Fix:** table had no padding/header styling because BoardUI keeps `.bui-table` / `.bui-skeleton` CSS in `styles/globals.css`, which isn't loaded (its html/body base would restyle the admin); those blocks are now copied to `admin/src/styles/boardui-components.css` and imported in `index.css`. Checked signed in with live data (6 subscription payments, €721,59 net), light and dark.
+- **Next charge column:** `admin-sales` v2 deployed (expands each invoice's Stripe subscription): active → `current_period_end`, cancelling → "Ends <date>" (`cancel_at` or period end), paused → resume date, ended → "Ended"; one-off rows show "—". Every invoice of a subscription shows the same current date. Checked live (annual Legenda 1 Dec 2027, monthly 1 Jan 2027).
+- **All admin tables on BoardUI:** shared `DataTable.tsx` rebuilt with BoardUI look (`.bui-table` on a plain `<table>`, BoardUI `Checkbox`, `Pagination` at 25 rows/page, chevron `SortableHeader`); same API, so all 15 list tables (Orders, Subscribers, Products, Merch, Gift Cards, Coupons, Points, Rewards, Challenges, Community, Missing Parts, Analytics, dashboard tables, merch orders panel) switched. Not React Aria `Table`, to keep row clicks and cell buttons working. Checked: row click opens profile, checkbox selects without opening, bulk bar, Products paging (6 pages). Left as is: `ChartDataTable` (screen-reader only) and the plans comparison editor grid.
+- **PR:** moved onto `feat/admin-sales-boardui` from `origin/main` (worktree `_worktrees/bricks-admin-sales`, `.env.local` symlinked from the main checkout) and opened as PR #232 (`b9b7277`). Merged with main's BoardUI stat cards (#228): kept main's `styles/boardui.css`, Sales summary now uses `StatCards`, `DataTable` keeps main's `emptyMessage`. Rechecked signed in on the merged code (Sales, Analytics channels table). The same changes still sit uncommitted in the main checkout and can be discarded once #232 merges.
+- **Merged:** Gift Cards link removed from the sidebar (`0940cb9`, page kept at `/gift-cards`); PR #232 squash-merged into main as `502a1a6` after the Vercel preview build passed (cubic AI review still pending, optional). Duplicate uncommitted copies in the main checkout restored to HEAD; untracked copies moved to the session scratchpad (`git clean` is blocked by a hook).
+- **Status (before PR):** uncommitted on `chore/legenda-migration-and-vault-notes`, 15 commits behind `origin/main`; `tsc -b` + `vite build` pass; `pnpm lint` fails only on the existing `Products.tsx` `any`. Page not yet checked signed in with live data.
+- **Next:** sign in on the admin preview and check rows; move the work onto a branch from `origin/main`; decide whether Sales should read `subscription_invoices` (main) instead of Stripe for subscriptions.
+
+## 2026-12-01 — architecture docs sync to `e60362c`
+
+- **Changed:** incremental run. Only new code: `console.warn` for skipped subscriptions in `sync-subscription-invoices` (`c310954`). PR #231 squash-merged as `e60362c` mid-run (same code), so "not merged" marks changed to the merge sha in [[codebase-map]], [[billing-edge]], [[integrations]]; [[deepening-candidates]] line ref `:89` → `:92`. Chats/CRM skipped (automated run).
+- **Status:** main checkout on `chore/legenda-migration-and-vault-notes` (`ae6702e`), behind main; uncommitted files not documented.
+- **Next:** nothing pending for PR #231 in the docs.
+
+## 2026-12-01 — architecture docs sync to `daaa75a`
+
+- **Changed:** incremental run; `c777608` not an ancestor (PR #230 squash-merged as `0df2eca`). Only new code: `sync-subscription-invoices` `resource_missing` skip (`daaa75a`) → [[codebase-map]], [[billing-edge]], [[integrations]]. PR #229 line numbers rechecked at HEAD, unchanged. Chats/CRM skipped (automated run).
+- **Status:** 83 uncommitted files (incl. deletions of committed files) not documented.
+- **Next:** after PR #231 merges, change "not merged" marks to the merge sha.
+
+## 2026-12-01 — admin payment sync backfilled
+
+- **Changed:** `sync-subscription-invoices` v3 deployed (PR #231 merged as `e60362c`; v3 adds a log line per skipped subscription): skips subscriptions live Stripe lacks (`resource_missing`) instead of failing. Admin "Sync payments" ran: 6 live invoices in `subscription_invoices`; `sub_1UdfU59…` (subscriber `6dcac626…`, active `mystery_s`) is test-mode and skipped.
+- **Status:** admin now shows real paid amounts. Codes that lower the plan price (`create-checkout` `couponPlanPrice`) show as a lower `subtotal_cents` with `discount_cents` 0, so the discount itself isn't itemised. Subscriber `9396d9f7…` (paused `mystery_m`) paid €0 (€0.30 covered by credit), so it looks like a test.
+- **Cleanup:** test-mode row `6dcac626…` (an admin account, joined 2026-05-13) unlinked: `stripe_subscription_id` / `stripe_customer_id` cleared (were `sub_1UdfU59iqnB6VhnPM28oDiVN` / `cus_VeEANsaaakjbXK`), status `paused` → `cancelled`, period cleared; account and history kept. Stripe-linked members now: 6.
+- **Next:** none for this item.
+
+## 2026-12-01 — architecture docs sync to `c777608`
+
+- **Changed:** incremental run; `9b92eb0` not an ancestor (PR #229 squash-merged as `5ed6f66`, this branch predates it). New code: admin article Tiptap editor (`a544df9`, `c777608`) → rows in [[admin-module]], note in [[codebase-map]]. PR #229 marks now say merged. Chats/CRM skipped (automated run).
+- **Status:** branch `feat/admin-article-rich-editor` lacks PR #229; 82 uncommitted files not documented.
+- **Next:** after this branch is rebased on main, recheck `usePurchaseTracking` / `get-checkout-value` line numbers.
+
+## 2026-12-01 — architecture docs sync to `9b92eb0`
+
+- **Changed:** incremental run over `8b7e9f9..9b92eb0` (3 files, no new symbols): `get-checkout-value`, `usePurchaseTracking`, `toPixelCall` rows in [[codebase-map]], [[billing-edge]], [[storefront-shared]]; [[data-flow]], [[integrations]], candidate #21 evidence. Chats/CRM skipped (automated run).
+- **Status:** PR #229 still unmerged; working tree deletes the two PR files (uncommitted), docs follow HEAD. Deploy of the new `get-checkout-value` code not checked.
+- **Next:** after merge, drop the "unmerged" marks.
+
+## 2026-12-01 — architecture docs sync to `8b7e9f9`
+
+- **Changed:** incremental run over `b7b6353..8b7e9f9` (PR #229 branch, 4 files): `get-checkout-value` row in [[codebase-map]] and [[billing-edge]]; `usePurchaseTracking` / `trackEvent` rows, integrations, env vars, data flow; candidate #21. Chats/CRM skipped (automated run).
+- **Status:** HEAD is `feat/purchase-value-meta`, not merged to `origin/main`; notes mark these rows "PR #229, unmerged". 79 uncommitted files not documented.
+- **Next:** after merge, drop the "unmerged" marks; refresh [[billing-edge]] line numbers on a `full` run.
+
+## 2026-12-01 — order value in purchase events, Meta standard Purchase
+
+- **Changed:** PR #229 **merged** (`5ed6f66`, production deploy confirmed, live bundle has the code): new edge function `get-checkout-value` (**deployed v2**, verify_jwt on) returns `amount_total` of a complete **and paid** Checkout Session; `usePurchaseTracking` sends it as `value` for plan/merch/courier purchases; in-place plan changes pass the confirmed quote as `value_cents` (used only when there is no session). `analytics.ts` maps `purchase` with a known value → Meta `Purchase` (value, currency, eventID) and `sign_up` → `CompleteRegistration`; a purchase without a value stays a custom event.
+- **Status:** no real purchase tested yet. Open review note: `get-checkout-value` has no rate limit (each call is a Stripe read).
+- **Next:** check one real order in GA DebugView and Meta Events Manager → Test events; consider a per-IP limit or cache on `get-checkout-value`.
+
+## 2026-12-01 — architecture docs sync to `78addc1`
+
+- **Changed:** incremental run over `b56db97..78addc1` (PR #228, 23 admin files, no storefront/edge/migration change): [[admin-module]] gets `StatCards` and the BoardUI kit rows, page line numbers; candidate #20 (two UI kits, unused providers). Chats/CRM skipped (automated run).
+- **Status:** HEAD is detached `78addc1` in worktree `new-session-388e58` (code equals `origin/main` `b7b6353`); the main checkout's working tree is not at HEAD, so files were read from the commit.
+- **Next:** refresh [[billing-edge]] line numbers on a `full` run.
+
+## 2026-12-01 — architecture docs sync to `b56db97`
+
+- **Changed:** incremental run over `69eaeb9..b56db97` (PR #227 on `origin/main`, 11 code files): new table, shared invoice helper, webhook `invoice.paid` save, `sync-subscription-invoices`, admin paid-amount reads documented; webhook table line numbers rechecked; candidate #19 (revenue fallback restated in five admin call sites). Chats/CRM skipped (automated run).
+- **Status:** docs follow `origin/main`; the checkout is still on stale branch `chore/legenda-migration-and-vault-notes` and the shell's `GIT_DIR` pointed at the removed worktree `bricks-paid-amounts`. [[billing-edge]] line numbers other than the new rows are still from `a985f7f`.
+- **Next:** pull `main` locally; refresh [[billing-edge]] line numbers on a `full` run.
+
+## 2026-12-01 — admin shows what members actually paid
+
+- **Changed:** PR #227 (`feat/real-paid-amounts`, worktree `_worktrees/bricks-paid-amounts`): table `subscription_invoices` (migration `20261201173154`, **applied live**), shared `_shared/subscription-invoice.ts`, `stripe-webhook` saves a row on `invoice.paid`, new admin-only `sync-subscription-invoices` backfills from Stripe. Admin Subscribers: "Last paid" column + "Sync payments" button; Monthly/MRR and dashboard revenue use real payments (plan price fallback). Types added to both `database.types.ts` by hand in generator format (`supabase gen types` 403).
+- **Status:** `sync-subscription-invoices` v1 deployed (anon call refused as expected). `stripe-webhook` **v46 deployed from main** via Supabase MCP at the user's request (index + admin-notifications, omnisend, vat, subscription-invoice; includes #213's admin-notifications additions that v45 lacked). Boots in 40 ms, no-signature → 400, bad signature → 400 verification failed, GET → 405; no errors in logs. PR #227 merged; table empty until an admin presses Sync payments.
+- **Next:** press Sync payments in admin once; check the next real `invoice.paid` lands in `subscription_invoices`.
+
+## 2026-12-01 — architecture docs sync to `69eaeb9`
+
+- **Changed:** incremental run over `1441ce2..69eaeb9` (PR #226 on `origin/main`, 3 code files); codebase map, [[fulfilment-edge]] and [[admin-module]] updated (`fetchChannels`, channels `null` handling, `DataTable` `emptyMessage`, line numbers). Chats and CRM not read (automated run).
+- **Status:** the local checkout is on stale branch `chore/legenda-migration-and-vault-notes` (`ae6702e`), so docs follow `origin/main`; its code commits are already on main. The shell had `GIT_DIR` set to a removed worktree (`bricks-channels`). Local `main` is stale at `a35429c`.
+- **Next:** pull `main` locally; rerun after the next merge.
+
+## 2026-12-01 — architecture docs sync to `1441ce2`
+
+- **Changed:** incremental run over `ea23ef0..1441ce2` (2 commits, 10 code files); codebase map, three module notes, integrations and deepening candidates updated; one new smaller item (two admin `formatEuro` with different units). Chats and CRM not read (automated run).
+- **Status:** docs describe HEAD; working tree has 44 uncommitted files, not documented. `get-analytics` channels deploy state not checked.
+- **Next:** rerun after PR #226 merges.
+
+## 2026-12-01 — GSC launch submission recorded
+
+- **Changed:** Rysard submitted `sitemap.xml` and requested indexing in GSC after launch. seo.gvozdovic.com: both GSC checks ticked on the P0 launch task (now in progress, due 2026-12-08 for the +7-day inspection); new low task for Bing Webmaster import. OpenSEO: business overview, 4 key pages and a research-log entry added. `SEO-CONTEXT.md` access map updated.
+- **Status:** sitemap status not verified by me (GSC connector sign-in timed out).
+- **Next:** inspect key URLs around 2026-12-08; Bing import.
+
+## 2026-12-01 — Kanalai (channels) table on admin Analytika
+
+- **Changed:** PR #226 (`feat/analytics-channels`, worktree `_worktrees/bricks-channels`): `get-analytics` adds a GA4 report by `sessionDefaultChannelGroup` (sessions, users, new users, key events, engagement rate) as `ga.channels`; admin `Analytics.tsx` shows it as a "Kanalai" table with Lithuanian channel labels. Admin `tsc -b` + eslint pass. Last 28 days: Paid Social 393 sessions, Direct 234, Organic Search 138, Organic Social 126, Organic Shopping 72.
+- **Status:** PR #226 open; `get-analytics` **v20 deployed** with channels (anon call 401 as expected; admin view not checked).
+- **Merged:** PR #226 (incl. review fixes `ae46610`: channels failure isolated, parallel reports, activeUsers, Lithuanian labels/empty state).
+- **Deployed:** `get-analytics` v21 from main (Supabase MCP); anon call 401 as expected, admin view not checked.
+
+## 2026-12-01 — architecture docs sync (`cb78259` → `ea23ef0`)
+
+- **Changed:** documented HEAD `ea23ef0` (`feat/ga-conversions-and-dashboard`, PR #225 on top of PR #224): new `usePurchaseTracking` row, `trackEvent` callers and queue, `get-analytics` `keyEvents` and line numbers, admin `useDashboardTables` / `plan-prices` rows, a smaller-items note on the Stripe return URL as a hidden interface. Chats/CRM skipped (automated run).
+- **Status:** docs match HEAD `ea23ef0`. The checkout's working tree does not match HEAD (files from `ea23ef0` show as reverted, admin articles deleted); not touched.
+- **Next:** none for docs; resync after PR #225 merges.
+
+## 2026-12-01 — GA conversions + admin dashboard numbers
+
+- **Found:** admin Analytika showed 0 conversions because the storefront only sent page views (`trackEvent` never called) and `get-analytics` asked GA4 for the deprecated `conversions` metric. Dashboard counted 9 signups without a subscription (default `nano`/`paused` row) as paused Mėgėjas and priced the annual Legenda at monthly €79.99 (MRR €214.94 → real €202.94 at list price).
+- **Changed:** PR #225 (`feat/ga-conversions-and-dashboard`, worktree `_worktrees/bricks-ga-conversions`): `usePurchaseTracking` sends one GA `purchase` per paid checkout return; `sign_up` on registration; `trackEvent` queues until GA loads (consent respected); `get-analytics` uses `keyEvents`; admin dashboard counts only rows with `stripe_subscription_id`, prices annual subs at `plans.annual_price`, shows "No plan" for unsubscribed signups. Storefront + admin `tsc -b` and eslint pass.
+- **Status:** PR #225 merged (incl. review fixes `bf6dc32`: Checkout session id as transaction_id, gift card value in euros, Meta Pixel queue, admin pricing null/format); `get-analytics` **v19 deployed** (keyEvents; anon call returns 401 as expected, admin view not checked); GA4 (property 548715432, checked via Aside 2026-12-01): `purchase` was already a key event (with `close_convert_lead`, `qualify_lead`); `sign_up` created as a key event via the Admin API (`properties/548715432/keyEvents/16456667491`) by impersonating `bricks@cedar-freedom-471318-u2.iam.gserviceaccount.com` (user granted `roles/iam.serviceAccountTokenCreator` and set the SA to GA Editor; gcloud's default OAuth client is blocked for analytics scopes).
+- **Next:** check the Analytika page after the next real checkout; optionally set `bricks@` back to GA Viewer.
+
+## 2026-12-01 — admin return panel contrast
+
+- **Changed:** PR #224 (`fix/admin-return-panel-contrast`, worktree `_worktrees/bricks-admin-return`): admin runs dark, so the light amber return panel, status banner, white "Missing parts" button and white textareas showed light text on light; now dark text (`text-amber-950`/`text-rose-950`) in `OrderDetailSheet` and `MissingPartsCharge`. Class changes only; `tsc -b` passes.
+- **Status:** PR #224 merged; not clicked through in admin (needs admin sign-in).
+- **Next:** recheck cookie banner on live.
+
+## 2026-12-01 — architecture docs sync (`e00451c` → `cb78259`)
+
+- **Changed:** [[codebase-map]] sync note and release-gating line (PR #223, no 60-set cap). Documented `origin/main`, because the checkout (`ae6702e`) is behind main. Chats/CRM skipped (automated run).
+- **Status:** docs match `cb78259`; uncommitted vault edits in the checkout left as they were.
+- **Next:** none for docs.
+
+## 2026-12-01 — plan fit picker shows all sets
+
+- **Changed:** PR #223 (`fix/plan-fit-all-sets`, worktree `_worktrees/bricks-plan-fit`): removed `.limit(60)` from `PlanFitConfigurator` (on `/apmokejimas`), so the "Pasitikrink, kiek produktų telpa" picker and its search cover every set the plan can rent (Legenda: 127, was 60). `tsc -b` + eslint pass; the anon REST query returns 127 rows.
+- **Status:** PR #223 merged; picker UI not clicked through.
+- **Next:** admin missing-parts button contrast, cookie banner recheck.
+
+## 2026-12-01 — architecture docs sync (`4af3431` → `e00451c`)
+
+- **Changed:** [[codebase-map]] (sync note, `hasFreeMerchCourier` row, merch checkout line numbers), [[fulfilment-edge]], [[deepening-candidates]] #12. Chats/CRM skipped (automated run).
+- **Status:** docs match HEAD `e00451c` (PR #222 branch); dirty working tree not documented.
+- **Next:** none for docs.
+
+## 2026-12-01 — Legenda free merch door delivery
+
+- **Changed:** PR #222 (`feat/legenda-free-merch-delivery`, worktree `_worktrees/bricks-legenda-merch`): `create-merch-checkout` drops the €5 courier line for an active `mega` subscriber; storefront `hasFreeMerchCourier(profile)` shows courier as "Nemokamas" on the merch page and cart. `tsc -b` + eslint pass.
+- **Status:** `create-merch-checkout` **v34 deployed**; guest courier and locker smoke tests return live sessions. Legenda path not tested end to end (no Legenda account token). PR #222 merged; the merch page and cart show courier as free for active Legenda after the Vercel deploy.
+- **Next:** test as a Legenda account; remaining client items.
+
+## 2026-12-01 — architecture docs sync (incremental)
+
+- **Changed:** [[codebase-map]] `synced_commit` `9ad4832` → `4af3431`; [[fulfilment-edge]] merch checkout row, [[deepening-candidates]] #18 file path. Chats/CRM skipped (automated run).
+- **Status:** docs match HEAD; working tree is dirty and was not documented.
+- **Next:** none for docs.
+
+## 2026-12-01 — WhatsApp check + merch locker checkout fix
+
+- **Changed:** read today's Brick Time messages (+5 screenshots). Fixed `create-merch-checkout`: `custom_text` was sent on `ui_mode: "elements"` sessions, which Stripe rejects, so merch Express Checkout errored whenever a parcel locker was picked. PR #221 (`fix/merch-locker-checkout`, worktree `_worktrees/bricks-merch-locker`).
+- **Status:** `create-merch-checkout` **v33 deployed** (official Supabase MCP after reconnect) and verified: a guest `ui_mode: elements` + terminal call now returns a `cs_live_` client secret instead of the custom_text error. PR #221 merged.
+- **Next:** remaining client items (Legenda free merch delivery, configurator limit, admin button contrast, cookie banner). Other client reports: Legenda should get free merch door delivery (currently +€5); `PlanFitConfigurator` loads only 60 products (`.limit(60)`), search only within those; annual price unchanged by coupon (likely by design, annual scope off); admin return panel's missing-parts button near-invisible; cookie banner not seen (PR #212 merged 2026-11-30, recheck live).
+
+## 2026-12-01 — slug migration applied live
+
+- **Changed:** applied `articles_slug_format` (from PR #217) to live via `supabase-project-2`, recorded as `20261201151807`; check constraint present, article 3's slug already valid so no rewrite. Opened PR #220 renaming the repo file `20261201120000_articles_slug_format.sql` → `20261201151807_articles_slug_format.sql` (worktree `_worktrees/bricks-slug-migration`).
+- **Status:** PR #220 merged; deploy-hook decision still open.
+- **Next:** decide on the Vercel deploy hook for article edits.
+
+## 2026-12-01 — architecture docs sync (`9ad4832`)
+
+- **Changed:** [[codebase-map]] `synced_commit` `a870a93` → `9ad4832` (HEAD of `feat/admin-articles`); documented `removeCoverFromStorage` (cover deleted only when no article uses it) and `hasAdminRoleClaim`. No other notes changed; chats skipped on this automated run.
+- **Status:** working tree still holds the chore-branch state (admin articles files deleted on disk, Legenda migrations untracked).
+- **Next:** none from this run.
+
+## 2026-12-01 — first article cover options + cleanup
+
+- **Changed:** generated 4 cover options (growly, Nano Banana 2.1, 16:9, og-image style, mascot reference) for article id 3; fixed the release-date rental guard line in [[status]] (merged via PR #211 `7ebd5bb`); removed worktree `_worktrees/bricks-articles` (PR #216 merged).
+- **Status:** option A (box burst) live: `public/images/articles/kaip-veikia-brick-time-lego-rinkiniai-pagal-prenumerata.webp` (1920px, 133 KB) merged via PR #219 (`26e1ed1`); `articles.cover_image_url` set for id 3 via `supabase-project-2`; checked on the article header, `/straipsniai` and the landing card. Production redeployed (`dpl_ASV5Y5fEU8NLR5CZiC4wWNX7fqPE`, from `26e1ed1`); prerendered `og:image` now the cover. PR #217 and #218 still open; slug migration `20261201120000` not live; deploy-hook decision open.
+- **Merged later this session:** PR #218 → `420fb79` (01:57 UTC) and PR #217 (admin articles) → `1fecc66` (01:58 UTC), both by `dzekuza` outside this session's merge call.
+- **Next:** apply slug migration `20261201120000_articles_slug_format.sql` to live via `supabase-project-2` and rename the repo file to the recorded version; decide on the Vercel deploy hook.
+
+## 2026-12-01 — architecture docs sync (`62cdfbd` → `a870a93`)
+
+- **Changed:** [[codebase-map]] (synced_commit, sync note, migration `20261201130000` marked committed), README index, [[changelog]], [[status]].
+- **Status:** docs only; one commit `a870a93` (Legenda comparison migration + `SEO-CONTEXT.md`); code working tree clean; admin articles editor still only on `feat/admin-articles`; chats and CRM skipped on this automated run.
+- **Next:** merge `feat/admin-articles` and `chore/legenda-migration-and-vault-notes`; check the three `20261201*` migrations live.
+
+## 2026-12-01 — architecture docs sync (`bdaf2ea` → `62cdfbd`)
+
+- **Changed:** [[codebase-map]] (synced_commit, sync note, Articles blog note line refs + cover-drop guard, note for uncommitted migration `20261201130000`), README index, [[changelog]], [[status]].
+- **Status:** docs only; one admin-only commit `62cdfbd`; working tree mixes `bdaf2ea` files onto `feat/admin-articles` plus an untracked Legenda comparison migration; chats and CRM skipped on this automated run.
+- **Next:** commit `20261201130000_legenda_comparison_12000.sql` on the Legenda branch; merge both branches; check the three `20261201*` migrations live.
+
+## 2026-12-01 — architecture docs sync (`e0d9e61` → `bdaf2ea`)
+
+- **Changed:** [[codebase-map]] (synced_commit, sync note, Legenda perks migration note), README index, [[changelog]], [[status]].
+- **Status:** docs only; HEAD branch does not contain `e0d9e61` (admin articles editor still on `feat/admin-articles`); only code change is a data-only `plans.perks` migration plus `llms.txt` copy; chats and CRM skipped on this automated run.
+- **Next:** merge `feat/admin-articles` and this branch; check migrations `20261201002739` and `20261201120000` are applied live.
+
+## 2026-12-01 — architecture docs sync (`bc6d7b6` → `e0d9e61`)
+
+- **Changed:** [[codebase-map]] (sync note, Articles blog note), [[deepening-candidates]] #18 line refs, README index, [[status]].
+- **Status:** docs only; one admin-only commit (cover upload token, save lock, New article disabled while loading); chats and CRM skipped on this automated run; uncommitted working-tree code not covered.
+- **Next:** merge `feat/admin-articles`; check migration `20261201120000_articles_slug_format.sql` is applied live.
 ## 2026-12-01 — admin article body: rich text editor
 
 - **Changed:** on `feat/admin-article-rich-editor`, the article body in admin is a Tiptap editor (paragraph, H2/H3, bold, italic, bullet/numbered lists, quote, links) with Write / HTML / Preview tabs. It reads and writes the same HTML string; loading an article does not rewrite it, `<li><p>` is unwrapped, links keep relative paths and get no `target`/`rel`. Added `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit`, `@tiptap/extension-image` to `admin/pnpm-lock.yaml` (`admin/package-lock.json` is stale since August and was left alone).
