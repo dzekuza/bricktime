@@ -139,3 +139,42 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Rich text body editor for articles (ArticleBodyEditor). Semantic tokens only,
+   so the text stays readable in both themes. */
+@layer components {
+  .article-editor-content {
+    @apply max-h-[32rem] min-h-80 overflow-y-auto px-3 py-2.5 text-sm leading-relaxed text-foreground outline-none;
+    & > * + * {
+      @apply mt-3;
+    }
+    & h2 {
+      @apply mt-6 text-xl font-semibold;
+    }
+    & h3 {
+      @apply mt-5 text-base font-semibold;
+    }
+    & strong,
+    & b {
+      @apply font-semibold;
+    }
+    & a {
+      @apply font-medium text-primary underline underline-offset-4;
+    }
+    & ul {
+      @apply list-disc pl-6;
+    }
+    & ol {
+      @apply list-decimal pl-6;
+    }
+    & li + li {
+      @apply mt-1;
+    }
+    & blockquote {
+      @apply border-l-2 border-border pl-4 text-muted-foreground italic;
+    }
+    & img {
+      @apply max-w-full rounded-md;
+    }
+  }
+}
