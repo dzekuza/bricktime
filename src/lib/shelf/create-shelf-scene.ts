@@ -1,12 +1,21 @@
 import * as THREE from "three"
 import { buildFrame } from "@/lib/shelf/build-frame"
+import {
+  buildScreen,
+  screenCenterX,
+  type ScreenHandle,
+} from "@/lib/shelf/build-screen"
 import { loadBoxSpec, type BoxSpec } from "@/lib/shelf/box-spec"
 import { buildRow, type FilledBay, type RowHandle } from "@/lib/shelf/build-row"
 import type { Cutout } from "@/lib/shelf/cutout"
 import {
-  COLS,
-  OUTER_WIDTH,
+  WIDE_COLS,
+  colsFor,
+  outerWidth,
   ROW,
+  SCREEN_GAP,
+  SCREEN_MIN_ASPECT,
+  SCREEN_W,
   VIEW_HEIGHT,
   focusFor,
   rowCountFor,
@@ -24,6 +33,8 @@ export interface ShelfSceneOptions {
   /** A box was pulled off the shelf (or put back, with null). */
   onFocus: (set: ShelfSet | null) => void
   onRowChange: (row: number, rows: number) => void
+  /** The stage is wide enough for the side screen (true) or too narrow. */
+  onLayout: (wide: boolean, cols: number) => void
 }
 
 export interface ShelfScene {
@@ -125,7 +136,9 @@ export function createShelfScene(
   const seenRows = new Set<number>()
   let animations: Animation[] = []
   let sets: ShelfSet[] = []
-  let rows = rowCountFor(0)
+  let cols = WIDE_COLS
+  let totalSlotsNow = 0
+  let rows = rowCountFor(0, cols)
   let animateRows = false
   let progress = 0
   let focusY = focusFor(rows, 0)
@@ -134,6 +147,9 @@ export function createShelfScene(
   let outBay: FilledBay | null = null
   let lastNow = 0
   let disposed = false
+  let screen: ScreenHandle | null = null
+  let screenVisible = false
+  let layoutCols = 0
   let frameHandle = 0
   const pointer = { x: 0, y: 0, inside: false }
   const raycaster = new THREE.Raycaster()
@@ -146,9 +162,27 @@ export function createShelfScene(
     if (!w || !h) return
     renderer.setSize(w, h, false)
     camera.aspect = w / h
+    const nextCols = colsFor(w)
+    if (resources && nextCols !== cols) {
+      // The case is built for a fixed number of bays, so a new width means a
+      // new case. Rebuild it from the data we already have.
+      applyData(sets, totalSlotsNow, false)
+      return
+    }
+    const wide = camera.aspect >= SCREEN_MIN_ASPECT
+    if (wide !== screenVisible || nextCols !== layoutCols) {
+      screenVisible = wide
+      layoutCols = nextCols
+      options.onLayout(wide, nextCols)
+    }
+    if (screen) screen.group.visible = wide
+    // With the screen beside the case, centre the view on the pair.
+    const caseWidth = outerWidth(cols)
+    const span = wide ? caseWidth + SCREEN_GAP + SCREEN_W : caseWidth
+    camera.userData.centerX = wide ? (SCREEN_GAP + SCREEN_W) / 2 : 0
     const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     const needH = VIEW_HEIGHT / 2 / half
-    const needW = (OUTER_WIDTH + 1.6) / 2 / half / camera.aspect
+    const needW = (span + 1.6) / 2 / half / camera.aspect
     camera.userData.distance = Math.max(needH, needW) * 1.04
     camera.updateProjectionMatrix()
   }
@@ -194,8 +228,8 @@ export function createShelfScene(
 
   function createRow(row: number) {
     const res = resources as ShelfResources
-    const first = row * COLS
-    const handle = buildRow(row, sets.slice(first, first + COLS), res, (set) =>
+    const first = row * cols
+    const handle = buildRow(row, sets.slice(first, first + cols), res, (set) =>
       getSpec(set, sets.indexOf(set))
     )
     const animate = animateRows && !reduceMotion && !seenRows.has(row)
@@ -323,8 +357,11 @@ export function createShelfScene(
     rig.rotation.y += (yaw - rig.rotation.y) * 0.08
     const lift = pointer.inside && !reduceMotion ? pointer.y * 0.5 : 0
     const distance = (camera.userData.distance as number) ?? 30
-    camera.position.set(0, focusY + lift, distance)
-    camera.lookAt(0, focusY, 0)
+    const centerX = (camera.userData.centerX as number) ?? 0
+    camera.position.set(centerX, focusY + lift, distance)
+    camera.lookAt(centerX, focusY, 0)
+    // The screen rides along with the camera so it stays beside the case.
+    if (screen) screen.group.position.set(screenCenterX(cols), focusY, 0)
     sun.position.set(-4, focusY + 9, 16)
     sun.target.position.set(0, focusY, 0)
 
@@ -338,7 +375,7 @@ export function createShelfScene(
         bay.hover += ((bay === hovered ? 1 : 0) - bay.hover) * 0.14
         if (bay.out) {
           bay.spin += reduceMotion ? 0 : dt * 0.9
-          slotTarget.set(0, focusY + 0.7, 7)
+          slotTarget.set(centerX * 0.4, focusY + 0.7, 7)
           bay.product.rotation.y = bay.spin
           bay.product.scale.lerp(outScale, 0.12)
         } else {
@@ -362,21 +399,46 @@ export function createShelfScene(
   }
   frameHandle = requestAnimationFrame(render)
 
+  function applyData(
+    nextSets: ShelfSet[],
+    totalSlots: number,
+    animate: boolean
+  ) {
+    if (disposed) return
+    clearAll()
+    cols = colsFor(container.clientWidth)
+    if (resources && resources.cols !== cols) {
+      screen?.dispose()
+      screen = null
+      resources.dispose()
+      resources = null
+    }
+    resources ??= createResources(readPalette(), cols)
+    sets = nextSets
+    totalSlotsNow = totalSlots
+    rows = rowCountFor(Math.max(totalSlots, nextSets.length), cols)
+    animateRows = animate
+    seenRows.clear()
+    lastRow = -1
+    frame = buildFrame(rows, resources)
+    rig.add(frame)
+    const info = {
+      setCount: nextSets.length,
+      totalSlots: Math.max(totalSlots, nextSets.length),
+      pieceCount: nextSets.reduce((sum, set) => sum + set.pieces, 0),
+    }
+    if (screen) screen.update(info)
+    else {
+      screen = buildScreen(resources, info)
+      rig.add(screen.group)
+    }
+    focusY = focusFor(rows, progress)
+    fit()
+  }
+
   return {
-    setData: (nextSets, totalSlots, animate) => {
-      if (disposed) return
-      clearAll()
-      resources ??= createResources(readPalette())
-      sets = nextSets
-      rows = rowCountFor(Math.max(totalSlots, nextSets.length))
-      animateRows = animate
-      seenRows.clear()
-      lastRow = -1
-      frame = buildFrame(rows, resources)
-      rig.add(frame)
-      focusY = focusFor(rows, progress)
-      fit()
-    },
+    setData: (nextSets, totalSlots, animate) =>
+      applyData(nextSets, totalSlots, animate),
     setProgress: (next) => {
       progress = Math.min(1, Math.max(0, next))
     },
@@ -388,6 +450,7 @@ export function createShelfScene(
       container.removeEventListener("pointerleave", handleLeave)
       container.removeEventListener("click", handleClick)
       clearAll()
+      screen?.dispose()
       resources?.dispose()
       renderer.dispose()
       renderer.domElement.remove()

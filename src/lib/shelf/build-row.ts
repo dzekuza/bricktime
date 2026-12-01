@@ -2,9 +2,10 @@ import * as THREE from "three"
 import type { BoxSpec } from "@/lib/shelf/box-spec"
 import { createBox } from "@/lib/shelf/build-box"
 import {
-  COLS,
   DEPTH,
+  innerWidth,
   PLANK,
+  SIDE,
   PRODUCT_HEIGHT,
   TAG_HEIGHT,
   TAG_STRAP,
@@ -67,14 +68,21 @@ function placeholders(
   return [ghost, label]
 }
 
-function addPlank(group: THREE.Group, plank: number, res: ShelfResources) {
-  const board = new THREE.Mesh(res.plankGeometry, res.ink)
-  board.position.set(0, plankY(plank), 0)
-  board.castShadow = true
-  board.receiveShadow = true
-  const stripe = new THREE.Mesh(res.stripeGeometry, res.stripe)
-  stripe.position.set(0, plankY(plank), DEPTH / 2 + 0.025)
-  group.add(board, stripe)
+// The board under a row plus the two side posts around it, all in the row's
+// brick colour. The posts start at the plank above the bay.
+function addFrame(group: THREE.Group, row: number, res: ShelfResources) {
+  const material = res.brickMaterials[row % res.brickMaterials.length]
+  const add = (geometry: THREE.BufferGeometry, x: number, y: number) => {
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.position.set(x, y, 0)
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    group.add(mesh)
+  }
+  add(res.plankGeometry, 0, plankY(row + 1))
+  const postX = innerWidth(res.cols) / 2 + SIDE / 2
+  add(res.postGeometry, -postX, plankY(row))
+  add(res.postGeometry, postX, plankY(row))
 }
 
 function addFilledBay(
@@ -157,11 +165,11 @@ export function buildRow(
     bays: [],
     disposed: false,
   }
-  addPlank(handle.group, row + 1, res)
+  addFrame(handle.group, row, res)
 
-  for (let col = 0; col < COLS; col++) {
-    const index = row * COLS + col
-    const placement = slotPlacement(index)
+  for (let col = 0; col < res.cols; col++) {
+    const index = row * res.cols + col
+    const placement = slotPlacement(index, res.cols)
     const slotPlaceholders = placeholders(handle.group, placement, res)
     const set = sets[col]
     if (!set) continue

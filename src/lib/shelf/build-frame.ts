@@ -1,18 +1,17 @@
 import * as THREE from "three"
 import {
   DEPTH,
-  INNER_WIDTH,
+  innerWidth,
   LEG,
-  OUTER_WIDTH,
-  PLANK,
+  outerWidth,
   SIDE,
+  STUD_PITCH,
   frameBottomY,
   frameHeight,
   frameTopY,
+  plankY,
 } from "@/lib/shelf/layout"
 import type { ShelfResources } from "@/lib/shelf/resources"
-
-const STUD_PITCH = 0.6
 
 // The part of the case that never changes while scrolling: both sides, the top
 // plank, the studded back wall, legs, floor shadow and the offset hard shadow.
@@ -23,32 +22,41 @@ export function buildFrame(rows: number, res: ShelfResources) {
   const bottom = frameBottomY(rows)
   const centerY = (frameTopY + bottom) / 2
 
-  const addBox = (
-    w: number,
-    h: number,
-    d: number,
+  const material = res.brickMaterials[(rows - 1) % res.brickMaterials.length]
+  const addBrick = (
+    geometry: THREE.BufferGeometry,
+    mat: THREE.Material,
     x: number,
-    y: number,
-    z: number
+    y: number
   ) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), res.ink)
-    mesh.position.set(x, y, z)
+    const mesh = new THREE.Mesh(geometry, mat)
+    mesh.position.set(x, y, 0)
     mesh.castShadow = true
     mesh.receiveShadow = true
     group.add(mesh)
   }
-
-  const sideX = INNER_WIDTH / 2 + SIDE / 2
-  addBox(SIDE, height, DEPTH, -sideX, centerY, 0)
-  addBox(SIDE, height, DEPTH, sideX, centerY, 0)
-  addBox(INNER_WIDTH, PLANK, DEPTH, 0, 0, 0)
-  const legX = OUTER_WIDTH / 2 - 0.3
-  addBox(0.5, LEG, 0.9, -legX, bottom - LEG / 2, 0)
-  addBox(0.5, LEG, 0.9, legX, bottom - LEG / 2, 0)
-  addBox(OUTER_WIDTH, height, 0.3, 0.55, centerY - 0.55, -DEPTH / 2 - 0.2)
+  // Top board, the caps of the side posts at the very bottom, and the feet.
+  addBrick(
+    res.plankGeometry,
+    res.brickMaterials[(rows + 1) % res.brickMaterials.length],
+    0,
+    0
+  )
+  const sideX = innerWidth(res.cols) / 2 + SIDE / 2
+  addBrick(res.plateGeometry, material, -sideX, plankY(rows))
+  addBrick(res.plateGeometry, material, sideX, plankY(rows))
+  const legX = outerWidth(res.cols) / 2 - DEPTH / 2
+  addBrick(res.legGeometry, material, -legX, bottom)
+  addBrick(res.legGeometry, material, legX, bottom)
+  const slab = new THREE.Mesh(
+    new THREE.BoxGeometry(outerWidth(res.cols), height, 0.3),
+    res.ink
+  )
+  slab.position.set(0.55, centerY - 0.55, -DEPTH / 2 - 0.2)
+  group.add(slab)
 
   const wall = new THREE.Mesh(
-    new THREE.PlaneGeometry(INNER_WIDTH, height),
+    new THREE.PlaneGeometry(innerWidth(res.cols), height),
     new THREE.MeshStandardMaterial({
       color: res.palette.cream,
       roughness: 0.95,
@@ -66,11 +74,15 @@ function buildStuds(height: number, centerY: number, res: ShelfResources) {
   const positions: Array<[number, number]> = []
   const top = centerY + height / 2
   for (
-    let x = -INNER_WIDTH / 2 + 0.4;
-    x < INNER_WIDTH / 2 - 0.2;
+    let x = -innerWidth(res.cols) / 2 + STUD_PITCH / 2;
+    x < innerWidth(res.cols) / 2 - 0.2;
     x += STUD_PITCH
   ) {
-    for (let y = top - 0.4; y > top - height + 0.2; y -= STUD_PITCH) {
+    for (
+      let y = top - STUD_PITCH / 2;
+      y > top - height + 0.2;
+      y -= STUD_PITCH
+    ) {
       positions.push([x, y])
     }
   }
@@ -92,7 +104,7 @@ function buildStuds(height: number, centerY: number, res: ShelfResources) {
 
 function buildFloorShadow(floorY: number, res: ShelfResources) {
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(OUTER_WIDTH + 4, 4.2),
+    new THREE.PlaneGeometry(outerWidth(res.cols) + 4, 4.2),
     new THREE.MeshBasicMaterial({
       map: res.shadowTexture,
       transparent: true,

@@ -5,6 +5,8 @@ export interface ShelfPalette {
   paper: string
   cream: string
   mint: string
+  /** The purple behind the shelf. */
+  stage: string
   accents: string[]
 }
 
@@ -18,6 +20,7 @@ export function readPalette(): ShelfPalette {
     paper: read("--color-paper"),
     cream: read("--color-cream"),
     mint: read("--color-brand-mint"),
+    stage: read("--color-brand-indigo"),
     accents: [
       read("--color-brand-pink"),
       read("--color-brand-indigo"),
@@ -268,5 +271,99 @@ export function drawSoftShadow(ink: string, alpha: number) {
   ctx.globalAlpha = alpha
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, 128, 128)
+  return canvas
+}
+
+export interface ScreenInfo {
+  setCount: number
+  totalSlots: number
+  pieceCount: number
+}
+
+const SCREEN_W = 800
+const SCREEN_H = 1200
+
+const grouped = (value: number) => value.toLocaleString("lt-LT")
+
+// The side screen: the same summary the page shows beside the shelf.
+export function drawScreen(info: ScreenInfo, palette: ShelfPalette) {
+  const { canvas, ctx } = newCanvas(SCREEN_W, SCREEN_H)
+  ctx.fillStyle = palette.cream
+  ctx.fillRect(0, 0, SCREEN_W, SCREEN_H)
+  ctx.fillStyle = palette.ink
+  ctx.textBaseline = "alphabetic"
+
+  ctx.globalAlpha = 0.65
+  ctx.font = `500 32px ${MONO}`
+  ctx.fillText("TAVO KOLEKCIJA", 56, 92)
+  ctx.globalAlpha = 1
+
+  ctx.font = `800 168px ${DISPLAY}`
+  ctx.fillText("MANO", 52, 262)
+  ctx.save()
+  ctx.translate(56, 300)
+  ctx.rotate((-1.5 * Math.PI) / 180)
+  ctx.fillStyle = palette.accents[4]
+  ctx.strokeStyle = palette.ink
+  ctx.lineWidth = 10
+  roundRect(ctx, 0, 0, 560, 172, 4)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = palette.ink
+  ctx.font = `800 140px ${DISPLAY}`
+  ctx.fillText("LENTYNA", 22, 142)
+  ctx.restore()
+
+  // Counter card with its hard shadow.
+  ctx.fillStyle = palette.ink
+  roundRect(ctx, 64, 568, 688, 340, 36)
+  ctx.fill()
+  ctx.fillStyle = palette.paper
+  ctx.strokeStyle = palette.ink
+  ctx.lineWidth = 8
+  roundRect(ctx, 48, 552, 688, 340, 36)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = palette.ink
+  ctx.globalAlpha = 0.65
+  ctx.font = `500 28px ${MONO}`
+  ctx.fillText("SURINKTA KOLEKCIJOS", 88, 616)
+  ctx.globalAlpha = 1
+  ctx.font = `800 150px ${DISPLAY}`
+  const count = grouped(info.setCount)
+  ctx.fillText(count, 88, 766)
+  const countWidth = ctx.measureText(count).width
+  ctx.globalAlpha = 0.3
+  ctx.fillText(` / ${grouped(info.totalSlots)}`, 88 + countWidth, 766)
+  ctx.globalAlpha = 1
+
+  const segments = 10
+  const filled = Math.floor(
+    (info.totalSlots > 0 ? info.setCount / info.totalSlots : 0) * segments
+  )
+  const gap = 10
+  const pill = (640 - gap * (segments - 1)) / segments
+  for (let i = 0; i < segments; i++) {
+    ctx.fillStyle = i < filled ? palette.mint : palette.paper
+    ctx.lineWidth = 6
+    roundRect(ctx, 88 + i * (pill + gap), 820, pill, 30, 15)
+    ctx.fill()
+    ctx.stroke()
+  }
+
+  const stats: Array<[string, string]> = [
+    [grouped(info.pieceCount), "DETALIŲ SURINKTA"],
+    [grouped(Math.max(0, info.totalSlots - info.setCount)), "LAISVŲ VIETŲ"],
+  ]
+  stats.forEach(([value, label], i) => {
+    const x = 56 + i * 372
+    ctx.fillStyle = palette.ink
+    ctx.font = `800 84px ${DISPLAY}`
+    ctx.fillText(value, x, 1030)
+    ctx.globalAlpha = 0.65
+    ctx.font = `500 26px ${MONO}`
+    ctx.fillText(label, x, 1076)
+    ctx.globalAlpha = 1
+  })
   return canvas
 }

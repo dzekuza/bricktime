@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import Nav from "@/components/Nav"
 import Footer from "@/components/Footer"
@@ -16,6 +16,8 @@ export default function Shelf() {
   const { user, loading: authLoading } = useAuth()
   const { sets, loading, error } = useReturnedSets(user?.id)
   const catalogSize = useCatalogSize()
+  // Wide stages show the summary on a screen inside the 3D scene.
+  const [screenInScene, setScreenInScene] = useState(false)
 
   const totalSlots = Math.max(catalogSize ?? 0, sets.length, MIN_SLOTS)
   const pieceCount = useMemo(
@@ -24,6 +26,28 @@ export default function Shelf() {
   )
   const waiting =
     authLoading || catalogSize === null || (user !== null && loading)
+
+  // Shown over the stage when there is nothing to look at yet.
+  const notice =
+    !authLoading && !user ? (
+      <div className="brick-card bg-paper p-4">
+        <p className="text-[15px] leading-[1.5] text-ink/70">
+          Prisijunk, kad pamatytum savo lentyną.
+        </p>
+        <Button asChild className="mt-3 rounded-full">
+          <Link to="/paskyra">Prisijungti</Link>
+        </Button>
+      </div>
+    ) : !waiting && !error && sets.length === 0 ? (
+      <div className="brick-card bg-paper p-4">
+        <p className="text-[15px] leading-[1.5] text-ink/70">
+          Lentyna dar tuščia. Grąžink pirmą rinkinį ir jis atsistos čia.
+        </p>
+        <Button asChild className="mt-3 rounded-full">
+          <Link to="/rinkiniai">Pasirink rinkinį</Link>
+        </Button>
+      </div>
+    ) : null
 
   return (
     <>
@@ -36,40 +60,36 @@ export default function Shelf() {
       <Nav />
 
       <main className="bg-paper text-ink">
-        <div className="mx-auto grid max-w-[1320px] gap-10 px-4 pt-16 pb-24 md:px-7 lg:grid-cols-[minmax(300px,420px)_minmax(0,1fr)]">
-          <section className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
-            <p className="label-mono text-ink/60">Tavo kolekcija</p>
-            <h1 className="heading-display text-d-xl tracking-[-0.015em] text-ink">
-              Mano
-              <br />
-              <span className="inline-block -rotate-[1.5deg] border-[3px] border-ink bg-brand-yellow px-2 shadow-[5px_5px_0_rgba(0,27,33,0.12)]">
-                lentyna
-              </span>
-            </h1>
-            <p className="max-w-[46ch] text-[17px] leading-[1.65] text-ink/65">
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-10 px-4 pb-24 md:px-7">
+          <h1 className="sr-only">Mano lentyna</h1>
+
+          {waiting ? (
+            <div className="brick-card h-[min(78vh,860px)] min-h-[520px] bg-brand-indigo" />
+          ) : (
+            <ShelfStage
+              sets={sets}
+              totalSlots={totalSlots}
+              onWideChange={setScreenInScene}
+              notice={screenInScene ? notice : null}
+            />
+          )}
+
+          {/* The summary leads on a phone; on a wide screen the stage comes first. */}
+          <section className="order-first grid gap-5 lg:order-last lg:grid-cols-[minmax(300px,420px)_minmax(0,1fr)] lg:items-start">
+            {!screenInScene &&
+              (notice ??
+                (!waiting && !error && (
+                  <ShelfSummary
+                    setCount={sets.length}
+                    totalSlots={totalSlots}
+                    pieceCount={pieceCount}
+                    showStats
+                  />
+                )))}
+            <p className="text-[17px] leading-[1.65] text-ink/65 lg:col-start-2 lg:row-start-1 lg:max-w-[46ch]">
               Kiekvienas grąžintas rinkinys atsistoja čia, o prie jo prikabinama
               kortelė su informacija. Vietų tiek, kiek rinkinių kataloge.
             </p>
-
-            {!authLoading && !user ? (
-              <div className="brick-card bg-paper p-5">
-                <p className="text-[15px] leading-[1.6] text-ink/70">
-                  Prisijunk, kad pamatytum savo lentyną.
-                </p>
-                <Button asChild className="mt-4 rounded-full">
-                  <Link to="/paskyra">Prisijungti</Link>
-                </Button>
-              </div>
-            ) : (
-              !waiting &&
-              !error && (
-                <ShelfSummary
-                  setCount={sets.length}
-                  totalSlots={totalSlots}
-                  pieceCount={pieceCount}
-                />
-              )
-            )}
             {error && (
               <p
                 role="alert"
@@ -79,12 +99,6 @@ export default function Shelf() {
               </p>
             )}
           </section>
-
-          {waiting ? (
-            <div className="brick-card h-[min(78vh,860px)] min-h-[520px] bg-brand-indigo" />
-          ) : (
-            <ShelfStage sets={sets} totalSlots={totalSlots} />
-          )}
         </div>
       </main>
 

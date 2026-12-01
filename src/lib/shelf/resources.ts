@@ -1,8 +1,12 @@
 import * as THREE from "three"
 import {
-  PLANK,
-  INNER_WIDTH,
-  DEPTH,
+  legGeometry,
+  plankGeometry,
+  plateGeometry,
+  postGeometry,
+  screenFrameGeometry,
+} from "@/lib/shelf/brick-geometry"
+import {
   TAG_CORNER,
   TAG_HEIGHT,
   TAG_HOLE_DROP,
@@ -26,10 +30,18 @@ const GHOST_ASPECT = 560 / 460
 // are flagged `shared` and left alone when a row is disposed.
 export interface ShelfResources {
   palette: ShelfPalette
+  /** Bays per row this set of resources was built for. */
+  cols: number
   ink: THREE.MeshStandardMaterial
-  stripe: THREE.MeshStandardMaterial
-  plankGeometry: THREE.BoxGeometry
-  stripeGeometry: THREE.BoxGeometry
+  /** One glossy plastic material per accent colour; rows cycle through them. */
+  brickMaterials: THREE.MeshStandardMaterial[]
+  plankGeometry: THREE.BufferGeometry
+  postGeometry: THREE.BufferGeometry
+  plateGeometry: THREE.BufferGeometry
+  legGeometry: THREE.BufferGeometry
+  screenFrameGeometry: THREE.BufferGeometry
+  /** Yellow plastic for the side screen bezel. */
+  screenBezel: THREE.MeshStandardMaterial
   stringGeometry: THREE.CylinderGeometry
   tagGeometry: THREE.ExtrudeGeometry
   labelGeometry: THREE.PlaneGeometry
@@ -52,14 +64,29 @@ function texture(canvas: HTMLCanvasElement) {
   return share(tex)
 }
 
-export function createResources(palette: ShelfPalette): ShelfResources {
+export function createResources(
+  palette: ShelfPalette,
+  cols: number
+): ShelfResources {
   const ink = share(
     new THREE.MeshStandardMaterial({ color: palette.ink, roughness: 0.55 })
   )
-  const stripe = share(
+  // Indigo is the stage colour, so a case built in it would vanish into it.
+  const brickColors = palette.accents.filter((color) => color !== palette.stage)
+  const brickMaterials = brickColors.map((color) =>
+    share(
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.35,
+        vertexColors: true,
+      })
+    )
+  )
+  const screenBezel = share(
     new THREE.MeshStandardMaterial({
       color: palette.accents[4],
-      roughness: 0.6,
+      roughness: 0.35,
+      vertexColors: true,
     })
   )
   const ghostTexture = texture(drawGhost(palette))
@@ -85,8 +112,11 @@ export function createResources(palette: ShelfPalette): ShelfResources {
     })
   )
   const geometries = [
-    share(new THREE.BoxGeometry(INNER_WIDTH, PLANK, DEPTH)),
-    share(new THREE.BoxGeometry(INNER_WIDTH, 0.08, 0.05)),
+    share(plankGeometry(cols)),
+    share(postGeometry()),
+    share(plateGeometry()),
+    share(legGeometry()),
+    share(screenFrameGeometry()),
     share(createStringGeometry()),
     share(createTagGeometry()),
     share(new THREE.PlaneGeometry(TAG_WIDTH, TAG_HEIGHT)),
@@ -95,21 +125,30 @@ export function createResources(palette: ShelfPalette): ShelfResources {
 
   return {
     palette,
+    cols,
     ink,
-    stripe,
+    brickMaterials,
     plankGeometry: geometries[0],
-    stripeGeometry: geometries[1],
-    stringGeometry: geometries[2],
-    tagGeometry: geometries[3],
-    labelGeometry: geometries[4],
-    ghostGeometry: geometries[5],
+    postGeometry: geometries[1],
+    plateGeometry: geometries[2],
+    legGeometry: geometries[3],
+    screenFrameGeometry: geometries[4],
+    screenBezel,
+    stringGeometry: geometries[5],
+    tagGeometry: geometries[6],
+    labelGeometry: geometries[7],
+    ghostGeometry: geometries[8],
     ghostMaterial,
     emptyTagMaterial,
     shadowTexture,
     dispose: () => {
-      ;[ink, stripe, ghostMaterial, emptyTagMaterial].forEach((m) =>
-        m.dispose()
-      )
+      ;[
+        ink,
+        screenBezel,
+        ...brickMaterials,
+        ghostMaterial,
+        emptyTagMaterial,
+      ].forEach((m) => m.dispose())
       ;[ghostTexture, emptyTexture, shadowTexture].forEach((t) => t.dispose())
       geometries.forEach((g) => g.dispose())
     },

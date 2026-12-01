@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { ArrowUpIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { rowCountFor } from "@/lib/shelf/layout"
+import { WIDE_COLS, rowCountFor } from "@/lib/shelf/layout"
 import { SHELF_FONTS } from "@/lib/shelf/textures"
 import {
   createShelfScene,
@@ -14,6 +14,10 @@ interface ShelfStageProps {
   sets: ShelfSet[]
   /** Slots in the whole case: one per set in the catalog. */
   totalSlots: number
+  /** The stage is wide enough that the 3D side screen shows the summary. */
+  onWideChange?: (wide: boolean) => void
+  /** A small card pinned to the top left of the stage (login prompt, empty state). */
+  notice?: ReactNode
 }
 
 // Page scroll (px) that moves the camera down by one shelf row, and the gap the
@@ -31,7 +35,12 @@ function fontsReady() {
   return Promise.race([loading, timeout]).catch(() => undefined)
 }
 
-export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
+export function ShelfStage({
+  sets,
+  totalSlots,
+  onWideChange,
+  notice,
+}: ShelfStageProps) {
   const trackRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<ShelfScene | null>(null)
@@ -39,9 +48,11 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
   const [failed, setFailed] = useState(false)
   const [position, setPosition] = useState({ row: 1, rows: 2 })
   const [focused, setFocused] = useState<ShelfSet | null>(null)
+  const onWideChangeRef = useRef(onWideChange)
   const rowsRef = useRef(2)
+  const [cols, setCols] = useState(WIDE_COLS)
 
-  // The scroll distance depends on how many rows the catalog needs and on the
+  // The scroll distance depends on how many rows the case needs and on the
   // stage height (which follows the viewport), so the track height is
   // data-driven and set here instead of in a class.
   const sizeTrack = useCallback(() => {
@@ -50,6 +61,10 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
     if (!track || !stage) return
     track.style.height = `${stage.clientHeight + (rowsRef.current - 1) * SCROLL_PER_ROW}px`
   }, [])
+
+  useEffect(() => {
+    onWideChangeRef.current = onWideChange
+  }, [onWideChange])
 
   const syncScroll = useCallback(() => {
     const track = trackRef.current
@@ -74,6 +89,10 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
         scene = createShelfScene(stage, {
           onFocus: setFocused,
           onRowChange: (row, rows) => setPosition({ row, rows }),
+          onLayout: (wide, nextCols) => {
+            onWideChangeRef.current?.(wide)
+            setCols(nextCols)
+          },
         })
       } catch {
         setFailed(true)
@@ -92,14 +111,17 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
   }, [])
 
   useEffect(() => {
-    const track = trackRef.current
-    const stage = stageRef.current
-    if (!ready || !track || !stage) return
-    rowsRef.current = rowCountFor(Math.max(totalSlots, sets.length))
-    sizeTrack()
+    if (!ready) return
     sceneRef.current?.setData(sets, totalSlots, true)
     syncScroll()
-  }, [ready, sets, totalSlots, sizeTrack, syncScroll])
+  }, [ready, sets, totalSlots, syncScroll])
+
+  // Rows follow from how many bays fit across, so a phone needs more of them.
+  useEffect(() => {
+    rowsRef.current = rowCountFor(Math.max(totalSlots, sets.length), cols)
+    sizeTrack()
+    syncScroll()
+  }, [cols, sets.length, totalSlots, sizeTrack, syncScroll])
 
   useEffect(() => {
     const handleResize = () => {
@@ -122,7 +144,7 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
   }
 
   return (
-    <div ref={trackRef} className="relative">
+    <div ref={trackRef} className="relative lg:-mt-9">
       <div
         ref={stageRef}
         role="region"
@@ -136,6 +158,11 @@ export function ShelfStage({ sets, totalSlots }: ShelfStageProps) {
         )}
         {ready && (
           <>
+            {notice && (
+              <div className="absolute top-4 left-4 z-10 w-[min(92%,320px)]">
+                {notice}
+              </div>
+            )}
             {focused && (
               <div
                 onClick={(event) => event.stopPropagation()}
