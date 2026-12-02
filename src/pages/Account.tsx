@@ -914,12 +914,20 @@ export default function Account() {
                     {subscriber?.email ?? user.email}
                   </p>
                 </div>
-                <button
-                  onClick={() => setProfileOpen(true)}
-                  className="brick-hover-sm h-11 shrink-0 self-start rounded-full border-2 border-ink bg-paper px-5 font-mono text-[12px] font-bold text-ink transition-all sm:self-center"
-                >
-                  Redaguoti profilį →
-                </button>
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                  <Link
+                    to="/lentyna"
+                    className="brick-hover-sm inline-flex h-11 shrink-0 items-center rounded-full border-2 border-ink bg-brand-yellow px-5 font-mono text-[12px] font-bold text-ink transition-all"
+                  >
+                    Mano lentyna →
+                  </Link>
+                  <button
+                    onClick={() => setProfileOpen(true)}
+                    className="brick-hover-sm h-11 shrink-0 rounded-full border-2 border-ink bg-paper px-5 font-mono text-[12px] font-bold text-ink transition-all"
+                  >
+                    Redaguoti profilį →
+                  </button>
+                </div>
               </div>
 
               {showAvatarPicker && (

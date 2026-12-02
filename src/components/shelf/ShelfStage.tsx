@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { ArrowUpIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import AnimatedMascot from "@/components/AnimatedMascot"
 import { WIDE_COLS, rowCountFor } from "@/lib/shelf/layout"
 import { SHELF_FONTS } from "@/lib/shelf/textures"
 import {
@@ -188,12 +189,18 @@ export function ShelfStage({
                 ? "Spausk dar kartą – padėsi atgal"
                 : `Eilutė ${position.row} / ${position.rows}`}
             </p>
+            <div
+              onClick={(event) => event.stopPropagation()}
+              className="absolute right-4 bottom-2 z-10 w-24 cursor-pointer select-none md:w-32"
+            >
+              <AnimatedMascot className="h-auto w-full" aria-hidden="true" />
+            </div>
             {position.row > 1 && (
               <Button
                 size="icon"
                 variant="outline"
                 aria-label="Atgal į lentynos viršų"
-                className="absolute right-4 bottom-4 z-10 rounded-full border-2 border-ink bg-paper"
+                className="absolute right-32 bottom-4 z-10 rounded-full border-2 border-ink bg-paper md:right-40"
                 onClick={(event) => {
                   // Keep the click away from the scene underneath.
                   event.stopPropagation()
