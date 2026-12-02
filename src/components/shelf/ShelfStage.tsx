@@ -144,7 +144,7 @@ export function ShelfStage({
   }
 
   return (
-    <div ref={trackRef} className="relative lg:-mt-9">
+    <div ref={trackRef} className="relative">
       <div
         ref={stageRef}
         role="region"
