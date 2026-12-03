@@ -286,7 +286,7 @@ export function Coupons() {
       </div>
 
       <TableSection title="All Codes" loading={loading}>
-        <DataTable caption="Coupons" columns={columns} data={items} />
+        <DataTable caption="Coupons" searchable columns={columns} data={items} />
       </TableSection>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
