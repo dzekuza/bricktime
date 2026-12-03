@@ -217,9 +217,10 @@ Deno.serve(async (req) => {
     const {
       data: { user },
     } = await supabase.auth.getUser()
-    if (!user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
+    // The reply carries site-wide analytics, so a signed-in customer is not enough.
+    if (user?.app_metadata?.role !== "admin") {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       })
     }
