@@ -10,16 +10,16 @@ import { StatCards } from "@/components/application/dashboard/stat-cards"
 import { AreaChartCard } from "@/components/application/charts/area-chart-card"
 import { ComboChartCard } from "@/components/application/charts/combo-chart-card"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { DateRangeFilter } from "@/components/DateRangeFilter"
 import { ChartDataTable } from "@/components/ChartDataTable"
 import { Skeleton } from "@/components/ui/skeleton"
 import { DataTable } from "@/components/DataTable"
+import {
+  getVilniusToday,
+  resolvePeriod,
+  type Period,
+} from "@/lib/date-range"
+import { describePeriod } from "@/lib/date-range-copy"
 import { supabase } from "@/lib/supabase"
 import type { ColumnDef } from "@tanstack/react-table"
 
@@ -33,6 +33,7 @@ interface GaChannelRow {
 }
 
 interface GaData {
+  timeZone?: string | null
   totals: { sessions: number; users: number; conversions: number }
   series: { date: string; sessions: number; users: number }[]
   // Missing from an older get-analytics; null when the channels report failed.
@@ -56,6 +57,7 @@ interface GscData {
 }
 
 interface AnalyticsResponse {
+  range?: { startDate: string; endDate: string }
   ga: GaData | null
   gaError: string | null
   gsc: GscData | null
@@ -132,19 +134,28 @@ const pageColumns: ColumnDef<GscRow>[] = [
   },
 ]
 
-function formatDate(dateStr: string) {
+// The oldest day Google Analytics accepts, standing in for "all time".
+const ALL_TIME_START = "2015-08-14"
+
+function formatDate(dateStr: string, withYear: boolean) {
   // GA4/GSC return dates as YYYYMMDD or YYYY-MM-DD
   const normalized = dateStr.includes("-")
     ? dateStr
     : `${dateStr.slice(0, 4)}-${dateStr.slice(4, 6)}-${dateStr.slice(6, 8)}`
   return new Date(normalized).toLocaleDateString("lt-LT", {
+    year: withYear ? "2-digit" : undefined,
     month: "short",
     day: "numeric",
   })
 }
 
 export function Analytics() {
-  const [days, setDays] = useState("28")
+  const [period, setPeriod] = useState<Period>({ preset: "28d" })
+  const { from, to: endDate } = resolvePeriod(period, getVilniusToday())
+  const startDate = from ?? ALL_TIME_START
+  const periodLabel = describePeriod(period, "lt")
+  const rangeKey = `${startDate}..${endDate}`
+  const isLongRange = startDate.slice(0, 4) !== endDate.slice(0, 4)
   const [data, setData] = useState<AnalyticsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -156,7 +167,7 @@ export function Analytics() {
       setError(null)
       const { data: result, error: invokeError } =
         await supabase.functions.invoke<AnalyticsResponse>("get-analytics", {
-          body: { days: Number(days) },
+          body: { startDate, endDate },
         })
       if (cancelled) return
       if (invokeError) {
@@ -170,8 +181,17 @@ export function Analytics() {
             : null
         if (cancelled) return
         setError(detail ?? invokeError.message)
+        setData(null)
       } else if (result?.error) {
         setError(result.error)
+        setData(null)
+      } else if (
+        result?.range?.startDate !== startDate ||
+        result.range.endDate !== endDate
+      ) {
+        // An older get-analytics ignores the dates and answers for its own.
+        setError("Serveris dar nepalaiko datų filtro (get-analytics neatnaujinta).")
+        setData(null)
       } else {
         setData(result ?? null)
       }
@@ -181,7 +201,7 @@ export function Analytics() {
     return () => {
       cancelled = true
     }
-  }, [days])
+  }, [startDate, endDate])
 
   return (
     <div lang="lt" className="flex flex-col gap-6">
@@ -192,17 +212,15 @@ export function Analytics() {
             Srautas ir paieškos rezultatai iš Google Analytics ir Search Console
           </p>
         </div>
-        <Select value={days} onValueChange={setDays}>
-          <SelectTrigger aria-label="Date range" className="w-[160px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="7">Paskutinės 7 d.</SelectItem>
-            <SelectItem value="28">Paskutinės 28 d.</SelectItem>
-            <SelectItem value="90">Paskutinės 90 d.</SelectItem>
-          </SelectContent>
-        </Select>
+        <DateRangeFilter value={period} onChange={setPeriod} language="lt" />
       </div>
+
+      <p className="text-sm text-muted-foreground">
+        Filtras taikomas visiems šio puslapio rodikliams. Google Analytics dienas
+        skaičiuoja pagal savo paskyros laiko juostą
+        {data?.ga?.timeZone ? ` (${data.ga.timeZone})` : ""}. Search Console naudoja
+        JAV Ramiojo vandenyno laiką, vėluoja 2–3 d. ir saugo apie 16 mėn. duomenų.
+      </p>
 
       {error && (
         <Alert variant="destructive">
@@ -227,10 +245,10 @@ export function Analytics() {
 
       <StatCards
         stats={[
-          { label: "Sesijos", value: loading ? "—" : (data?.ga?.totals.sessions ?? 0).toLocaleString(), icon: UsersIcon },
-          { label: "Konversijos", value: loading ? "—" : (data?.ga?.totals.conversions ?? 0).toLocaleString(), icon: TargetIcon },
-          { label: "Paspaudimai (GSC)", value: loading ? "—" : (data?.gsc?.totals.clicks ?? 0).toLocaleString(), icon: MousePointerClickIcon },
-          { label: "Rodymai (GSC)", value: loading ? "—" : (data?.gsc?.totals.impressions ?? 0).toLocaleString(), icon: EyeIcon },
+          { label: "Sesijos", value: loading || !data?.ga ? "—" : data.ga.totals.sessions.toLocaleString(), icon: UsersIcon },
+          { label: "Konversijos", value: loading || !data?.ga ? "—" : data.ga.totals.conversions.toLocaleString(), icon: TargetIcon },
+          { label: "Paspaudimai (GSC)", value: loading || !data?.gsc ? "—" : data.gsc.totals.clicks.toLocaleString(), icon: MousePointerClickIcon },
+          { label: "Rodymai (GSC)", value: loading || !data?.gsc ? "—" : data.gsc.totals.impressions.toLocaleString(), icon: EyeIcon },
         ]}
       />
 
@@ -250,21 +268,22 @@ export function Analytics() {
                 rows={data.ga.series}
               />
               <AreaChartCard
+                key={rangeKey}
                 title="Srautas"
                 variant="overlap"
                 tiles
                 className="h-[460px]"
                 periods={[
                   {
-                    id: days,
-                    label: `Paskutinės ${days} d.`,
+                    id: rangeKey,
+                    label: periodLabel,
                     data: {
                       series: [
                         { key: "sessions", label: "Sesijos" },
                         { key: "users", label: "Vartotojai" },
                       ],
                       points: data.ga.series.map((p) => ({
-                        label: formatDate(p.date),
+                        label: formatDate(p.date, isLongRange),
                         sessions: p.sessions,
                         users: p.users,
                       })),
@@ -293,6 +312,7 @@ export function Analytics() {
                 rows={data.gsc.series}
               />
               <ComboChartCard
+                key={rangeKey}
                 title="Paieška"
                 barLabel="Paspaudimai"
                 lineLabel="Rodymai"
@@ -300,10 +320,10 @@ export function Analytics() {
                 className="h-[460px]"
                 periods={[
                   {
-                    id: days,
-                    label: `Paskutinės ${days} d.`,
+                    id: rangeKey,
+                    label: periodLabel,
                     data: data.gsc.series.map((p) => ({
-                      label: formatDate(p.date),
+                      label: formatDate(p.date, isLongRange),
                       bars: p.clicks,
                       line: p.impressions,
                     })),

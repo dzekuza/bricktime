@@ -8,7 +8,11 @@ import { fetchLastPayments, fetchPlanPricing, formatEuro, getMonthlyRevenue } fr
 import { PlanBreakdownTable } from '@/components/dashboard/PlanBreakdownTable'
 import { RecentCustomersTable } from '@/components/dashboard/RecentCustomersTable'
 import { RecentOrdersTable } from '@/components/dashboard/RecentOrdersTable'
-import { useDashboardTables } from '@/hooks/use-dashboard-tables'
+import { usePlanBreakdown, useRecentTables } from '@/hooks/use-dashboard-tables'
+import { DateRangeFilter } from '@/components/DateRangeFilter'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { getVilniusToday, resolvePeriod, type Period } from '@/lib/date-range'
+import { describePeriod } from '@/lib/date-range-copy'
 
 const recentActivity = [
   { text: 'Mailbox row added to catalogue', time: '2 hours ago', type: 'product' },
@@ -20,13 +24,16 @@ const recentActivity = [
 
 export function Dashboard() {
   const [stats, setStats] = useState<Stat[]>([
-    { label: 'Total Products', value: '—', icon: PackageIcon },
-    { label: 'Active Subscribers', value: '—', icon: UsersIcon },
-    { label: 'Monthly Revenue', value: '—', icon: CreditCardIcon },
-    { label: 'Avg. Rating (all sets)', value: '—', icon: TrendingUpIcon },
+    { label: 'Total Products (now)', value: '—', icon: PackageIcon },
+    { label: 'Active Subscribers (now)', value: '—', icon: UsersIcon },
+    { label: 'Monthly Revenue (now)', value: '—', icon: CreditCardIcon },
+    { label: 'Avg. Rating (all sets, now)', value: '—', icon: TrendingUpIcon },
   ])
 
-  const tables = useDashboardTables()
+  const [period, setPeriod] = useState<Period>({ preset: 'all' })
+  const recent = useRecentTables(resolvePeriod(period, getVilniusToday()))
+  const breakdown = usePlanBreakdown()
+  const periodLabel = describePeriod(period, 'en')
 
   useEffect(() => {
     async function load() {
@@ -65,10 +72,10 @@ export function Dashboard() {
         : '—'
 
       setStats([
-        { label: 'Total Products', value: String(productCount ?? 0), icon: PackageIcon },
-        { label: 'Active Subscribers', value: (activeSubs?.length ?? 0).toLocaleString(), icon: UsersIcon },
-        { label: 'Monthly Revenue', value: mrr === null ? '—' : formatEuro(mrr), icon: CreditCardIcon },
-        { label: 'Avg. Rating (all sets)', value: avgRating, icon: TrendingUpIcon },
+        { label: 'Total Products (now)', value: String(productCount ?? 0), icon: PackageIcon },
+        { label: 'Active Subscribers (now)', value: (activeSubs?.length ?? 0).toLocaleString(), icon: UsersIcon },
+        { label: 'Monthly Revenue (now)', value: mrr === null ? '—' : formatEuro(mrr), icon: CreditCardIcon },
+        { label: 'Avg. Rating (all sets, now)', value: avgRating, icon: TrendingUpIcon },
       ])
     }
     load()
@@ -76,24 +83,45 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="text-muted-foreground text-sm">Welcome back. Here's what's happening.</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <p className="text-muted-foreground text-sm">
+            The date range applies to orders and new customers. Anything marked “now” is a current
+            total with no history to filter.
+          </p>
+        </div>
+        <DateRangeFilter value={period} onChange={setPeriod} />
       </div>
 
       <StatCards stats={stats} />
 
-      <RecentOrdersTable orders={tables.orders} loading={tables.loading} />
+      {recent.error && (
+        <Alert variant="destructive">
+          <AlertTitle>Could not load orders and customers</AlertTitle>
+          <AlertDescription>{recent.error}</AlertDescription>
+        </Alert>
+      )}
+
+      <RecentOrdersTable
+        orders={recent.orders.rows}
+        description={describeRows('orders placed', recent.orders, periodLabel)}
+        loading={recent.loading}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <RecentCustomersTable customers={tables.customers} loading={tables.loading} />
-        <PlanBreakdownTable plans={tables.plans} loading={tables.loading} />
+        <RecentCustomersTable
+          customers={recent.customers.rows}
+          description={describeRows('sign-ups', recent.customers, periodLabel)}
+          loading={recent.loading}
+        />
+        <PlanBreakdownTable plans={breakdown.plans} loading={breakdown.loading} />
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>Recent Activity</CardTitle>
-          <CardDescription>Latest updates across your catalogue and subscribers</CardDescription>
+          <CardDescription>Sample entries, not live data, so the date range does not apply</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-4">
@@ -110,4 +138,8 @@ export function Dashboard() {
       </Card>
     </div>
   )
+}
+
+function describeRows(noun: string, { rows, total }: { rows: unknown[]; total: number }, period: string) {
+  return `${period}: newest ${rows.length} of ${total} ${noun}`
 }

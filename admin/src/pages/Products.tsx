@@ -182,9 +182,9 @@ export function Products() {
       title: `${product.title} (copy)`,
       status: "available" as ProductStatus,
     }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data, error } = await supabase
       .from("products")
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .insert(newProduct as any)
       .select()
       .single()
