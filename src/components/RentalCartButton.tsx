@@ -7,12 +7,14 @@ import { useRentalCart } from "@/hooks/useRentalCart"
 
 type RentalCartButtonProps = {
   productId: number
+  title: string
   /** "icon" is the compact square used in the sticky mobile bar. */
   layout?: "full" | "icon"
 }
 
 export function RentalCartButton({
   productId,
+  title,
   layout = "full",
 }: RentalCartButtonProps) {
   const { has, add, remove } = useRentalCart()
@@ -32,7 +34,7 @@ export function RentalCartButton({
       return
     }
     setNoteState(
-      add(productId) === "full"
+      add(productId, title) === "full"
         ? { productId, text: "Krepšelyje gali būti iki 10 rinkinių." }
         : null
     )

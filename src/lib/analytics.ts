@@ -123,9 +123,17 @@ export function trackEvent(name: string, params?: Record<string, unknown>) {
   else pendingPixelCalls.push(pixelCall)
 }
 
+/** False once `key` was reported in this tab, so a reload isn't counted twice. */
+export function isFirstReport(key: string): boolean {
+  if (sessionStorage.getItem(key)) return false
+  sessionStorage.setItem(key, "1")
+  return true
+}
+
 export type AnalyticsItem = {
   item_id: string
   item_name?: string
+  item_variant?: string
   price?: number
   quantity?: number
 }
@@ -174,6 +182,10 @@ function toPixelCall(
     value: params.value,
     content_type: "product",
     content_ids: (params.items as AnalyticsItem[]).map((item) => item.item_id),
+    contents: (params.items as AnalyticsItem[]).map((item) => ({
+      id: item.item_id,
+      quantity: item.quantity ?? 1,
+    })),
   }
   if (name !== "purchase") return ["track", event, data]
   // The eventID lets Meta drop a duplicate if the same order is sent twice.

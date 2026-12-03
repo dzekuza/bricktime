@@ -165,11 +165,16 @@ export default function MerchDrop() {
   const analyticsItem = (itemQuantity: number) => ({
     item_id: `merch:${item.id}`,
     item_name: item.name,
+    item_variant: selectedSize ?? undefined,
     price: Number(item.price),
     quantity: itemQuantity,
   })
   const trackCheckout = (name: "begin_checkout" | "add_payment_info") =>
-    trackItems(name, [analyticsItem(selectedQuantity)], totalCents / 100)
+    trackItems(
+      name,
+      [analyticsItem(selectedQuantity)],
+      (totalCents - shippingCents) / 100
+    )
 
   function handleAddToCart() {
     if (!selectedSize || !item || !canAddToCart) return

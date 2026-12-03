@@ -158,10 +158,11 @@ export function MerchCartSection() {
       rows.map((r) => ({
         item_id: `merch:${r.itemId}`,
         item_name: r.item?.name,
+        item_variant: r.size,
         price: r.item ? Number(r.item.price) : undefined,
         quantity: r.quantity,
       })),
-      totalCents / 100
+      (totalCents - shippingCents) / 100
     )
 
   async function createWalletSession(): Promise<string> {

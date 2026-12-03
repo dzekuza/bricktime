@@ -18,7 +18,7 @@ interface RentalCartContextValue {
   productIds: number[]
   count: number
   has: (productId: number) => boolean
-  add: (productId: number) => AddToRentalCartResult
+  add: (productId: number, title: string) => AddToRentalCartResult
   remove: (productId: number) => void
   clear: () => void
 }
@@ -61,13 +61,15 @@ export function RentalCartProvider({ children }: { children: ReactNode }) {
   )
 
   const add = useCallback(
-    (productId: number): AddToRentalCartResult => {
+    (productId: number, title: string): AddToRentalCartResult => {
       if (productIds.includes(productId)) return "added"
       if (productIds.length >= RENTAL_CART_MAX_SETS) return "full"
       setProductIds((prev) =>
         prev.includes(productId) ? prev : [...prev, productId]
       )
-      trackItems("add_to_cart", [{ item_id: `set:${productId}`, quantity: 1 }])
+      trackItems("add_to_cart", [
+        { item_id: `set:${productId}`, item_name: title, quantity: 1 },
+      ])
       return "added"
     },
     [productIds]

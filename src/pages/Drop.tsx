@@ -180,11 +180,13 @@ export default function Drop() {
       .select(
         "id, slug, title, subtitle, description, category, bricks, minifigs, build_time, image_url, gallery, tier, allowed_tiers, year, value, price, min_age, rating, faq, bags, story, minifig, compatibility, release_date, isDangerous"
       )
+    let isCancelled = false
     const request = isNumeric
       ? base.eq("id", Number(slug))
       : base.eq("slug", slug)
     request.single().then(({ data }) => {
-      if (!data) return
+      // A late answer for a set already left must not count as a view.
+      if (isCancelled || !data) return
       const p = data as unknown as DbProduct
       if (isNumeric) {
         navigate(`/rinkinys/${p.slug}`, { replace: true })
@@ -194,6 +196,9 @@ export default function Drop() {
       setLabel(p.title)
       trackItems("view_item", [{ item_id: `set:${p.id}`, item_name: p.title }])
     })
+    return () => {
+      isCancelled = true
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug])
 
@@ -570,7 +575,10 @@ export default function Drop() {
                       </Button>
                     )}
                     {!isRentedOut && product && (
-                      <RentalCartButton productId={product.id} />
+                      <RentalCartButton
+                        productId={product.id}
+                        title={product.title}
+                      />
                     )}
                   </div>
 
@@ -968,7 +976,11 @@ export default function Drop() {
             </Button>
           )}
           {!isRentedOut && product && (
-            <RentalCartButton productId={product.id} layout="icon" />
+            <RentalCartButton
+              productId={product.id}
+              title={product.title}
+              layout="icon"
+            />
           )}
         </div>
       </main>

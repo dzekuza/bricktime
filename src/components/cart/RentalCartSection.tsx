@@ -15,7 +15,7 @@ import { useRentalCart } from "@/hooks/useRentalCart"
 import { useSavedTerminal } from "@/hooks/useSavedTerminal"
 import { readFunctionError } from "@/lib/function-error"
 import { RENTAL_COURIER_FEE, toRentalErrorMessage } from "@/lib/rental"
-import { trackItems } from "@/lib/analytics"
+import { isFirstReport, trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 
 type CartProduct = {
@@ -68,9 +68,15 @@ export function RentalCartSection() {
       .split(",")
       .map(Number)
       .filter(Number.isSafeInteger)
+    if (isFirstReport(`claim-set:${returnSessionId}`)) {
+      trackItems(
+        "claim_set",
+        ids.map((id) => ({ item_id: `set:${id}`, quantity: 1 }))
+      )
+    }
     ids.forEach(remove)
     setPlacedCount(ids.length)
-  }, [paidReturn, placedCount, paidSets, remove])
+  }, [paidReturn, placedCount, paidSets, returnSessionId, remove])
 
   const idsKey = [...productIds].sort((a, b) => a - b).join(",")
   useEffect(() => {

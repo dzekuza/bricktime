@@ -189,10 +189,14 @@ export default function Subscribe() {
       )
       return
     }
+    // A gift card comes off the whole first payment, a coupon off the plan.
+    const firstPayment = appliedCoupon?.giftCardCode
+      ? Math.max(0, price + deliveryFee - appliedCoupon.discount_value)
+      : getDiscountedPrice(price) + deliveryFee
     trackItems(
       "begin_checkout",
       [{ item_id: `plan:${planKey}`, quantity: 1 }],
-      price + deliveryFee
+      Math.round(firstPayment * 100) / 100
     )
     window.location.assign(data.url)
   }

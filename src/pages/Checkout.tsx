@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { AuthForm } from "@/components/AuthForm"
 import { useState, useEffect, useMemo } from "react"
-import { trackItems } from "@/lib/analytics"
+import { isFirstReport, trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 import { readFunctionError } from "@/lib/function-error"
 import { waitForSubscriberBilling } from "@/lib/wait-for-subscriber"
@@ -177,15 +177,17 @@ export default function Checkout() {
   const homeDeliveryLabel = isDoorDeliveryInPlan
     ? "Įskaičiuota"
     : `+€${COURIER_FEE}`
-  const paidCourierState = usePaidCourierReturn(
-    user?.id,
+  const courierSessionId =
     params.get("courier_paid") === "true" ? params.get("session_id") : null
-  )
+  const paidCourierState = usePaidCourierReturn(user?.id, courierSessionId)
   useEffect(() => {
     if (paidCourierState !== "placed") return
+    if (isFirstReport(`claim-set:${courierSessionId}`)) {
+      trackItems("claim_set", [{ item_id: `set:${productId}`, quantity: 1 }])
+    }
     setHomeDelivery(true)
     setConfirmed(true)
-  }, [paidCourierState])
+  }, [paidCourierState, courierSessionId, productId])
   const [terminal, setTerminal] = useState<LpTerminal | null>(null)
   const [profileData, setProfileData] = useState<Partial<
     Record<keyof ProfileValues, string | null>
@@ -602,10 +604,18 @@ export default function Checkout() {
         ? HOME_DELIVERY_MONTHLY_FEE
         : 0
     const months = billing === "annual" ? 12 : 1
+    // create-checkout ignores a coupon when a gift card is applied, and takes
+    // the card's balance off the first invoice.
+    const planPrice = appliedGiftCard ? basePrice : discountedPrice
+    const firstPayment = Math.max(
+      0,
+      (planPrice + deliveryFee) * months -
+        (appliedGiftCard?.amountCents ?? 0) / 100
+    )
     trackItems(
       name,
       [{ item_id: `plan:${requiredTier.key}`, quantity: 1 }],
-      Math.round((discountedPrice + deliveryFee) * months * 100) / 100
+      Math.round(firstPayment * 100) / 100
     )
   }
 

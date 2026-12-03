@@ -31,7 +31,8 @@ export function WaitlistForm() {
       console.error("Failed to subscribe to Omnisend:", omnisendError)
     }
 
-    trackEvent("generate_lead", { method: "waitlist" })
+    // A repeat sign-up (unique violation) is not a new lead.
+    if (!error) trackEvent("generate_lead", { method: "waitlist" })
     setStatus("done")
   }
 
