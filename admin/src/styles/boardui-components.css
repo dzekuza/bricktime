@@ -17,14 +17,15 @@
 .bui-table {
   @apply w-full border-collapse text-start;
 }
-/* Header background + border-y live on the cells: with border-collapse the
+/* Header background + bottom border live on the cells: with border-collapse the
  * browser doesn't paint backgrounds/borders set on the <thead> row group.
+ * No top border: whatever sits above the table draws that line (the card's own
+ * edge, a bulk bar, a toolbar wrapper), so it never doubles up.
  * Backgrounds/borders are set with explicit CSS (theme vars) rather than
  * @apply, which drops border-width/bg on these row-group cells. */
 .bui-table th {
   @apply px-3 py-2.5 text-start align-middle text-body-medium text-text-tertiary whitespace-nowrap outline-none;
   background-color: var(--color-background-secondary-default);
-  border-top: 1px solid var(--color-separator-border);
   border-bottom: 1px solid var(--color-separator-border);
   transition: padding 200ms ease, font-size 200ms ease;
 }
