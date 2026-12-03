@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { CheckIcon } from "lucide-react"
+import { trackEvent } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 
 export function WaitlistForm() {
@@ -30,6 +31,8 @@ export function WaitlistForm() {
       console.error("Failed to subscribe to Omnisend:", omnisendError)
     }
 
+    // A repeat sign-up (unique violation) is not a new lead.
+    if (!error) trackEvent("generate_lead", { method: "waitlist" })
     setStatus("done")
   }
 

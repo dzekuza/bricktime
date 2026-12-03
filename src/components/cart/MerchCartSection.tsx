@@ -21,6 +21,7 @@ import { hasFreeMerchCourier } from "@/lib/courier"
 import { useMerchCart } from "@/hooks/useMerchCart"
 import { useSavedTerminal } from "@/hooks/useSavedTerminal"
 import { readFunctionError } from "@/lib/function-error"
+import { trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 import type { MerchItem } from "@/pages/Merch"
 
@@ -126,9 +127,7 @@ export function MerchCartSection() {
     applied?.subtotalCents === subtotalCents ? applied.code : null
   const discountCents = Math.min(activeCode?.amountOffCents ?? 0, subtotalCents)
   const shippingCents =
-    deliveryMethod === "courier" && !isCourierFree
-      ? MERCH_COURIER_FEE * 100
-      : 0
+    deliveryMethod === "courier" && !isCourierFree ? MERCH_COURIER_FEE * 100 : 0
   const totalCents = subtotalCents - discountCents + shippingCents
   const isDeliveryReady = deliveryMethod === "courier" || terminal !== null
   const canCheckout =
@@ -152,6 +151,19 @@ export function MerchCartSection() {
   // wallet button is only offered without one; those orders use the pay button.
   const canUseWallet = canCheckout && !activeCode
   const walletOrderKey = JSON.stringify(checkoutBody)
+
+  const trackCheckout = (name: "begin_checkout" | "add_payment_info") =>
+    trackItems(
+      name,
+      rows.map((r) => ({
+        item_id: `merch:${r.itemId}`,
+        item_name: r.item?.name,
+        item_variant: r.size,
+        price: r.item ? Number(r.item.price) : undefined,
+        quantity: r.quantity,
+      })),
+      (totalCents - shippingCents) / 100
+    )
 
   async function createWalletSession(): Promise<string> {
     const { data, error } = await supabase.functions.invoke(
@@ -188,6 +200,7 @@ export function MerchCartSection() {
       setBuying(false)
       return
     }
+    trackCheckout("begin_checkout")
     window.location.href = data.url
   }
 
@@ -252,6 +265,10 @@ export function MerchCartSection() {
 
             {canUseWallet && (
               <WalletCheckout
+                onConfirmPayment={() => {
+                  trackCheckout("begin_checkout")
+                  trackCheckout("add_payment_info")
+                }}
                 orderKey={walletOrderKey}
                 createSession={createWalletSession}
                 onError={setBuyError}

@@ -10,6 +10,7 @@ import {
 import { useSavedTerminal } from "@/hooks/useSavedTerminal"
 import { readFunctionError } from "@/lib/function-error"
 import { RENTAL_COURIER_FEE } from "@/lib/rental"
+import { trackEvent, trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 
 type Delivery = "locker" | "courier"
@@ -76,6 +77,11 @@ export function MysteryBoxRequestDialog({
         )
         return
       }
+      trackItems(
+        "begin_checkout",
+        [{ item_id: "mystery_courier", quantity: 1 }],
+        RENTAL_COURIER_FEE
+      )
       window.location.assign(data.url)
       return
     }
@@ -89,6 +95,7 @@ export function MysteryBoxRequestDialog({
       setError(toMysteryErrorMessage(rpcError.message))
       return
     }
+    trackEvent("request_mystery_box")
     onRequested()
     onOpenChange(false)
   }

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { AuthForm } from "@/components/AuthForm"
 import { useState, useEffect, useMemo } from "react"
+import { isFirstReport, trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 import { readFunctionError } from "@/lib/function-error"
 import { waitForSubscriberBilling } from "@/lib/wait-for-subscriber"
@@ -176,15 +177,17 @@ export default function Checkout() {
   const homeDeliveryLabel = isDoorDeliveryInPlan
     ? "Įskaičiuota"
     : `+€${COURIER_FEE}`
-  const paidCourierState = usePaidCourierReturn(
-    user?.id,
+  const courierSessionId =
     params.get("courier_paid") === "true" ? params.get("session_id") : null
-  )
+  const paidCourierState = usePaidCourierReturn(user?.id, courierSessionId)
   useEffect(() => {
     if (paidCourierState !== "placed") return
+    if (isFirstReport(`claim-set:${courierSessionId}`)) {
+      trackItems("claim_set", [{ item_id: `set:${productId}`, quantity: 1 }])
+    }
     setHomeDelivery(true)
     setConfirmed(true)
-  }, [paidCourierState])
+  }, [paidCourierState, courierSessionId, productId])
   const [terminal, setTerminal] = useState<LpTerminal | null>(null)
   const [profileData, setProfileData] = useState<Partial<
     Record<keyof ProfileValues, string | null>
@@ -446,6 +449,11 @@ export default function Checkout() {
       setGcError("Klaida kuriant mokėjimą. Bandyk dar kartą.")
       return
     }
+    trackItems(
+      "begin_checkout",
+      [{ item_id: "gift_card", quantity: 1 }],
+      gcAmount / 100
+    )
     window.location.assign(data.url)
   }
 
@@ -587,6 +595,29 @@ export default function Checkout() {
     (homeDelivery ? hasAddress : !!terminal) &&
     !appliedCoupon &&
     !appliedGiftCard
+
+  // What the first payment is expected to be; `purchase` later reports
+  // Stripe's own figure.
+  function trackPlanCheckout(name: "begin_checkout" | "add_payment_info") {
+    const deliveryFee =
+      homeDelivery && requiredTier.key !== "mega"
+        ? HOME_DELIVERY_MONTHLY_FEE
+        : 0
+    const months = billing === "annual" ? 12 : 1
+    // create-checkout ignores a coupon when a gift card is applied, and takes
+    // the card's balance off the first invoice.
+    const planPrice = appliedGiftCard ? basePrice : discountedPrice
+    const firstPayment = Math.max(
+      0,
+      (planPrice + deliveryFee) * months -
+        (appliedGiftCard?.amountCents ?? 0) / 100
+    )
+    trackItems(
+      name,
+      [{ item_id: `plan:${requiredTier.key}`, quantity: 1 }],
+      Math.round(firstPayment * 100) / 100
+    )
+  }
 
   async function createWalletSession(): Promise<string> {
     const origin = window.location.origin
@@ -772,6 +803,7 @@ export default function Checkout() {
       )
       return
     }
+    trackPlanCheckout("begin_checkout")
     window.location.assign(data.url)
   }
 
@@ -836,6 +868,11 @@ export default function Checkout() {
         )
         return false
       }
+      trackItems(
+        "begin_checkout",
+        [{ item_id: "courier", quantity: 1 }],
+        COURIER_FEE
+      )
       window.location.assign(data.url)
       return false
     }
@@ -860,6 +897,7 @@ export default function Checkout() {
       setConfirmError(toRentalErrorMessage(error.message))
       return false
     }
+    trackItems("claim_set", [{ item_id: `set:${product.id}`, quantity: 1 }])
     setConfirmed(true)
     return true
   }
@@ -987,7 +1025,10 @@ export default function Checkout() {
           <h1 className="heading-display text-d-sm text-ink">
             Produktas nerastas
           </h1>
-          <Link to="/rinkiniai" className="mt-6 inline-block text-ink underline">
+          <Link
+            to="/rinkiniai"
+            className="mt-6 inline-block text-ink underline"
+          >
             ← Grįžti į produktus
           </Link>
         </div>
@@ -2005,6 +2046,10 @@ export default function Checkout() {
                     {canUseWallet && (
                       <div className="mb-4">
                         <WalletCheckout
+                          onConfirmPayment={() => {
+                            trackPlanCheckout("begin_checkout")
+                            trackPlanCheckout("add_payment_info")
+                          }}
                           orderKey={`${productId ?? ""}|${requiredTier.key}|${billing}|${homeDelivery}`}
                           createSession={createWalletSession}
                           onError={setPurchaseError}

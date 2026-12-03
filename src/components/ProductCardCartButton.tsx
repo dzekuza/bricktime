@@ -41,7 +41,7 @@ export function ProductCardCartButton({
 
   function handleClick() {
     if (isInCart) remove(productId)
-    else add(productId)
+    else add(productId, title)
   }
 
   return (

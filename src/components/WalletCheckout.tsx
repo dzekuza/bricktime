@@ -18,6 +18,8 @@ type WalletCheckoutProps = {
   onError: (message: string) => void
   /** True while a wallet payment is being authorised, so other pay buttons can lock. */
   onPendingChange: (isPending: boolean) => void
+  /** The buyer authorised the payment in their wallet. */
+  onConfirmPayment: () => void
 }
 
 /**
@@ -30,6 +32,7 @@ export function WalletCheckout({
   createSession,
   onError,
   onPendingChange,
+  onConfirmPayment,
 }: WalletCheckoutProps) {
   const [session, setSession] = useState<{
     key: string
@@ -71,7 +74,11 @@ export function WalletCheckout({
       stripe={stripePromise}
       options={{ clientSecret: session.secret }}
     >
-      <WalletButtons onError={onError} onPendingChange={onPendingChange} />
+      <WalletButtons
+        onError={onError}
+        onPendingChange={onPendingChange}
+        onConfirmPayment={onConfirmPayment}
+      />
     </CheckoutElementsProvider>
   )
 }
@@ -79,7 +86,11 @@ export function WalletCheckout({
 function WalletButtons({
   onError,
   onPendingChange,
-}: Pick<WalletCheckoutProps, "onError" | "onPendingChange">) {
+  onConfirmPayment,
+}: Pick<
+  WalletCheckoutProps,
+  "onError" | "onPendingChange" | "onConfirmPayment"
+>) {
   const checkout = useCheckoutElements()
   const [isAvailable, setIsAvailable] = useState(false)
 
@@ -106,6 +117,7 @@ function WalletButtons({
         onConfirm={async (event) => {
           if (checkout.type !== "success") return
           onPendingChange(true)
+          onConfirmPayment()
           const result = await checkout.checkout.confirm({
             expressCheckoutConfirmEvent: event,
           })

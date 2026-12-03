@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 
+import { isFirstReport, trackEvent } from "@/lib/analytics"
 import { MysteryBoxRequestDialog } from "@/components/account/MysteryBoxRequestDialog"
 import type { RentedOrder } from "@/components/account/RentedOrderCard"
 import { useBillingCountdown } from "@/hooks/useBillingCountdown"
@@ -66,6 +67,9 @@ export function MysteryBoxRequest({
     )
       return
     handledSessionId.current = returnSessionId
+    if (isFirstReport(`mystery-request:${returnSessionId}`)) {
+      trackEvent("request_mystery_box")
+    }
     onRequested()
   }, [paidReturn, returnSessionId, onRequested])
 
