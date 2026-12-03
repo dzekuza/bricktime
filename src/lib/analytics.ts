@@ -41,8 +41,11 @@ export function loadGoogleAnalytics() {
   document.head.appendChild(script)
 
   window.dataLayer = window.dataLayer ?? []
-  window.gtag = function gtag(...args: unknown[]) {
-    window.dataLayer!.push(args)
+  window.gtag = function gtag() {
+    // gtag.js only runs commands pushed as an `arguments` object; a plain
+    // array is silently ignored.
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments)
   }
   window.gtag("js", new Date())
   window.gtag("config", GA_MEASUREMENT_ID)
@@ -120,30 +123,59 @@ export function trackEvent(name: string, params?: Record<string, unknown>) {
   else pendingPixelCalls.push(pixelCall)
 }
 
+export type AnalyticsItem = {
+  item_id: string
+  item_name?: string
+  price?: number
+  quantity?: number
+}
+
+/** A shopping event in GA4's shape; `value` is in euros. */
+export function trackItems(
+  name:
+    | "view_item"
+    | "add_to_cart"
+    | "begin_checkout"
+    | "add_payment_info"
+    | "claim_set",
+  items: AnalyticsItem[],
+  value?: number
+) {
+  trackEvent(name, {
+    ...(value !== undefined && { currency: "EUR", value }),
+    items,
+  })
+}
+
 // Meta only optimises ads and reports ROAS on its standard events, so GA's
 // names are mapped to them; anything else stays a custom event.
+const PIXEL_EVENTS: Record<string, string> = {
+  view_item: "ViewContent",
+  add_to_cart: "AddToCart",
+  begin_checkout: "InitiateCheckout",
+  add_payment_info: "AddPaymentInfo",
+  purchase: "Purchase",
+  sign_up: "CompleteRegistration",
+  generate_lead: "Lead",
+}
+
 function toPixelCall(
   name: string,
   params?: Record<string, unknown>
 ): unknown[] {
+  const event = PIXEL_EVENTS[name]
   // A Purchase without its amount would count as a €0 sale and skew ROAS.
-  if (name === "purchase" && typeof params?.value === "number") {
-    const items = Array.isArray(params.items)
-      ? (params.items as { item_id?: unknown }[])
-      : []
-    return [
-      "track",
-      "Purchase",
-      {
-        currency: params.currency,
-        value: params.value,
-        content_type: "product",
-        content_ids: items.map((item) => item.item_id),
-      },
-      // Lets Meta drop a duplicate if the same order is ever sent twice.
-      { eventID: params.transaction_id },
-    ]
+  if (!event || (name === "purchase" && typeof params?.value !== "number")) {
+    return ["trackCustom", name, params]
   }
-  if (name === "sign_up") return ["track", "CompleteRegistration", params]
-  return ["trackCustom", name, params]
+  if (!Array.isArray(params?.items)) return ["track", event, params]
+  const data = {
+    currency: params.currency,
+    value: params.value,
+    content_type: "product",
+    content_ids: (params.items as AnalyticsItem[]).map((item) => item.item_id),
+  }
+  if (name !== "purchase") return ["track", event, data]
+  // The eventID lets Meta drop a duplicate if the same order is sent twice.
+  return ["track", event, data, { eventID: params.transaction_id }]
 }

@@ -15,6 +15,7 @@ import { useRentalCart } from "@/hooks/useRentalCart"
 import { useSavedTerminal } from "@/hooks/useSavedTerminal"
 import { readFunctionError } from "@/lib/function-error"
 import { RENTAL_COURIER_FEE, toRentalErrorMessage } from "@/lib/rental"
+import { trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 
 type CartProduct = {
@@ -221,6 +222,11 @@ export function RentalCartSection() {
         )
         return
       }
+      trackItems(
+        "begin_checkout",
+        [{ item_id: "courier", quantity: 1 }],
+        RENTAL_COURIER_FEE
+      )
       window.location.assign(data.url)
       return
     }
@@ -238,6 +244,10 @@ export function RentalCartSection() {
       setClaimError(toRentalErrorMessage(error.message))
       return
     }
+    trackItems(
+      "claim_set",
+      rows.map((r) => ({ item_id: `set:${r.id}`, quantity: 1 }))
+    )
     setPlacedCount(rows.length)
     clear()
   }

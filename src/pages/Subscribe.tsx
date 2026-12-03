@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { useSearchParams, Link, useNavigate } from "react-router-dom"
 import { useAuth } from "@/hooks/useAuth"
+import { trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 import { readFunctionError } from "@/lib/function-error"
 import { waitForSubscriberBilling } from "@/lib/wait-for-subscriber"
@@ -188,6 +189,11 @@ export default function Subscribe() {
       )
       return
     }
+    trackItems(
+      "begin_checkout",
+      [{ item_id: `plan:${planKey}`, quantity: 1 }],
+      price + deliveryFee
+    )
     window.location.assign(data.url)
   }
 

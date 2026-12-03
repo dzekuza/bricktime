@@ -7,6 +7,8 @@ import {
   type ReactNode,
 } from "react"
 
+import { trackItems } from "@/lib/analytics"
+
 // Mirrors the limit claim_rentals enforces.
 export const RENTAL_CART_MAX_SETS = 10
 
@@ -65,6 +67,7 @@ export function RentalCartProvider({ children }: { children: ReactNode }) {
       setProductIds((prev) =>
         prev.includes(productId) ? prev : [...prev, productId]
       )
+      trackItems("add_to_cart", [{ item_id: `set:${productId}`, quantity: 1 }])
       return "added"
     },
     [productIds]

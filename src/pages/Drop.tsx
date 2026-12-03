@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
+import { trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 import { formatReleaseMonthFirst } from "@/lib/vilnius-time"
 import Nav from "@/components/Nav"
@@ -191,6 +192,7 @@ export default function Drop() {
       }
       setProduct(p)
       setLabel(p.title)
+      trackItems("view_item", [{ item_id: `set:${p.id}`, item_name: p.title }])
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug])

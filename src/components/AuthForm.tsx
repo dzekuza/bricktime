@@ -29,7 +29,10 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
       })
       setLoading(false)
       if (error) setError(translateAuthError(error.message))
-      else onClose()
+      else {
+        trackEvent("login", { method: "email" })
+        onClose()
+      }
     } else if (mode === "forgot") {
       // Supabase answers "sent" even for an unknown email, which left people
       // waiting for a link that never came. A failed lookup falls through to

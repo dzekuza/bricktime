@@ -3,6 +3,7 @@ import { Link, useParams, useNavigate } from "react-router-dom"
 import Nav from "@/components/Nav"
 import { useBreadcrumbLabel } from "@/contexts/BreadcrumbContext"
 import Footer from "@/components/Footer"
+import { trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/hooks/useAuth"
 import { hasFreeMerchCourier } from "@/lib/courier"
@@ -96,6 +97,12 @@ export default function MerchDrop() {
       setActiveImage(data.image_url ?? data.image_urls?.[0] ?? null)
       setLabel(data.name)
       setLoading(false)
+      const price = Number(data.price)
+      trackItems(
+        "view_item",
+        [{ item_id: `merch:${data.id}`, item_name: data.name, price }],
+        price
+      )
     }
     load(slug)
     return () => {
@@ -148,20 +155,34 @@ export default function MerchDrop() {
   const activeCode =
     applied?.subtotalCents === subtotalCents ? applied.code : null
   const shippingCents =
-    deliveryMethod === "courier" && !isCourierFree
-      ? MERCH_COURIER_FEE * 100
-      : 0
+    deliveryMethod === "courier" && !isCourierFree ? MERCH_COURIER_FEE * 100 : 0
   const totalCents =
     subtotalCents -
     Math.min(activeCode?.amountOffCents ?? 0, subtotalCents) +
     shippingCents
   const isDeliveryReady = deliveryMethod === "courier" || terminal !== null
 
+  const analyticsItem = (itemQuantity: number) => ({
+    item_id: `merch:${item.id}`,
+    item_name: item.name,
+    price: Number(item.price),
+    quantity: itemQuantity,
+  })
+  const trackCheckout = (name: "begin_checkout" | "add_payment_info") =>
+    trackItems(name, [analyticsItem(selectedQuantity)], totalCents / 100)
+
   function handleAddToCart() {
     if (!selectedSize || !item || !canAddToCart) return
     // Never more than the stock and cart limit allow, counting what is in the cart.
     const toAdd = Math.min(selectedQuantity, remainingForCart)
     const result = addLine(item.id, selectedSize, toAdd)
+    if (result === "added") {
+      trackItems(
+        "add_to_cart",
+        [analyticsItem(toAdd)],
+        Number(item.price) * toAdd
+      )
+    }
     setCartNote(
       result === "full"
         ? "Krepšelyje gali būti iki 6 skirtingų prekių."
@@ -233,6 +254,7 @@ export default function MerchDrop() {
       setBuying(false)
       return
     }
+    trackCheckout("begin_checkout")
     window.location.href = data.url
   }
 
@@ -398,6 +420,10 @@ export default function MerchDrop() {
                     />
                     {canUseWallet && (
                       <WalletCheckout
+                        onConfirmPayment={() => {
+                          trackCheckout("begin_checkout")
+                          trackCheckout("add_payment_info")
+                        }}
                         orderKey={walletOrderKey}
                         createSession={createWalletSession}
                         onError={setBuyError}
