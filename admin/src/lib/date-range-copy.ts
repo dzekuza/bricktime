@@ -16,7 +16,7 @@ export const DATE_RANGE_COPY: Record<
     filterLabel: "Date range",
     apply: "Apply",
     pickHint: "Click a day, then a second one for a range.",
-    timeZoneNote: "Days are Vilnius (Europe/Vilnius).",
+    timeZoneNote: "Days use Vilnius time (Europe/Vilnius).",
     presets: {
       today: "Today",
       "7d": "Last 7 days",

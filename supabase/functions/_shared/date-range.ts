@@ -22,9 +22,10 @@ export class InvalidDateRangeError extends Error {}
  */
 export function parseDateRange(body: unknown, now = new Date()): DateRange {
   const { startDate, endDate, days } = (body ?? {}) as Record<string, unknown>
+  const today = todayFormatter.format(now)
 
   if (startDate === undefined && endDate === undefined) {
-    return lastDays(days ?? DEFAULT_DAYS, todayFormatter.format(now))
+    return lastDays(days ?? DEFAULT_DAYS, today)
   }
   if (!isCalendarDay(startDate) || !isCalendarDay(endDate)) {
     throw new InvalidDateRangeError("startDate and endDate must both be YYYY-MM-DD dates")
@@ -35,11 +36,15 @@ export function parseDateRange(body: unknown, now = new Date()): DateRange {
   if (startDate < EARLIEST_DATE) {
     throw new InvalidDateRangeError(`startDate must not be before ${EARLIEST_DATE}`)
   }
+  if (endDate > today) {
+    throw new InvalidDateRangeError("endDate must not be after today")
+  }
   return { startDate, endDate }
 }
 
 function lastDays(days: unknown, today: string): DateRange {
-  const count = Number(days)
+  // `Number` alone would read `true` as one day.
+  const count = typeof days === "number" || typeof days === "string" ? Number(days) : NaN
   if (!Number.isInteger(count) || count < 1 || count > MAX_DAYS) {
     throw new InvalidDateRangeError(`days must be a whole number from 1 to ${MAX_DAYS}`)
   }

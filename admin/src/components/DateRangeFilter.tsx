@@ -41,26 +41,33 @@ export function DateRangeFilter({
   const copy = DATE_RANGE_COPY[language]
   const [isOpen, setIsOpen] = useState(false)
   const [draft, setDraft] = useState<{ from: Day; to: Day } | null>(null)
+  // The first day of a range still being picked; a draft carried over from the
+  // current filter is already complete, so it has none.
+  const [anchor, setAnchor] = useState<Day | null>(null)
   const today = getVilniusToday()
 
   function handleOpenChange(open: boolean) {
     if (open) {
       const { from, to } = resolvePeriod(value, today)
       setDraft(from === null ? null : { from, to })
+      setAnchor(null)
     }
     setIsOpen(open)
   }
 
-  // A first click picks one day; a click on another day then stretches it into a
-  // range, and a click after that starts over.
+  // A first click picks one day; the next stretches it into a range, and a click
+  // after that starts over.
   function handleDayClick(date: Date) {
     const day = fromPickerDate(date)
-    setDraft((current) => {
-      if (!current || current.from !== current.to) return { from: day, to: day }
-      return day < current.from
-        ? { from: day, to: current.to }
-        : { from: current.from, to: day }
-    })
+    if (anchor === null) {
+      setDraft({ from: day, to: day })
+      setAnchor(day)
+      return
+    }
+    setDraft(
+      day < anchor ? { from: day, to: anchor } : { from: anchor, to: day }
+    )
+    setAnchor(null)
   }
 
   function handleSelect(period: Period) {

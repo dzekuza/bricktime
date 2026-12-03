@@ -18,9 +18,21 @@ Deno.test("rejects impossible, reversed, partial and too-old ranges", () => {
     { startDate: "2015-08-13", endDate: "2026-12-01" },
     { days: "abc" },
     { days: 0 },
+    { days: true },
+    { days: [7] },
   ]) {
     assertThrows(() => parseDateRange(body), InvalidDateRangeError)
   }
+})
+
+Deno.test("accepts an end date up to today in Vilnius, not beyond", () => {
+  const now = new Date("2026-11-30T22:30:00Z")
+  const range = { startDate: "2026-12-01", endDate: "2026-12-01" }
+  assertEquals(parseDateRange(range, now), range)
+  assertThrows(
+    () => parseDateRange({ ...range, endDate: "2026-12-02" }, now),
+    InvalidDateRangeError,
+  )
 })
 
 Deno.test("counts the old days form back from today in Vilnius", () => {

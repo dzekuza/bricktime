@@ -96,25 +96,27 @@ export function Dashboard() {
 
       <StatCards stats={stats} />
 
-      {recent.error && (
+      {recent.error ? (
         <Alert variant="destructive">
           <AlertTitle>Could not load orders and customers</AlertTitle>
           <AlertDescription>{recent.error}</AlertDescription>
         </Alert>
-      )}
-
-      <RecentOrdersTable
-        orders={recent.orders.rows}
-        description={describeRows('orders placed', recent.orders, periodLabel)}
-        loading={recent.loading}
-      />
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <RecentCustomersTable
-          customers={recent.customers.rows}
-          description={describeRows('sign-ups', recent.customers, periodLabel)}
+      ) : (
+        <RecentOrdersTable
+          orders={recent.orders.rows}
+          description={describeRows('orders placed', recent.orders, periodLabel)}
           loading={recent.loading}
         />
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {!recent.error && (
+          <RecentCustomersTable
+            customers={recent.customers.rows}
+            description={describeRows('sign-ups', recent.customers, periodLabel)}
+            loading={recent.loading}
+          />
+        )}
         <PlanBreakdownTable plans={breakdown.plans} loading={breakdown.loading} />
       </div>
 
