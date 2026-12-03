@@ -4,7 +4,7 @@
 //   LP_API_BASE       https://api-manosiuntostst.post.lt   (test)  |  https://api-manosiuntos.post.lt (prod)
 //   LP_USERNAME        UNISEND business account username
 //   LP_PASSWORD        UNISEND business account password
-//   LP_SENDER_NAME     Sender name printed on the label            (courier / to-door only)
+//   LP_SENDER_NAME     Sender name printed on every outbound label
 //   LP_SENDER_PHONE    Sender phone  e.g. +37060000000
 //   LP_SENDER_EMAIL    Sender email
 //   LP_SENDER_LOCALITY e.g. Vilnius
@@ -199,8 +199,8 @@ export async function createLabel(input: CreateLabelInput): Promise<CreateLabelR
           address: { countryCode: input.receiver.countryCode ?? "LT", terminalId: input.terminalId },
           contacts: { phone: ltPhone(input.receiver.phone), email: input.receiver.email },
         },
-        // H2T needs the pickup address; T2T keeps the account default sender.
-        ...(input.courierPickup && { sender: bricktimeParty() }),
+        // Without a sender LP prints the account holder's own name on the label.
+        sender: bricktimeParty(),
       }
     : {
         plan: { code: "HANDS" },
