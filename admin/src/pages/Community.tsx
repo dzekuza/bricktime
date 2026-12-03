@@ -42,12 +42,22 @@ interface ReportRow extends Report {
 const COMMUNITY_IMAGES_BUCKET = "community-images"
 const COMMUNITY_IMAGES_PREFIX = `/storage/v1/object/public/${COMMUNITY_IMAGES_BUCKET}/`
 
-async function removeImagesFromStorage(urls: string[]) {
-  const paths = urls.flatMap((url) => {
-    const index = url.indexOf(COMMUNITY_IMAGES_PREFIX)
-    if (index === -1) return []
-    return [decodeURIComponent(url.slice(index + COMMUNITY_IMAGES_PREFIX.length))]
-  })
+// image_url is written by the member, so it can point at someone else's file.
+// Only a file in the author's own upload folder is deleted.
+function getOwnImagePath(item: FeedItem) {
+  if (!item.image_url) return null
+  const index = item.image_url.indexOf(COMMUNITY_IMAGES_PREFIX)
+  if (index === -1) return null
+  const path = decodeURIComponent(
+    item.image_url.slice(index + COMMUNITY_IMAGES_PREFIX.length)
+  )
+  const isOwnFile =
+    path.startsWith(`${item.subscriber_id}/`) && !path.includes("..")
+  return isOwnFile ? path : null
+}
+
+async function removeImagesFromStorage(items: FeedItem[]) {
+  const paths = items.flatMap((item) => getOwnImagePath(item) ?? [])
   if (paths.length === 0) return
   const { error } = await supabase.storage
     .from(COMMUNITY_IMAGES_BUCKET)
@@ -163,9 +173,7 @@ export function Community() {
         toast.error("Could not remove the post. Try again.")
         return
       }
-      void removeImagesFromStorage(
-        removed.flatMap((i) => (i.image_url ? [i.image_url] : []))
-      )
+      void removeImagesFromStorage(removed)
       const removedIds = new Set(removed.map((i) => i.id))
       setFeedItems((prev) => prev.filter((i) => !removedIds.has(i.id)))
       setReports((prev) => prev.filter((r) => !removedIds.has(r.feed_item_id)))
