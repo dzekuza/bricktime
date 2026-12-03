@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1"
-import { createReturnLabel } from "./lpexpress.ts"
+import { createLabel, createReturnLabel, type CreateLabelResult } from "./lpexpress.ts"
 
 const SENDER_ENV: Record<string, string> = {
   LP_USERNAME: "user",
@@ -13,12 +13,10 @@ const SENDER_ENV: Record<string, string> = {
   LP_SENDER_BUILDING: "16",
 }
 
-// Runs createReturnLabel against a stubbed LP API and returns the body it
-// POSTed to /api/v2/parcel.
-async function returnParcelBody(returnTerminalId?: string) {
+// Runs `create` against a stubbed LP API and returns the body it POSTed to
+// /api/v2/parcel.
+async function postedParcelBody(create: () => Promise<CreateLabelResult>) {
   for (const [k, v] of Object.entries(SENDER_ENV)) Deno.env.set(k, v)
-  if (returnTerminalId) Deno.env.set("LP_RETURN_TERMINAL_ID", returnTerminalId)
-  else Deno.env.delete("LP_RETURN_TERMINAL_ID")
 
   let parcelBody: Record<string, unknown> | null = null
   const realFetch = globalThis.fetch
@@ -37,10 +35,7 @@ async function returnParcelBody(returnTerminalId?: string) {
     )
   }
   try {
-    const result = await createReturnLabel({
-      terminalId: "1111",
-      customer: { name: "Jonas", phone: "861111111" },
-    })
+    const result = await create()
     assertEquals(result, { parcelId: "42", barcode: "LP123" })
   } finally {
     globalThis.fetch = realFetch
@@ -48,9 +43,32 @@ async function returnParcelBody(returnTerminalId?: string) {
   }
   return parcelBody as unknown as {
     parcel: { type: string }
-    sender: { address: { terminalId: string } }
+    sender: { name: string; address: { terminalId: string } }
     receiver: { name: string; address: Record<string, unknown>; contacts: { phone: string } }
   }
+}
+
+function returnParcelBody(returnTerminalId?: string) {
+  if (returnTerminalId) Deno.env.set("LP_RETURN_TERMINAL_ID", returnTerminalId)
+  else Deno.env.delete("LP_RETURN_TERMINAL_ID")
+  return postedParcelBody(() =>
+    createReturnLabel({ terminalId: "1111", customer: { name: "Jonas", phone: "861111111" } }),
+  )
+}
+
+for (const courierPickup of [false, true]) {
+  Deno.test(`locker label names BRICKTIME as sender (courierPickup: ${courierPickup})`, async () => {
+    const body = await postedParcelBody(() =>
+      createLabel({
+        method: "terminal",
+        terminalId: "1111",
+        receiver: { name: "Jonas", phone: "861111111" },
+        courierPickup,
+      }),
+    )
+    assertEquals(body.parcel.type, courierPickup ? "H2T" : "T2T")
+    assertEquals(body.sender.name, "BRICKTIME")
+  })
 }
 
 Deno.test("return label goes locker to BRICKTIME's locker (T2T) when LP_RETURN_TERMINAL_ID is set", async () => {
