@@ -273,7 +273,7 @@ export function SalesTable({
         </div>
       </div>
 
-      <div className="mt-2">
+      <div className="mt-2 border-t border-separator-border">
         <Table
           aria-label="Sales"
           selectionMode="none"
