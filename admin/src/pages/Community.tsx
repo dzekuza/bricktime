@@ -1,6 +1,13 @@
 import { useState, useEffect, useMemo } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { CheckIcon, XIcon, EyeOffIcon, EyeIcon, FlagIcon } from "lucide-react"
+import {
+  CheckIcon,
+  XIcon,
+  EyeOffIcon,
+  EyeIcon,
+  FlagIcon,
+  Trash2Icon,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { Badge } from "@/components/ui/badge"
@@ -8,8 +15,10 @@ import { Card, CardContent } from "@/components/ui/card"
 import { StatCards } from "@/components/application/dashboard/stat-cards"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { supabase } from "@/lib/supabase"
+import { toast } from "@/lib/toast"
 import type { Tables } from "@/lib/supabase"
 import { DataTable, SortableHeader } from "@/components/DataTable"
+import { DeleteDialog } from "@/components/DeleteDialog"
 
 type FeedItem = Tables<"feed_items">
 type Report = Tables<"reports">
@@ -30,11 +39,38 @@ interface ReportRow extends Report {
   authorName: string
 }
 
+const COMMUNITY_IMAGES_BUCKET = "community-images"
+const COMMUNITY_IMAGES_PREFIX = `/storage/v1/object/public/${COMMUNITY_IMAGES_BUCKET}/`
+
+// image_url is written by the member, so it can point at someone else's file.
+// Only a file in the author's own upload folder is deleted.
+function getOwnImagePath(item: FeedItem) {
+  if (!item.image_url) return null
+  const index = item.image_url.indexOf(COMMUNITY_IMAGES_PREFIX)
+  if (index === -1) return null
+  const path = decodeURIComponent(
+    item.image_url.slice(index + COMMUNITY_IMAGES_PREFIX.length)
+  )
+  const isOwnFile =
+    path.startsWith(`${item.subscriber_id}/`) && !path.includes("..")
+  return isOwnFile ? path : null
+}
+
+async function removeImagesFromStorage(items: FeedItem[]) {
+  const paths = items.flatMap((item) => getOwnImagePath(item) ?? [])
+  if (paths.length === 0) return
+  const { error } = await supabase.storage
+    .from(COMMUNITY_IMAGES_BUCKET)
+    .remove(paths)
+  if (error) console.error("[community] could not remove post photo", error)
+}
+
 export function Community() {
   const [feedItems, setFeedItems] = useState<FeedItemRow[]>([])
   const [reports, setReports] = useState<ReportRow[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<Set<string>>(new Set())
+  const [removeTarget, setRemoveTarget] = useState<FeedItemRow | null>(null)
 
   async function load() {
     setLoading(true)
@@ -117,6 +153,34 @@ export function Community() {
     })
   }
 
+  async function removePost() {
+    if (!removeTarget) return
+    const target = removeTarget
+    setRemoveTarget(null)
+    await withSaving(target.id, async () => {
+      // Replies, likes and reports go with the post (ON DELETE CASCADE).
+      const removed = feedItems.filter(
+        (i) => i.id === target.id || i.parent_id === target.id
+      )
+      // .select() returns the deleted rows: an RLS refusal deletes nothing
+      // without raising an error.
+      const { data, error } = await supabase
+        .from("feed_items")
+        .delete()
+        .eq("id", target.id)
+        .select("id")
+      if (error || !data?.length) {
+        toast.error("Could not remove the post. Try again.")
+        return
+      }
+      void removeImagesFromStorage(removed)
+      const removedIds = new Set(removed.map((i) => i.id))
+      setFeedItems((prev) => prev.filter((i) => !removedIds.has(i.id)))
+      setReports((prev) => prev.filter((r) => !removedIds.has(r.feed_item_id)))
+      toast.success("Post removed.")
+    })
+  }
+
   async function resolveReport(
     id: string,
     status: "resolved" | "dismissed",
@@ -141,6 +205,10 @@ export function Community() {
         prev.map((r) => (r.id === id ? { ...r, status } : r))
       )
     })
+  }
+
+  function reportedPost(report: ReportRow) {
+    return feedItems.find((i) => i.id === report.feed_item_id) ?? null
   }
 
   const pendingPhotos = useMemo(
@@ -225,17 +293,29 @@ export function Community() {
     {
       id: "actions",
       cell: ({ row }) => (
-        <IconButton
-          label={`${row.original.is_hidden ? "Show" : "Hide"} post`}
-          disabled={saving.has(row.original.id)}
-          onClick={() => toggleHidden(row.original.id, !row.original.is_hidden)}
-        >
-          {row.original.is_hidden ? (
-            <EyeIcon className="size-4" />
-          ) : (
-            <EyeOffIcon className="size-4" />
-          )}
-        </IconButton>
+        <div className="flex justify-end gap-1">
+          <IconButton
+            label={`${row.original.is_hidden ? "Show" : "Hide"} post`}
+            disabled={saving.has(row.original.id)}
+            onClick={() =>
+              toggleHidden(row.original.id, !row.original.is_hidden)
+            }
+          >
+            {row.original.is_hidden ? (
+              <EyeIcon className="size-4" />
+            ) : (
+              <EyeOffIcon className="size-4" />
+            )}
+          </IconButton>
+          <IconButton
+            label={`Remove post by ${row.original.subscriberName}`}
+            className="text-destructive hover:text-destructive"
+            disabled={saving.has(row.original.id)}
+            onClick={() => setRemoveTarget(row.original)}
+          >
+            <Trash2Icon className="size-4" />
+          </IconButton>
+        </div>
       ),
     },
   ]
@@ -417,6 +497,18 @@ export function Community() {
                             <EyeOffIcon className="mr-1 size-3" />
                             Hide post &amp; resolve
                           </Button>
+                          {reportedPost(r) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-destructive hover:text-destructive"
+                              disabled={saving.has(r.feed_item_id)}
+                              onClick={() => setRemoveTarget(reportedPost(r))}
+                            >
+                              <Trash2Icon className="mr-1 size-3" />
+                              Remove post
+                            </Button>
+                          )}
                           <Button
                             size="sm"
                             variant="ghost"
@@ -441,6 +533,14 @@ export function Community() {
           </TabsContent>
         </Tabs>
       )}
+
+      <DeleteDialog
+        open={removeTarget !== null}
+        onOpenChange={(open) => !open && setRemoveTarget(null)}
+        itemName={`post by ${removeTarget?.subscriberName ?? ""}`}
+        description="The post is deleted from the community page together with its replies, likes and reports. This cannot be undone. To take it down temporarily, hide it instead."
+        onConfirm={removePost}
+      />
     </div>
   )
 }
