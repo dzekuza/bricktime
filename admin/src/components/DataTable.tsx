@@ -82,15 +82,23 @@ function getUnlabelledColumnIds<TData>(columns: ColumnDef<TData, unknown>[]) {
   return ids
 }
 
+function getAriaSort<TData>(column: Column<TData, unknown>) {
+  const sorted = column.getIsSorted()
+  if (sorted === "asc") return "ascending"
+  if (sorted === "desc") return "descending"
+  return column.getCanSort() ? "none" : undefined
+}
+
 function getSrHeaderLabel(id: string) {
   const text = id.replace(/[_-]/g, " ")
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-/** Matches a search term against every text and number value of a row. */
+/** Matches a search term against every text, number and boolean value of a row. */
 function matchesSearch(value: unknown, term: string): boolean {
   if (typeof value === "string") return value.toLowerCase().includes(term)
-  if (typeof value === "number") return String(value).includes(term)
+  if (typeof value === "number" || typeof value === "boolean")
+    return String(value).includes(term)
   if (value && typeof value === "object")
     return Object.values(value).some((v) => matchesSearch(v, term))
   return false
@@ -179,14 +187,15 @@ export function DataTable<TData>({
     enableRowSelection: true,
   })
 
-  const selectedRows = table
-    .getFilteredSelectedRowModel()
-    .rows.map((r) => r.original)
+  // Includes rows the search currently hides: they stay selected.
+  const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original)
   const showBulkBar = selectedRows.length > 0 && !!renderBulkActions
   const totalPages = table.getPageCount()
   const rows = table.getRowModel().rows
   const resultCount = table.getFilteredRowModel().rows.length
-  const headers = table.getHeaderGroups()[0].headers
+  // The last group holds one header per rendered column, grouped or not.
+  const headerGroups = table.getHeaderGroups()
+  const headers = headerGroups[headerGroups.length - 1].headers
   // React Aria needs one column that names each row.
   const rowHeaderId = (
     headers.find((h) => h.column.id !== "select") ?? headers[0]
@@ -253,6 +262,14 @@ export function DataTable<TData>({
                 key={header.id}
                 id={header.id}
                 isRowHeader={header.id === rowHeaderId}
+                // React Aria only sets aria-sort for its own sorting; TanStack
+                // sorts here, so it goes on the rendered cell.
+                render={(props) => (
+                  <th
+                    {...(props as React.ThHTMLAttributes<HTMLTableCellElement>)}
+                    aria-sort={getAriaSort(header.column)}
+                  />
+                )}
                 style={{
                   width:
                     header.column.getSize() !== 150
