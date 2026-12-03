@@ -137,9 +137,9 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788789926555-umsxj4igtv-opt.webp": {
-  "width": 1.556,
-  "depth": 0.251,
-  "color": "rgb(69,58,51)",
+  "width": 1.547,
+  "depth": 0.163,
+  "color": "rgb(69,59,52)",
   "front": "/shelf/boxes/p044-front.webp",
   "left": "/shelf/boxes/p044-left.webp",
   "top": "/shelf/boxes/p044-top.webp"
@@ -161,16 +161,16 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791447273706-hsy3wpdgh6f-opt.webp": {
-  "width": 1.597,
-  "depth": 0.207,
-  "color": "rgb(58,38,51)",
+  "width": 1.615,
+  "depth": 0.222,
+  "color": "rgb(58,37,51)",
   "front": "/shelf/boxes/p041-front.webp",
   "left": "/shelf/boxes/p041-left.webp",
-  "top": "/shelf/boxes/p041-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788861902538-ioczqp2fgdg-opt.webp": {
-  "width": 1.252,
-  "depth": 0.244,
+  "width": 1.245,
+  "depth": 0.245,
   "color": "rgb(50,66,90)",
   "front": "/shelf/boxes/p048-front.webp",
   "left": "/shelf/boxes/p048-left.webp",
@@ -185,17 +185,17 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788791506428-2q1iwwrwvrs-opt.webp": {
-  "width": 1.301,
-  "depth": 0.223,
-  "color": "rgb(80,68,52)",
+  "width": 1.276,
+  "depth": 0.249,
+  "color": "rgb(81,68,52)",
   "front": "/shelf/boxes/p046-front.webp",
   "left": "/shelf/boxes/p046-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788862322303-sl9zou97vro-opt.webp": {
-  "width": 1.741,
-  "depth": 0.319,
-  "color": "rgb(56,41,30)",
+  "width": 1.638,
+  "depth": 0.352,
+  "color": "rgb(57,42,31)",
   "front": "/shelf/boxes/p050-front.webp",
   "left": "/shelf/boxes/p050-left.webp",
   "top": "/shelf/boxes/p050-top.webp"
@@ -209,12 +209,12 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788862750397-bzjbgfza2pi-opt.webp": {
-  "width": 1.102,
-  "depth": 0.328,
+  "width": 1.12,
+  "depth": 0.299,
   "color": "rgb(45,40,85)",
   "front": "/shelf/boxes/p052-front.webp",
   "left": "/shelf/boxes/p052-left.webp",
-  "top": null
+  "top": "/shelf/boxes/p052-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788865382501-4etjhbm1bdo-opt.webp": {
   "width": 0.563,
@@ -241,17 +241,17 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788864616897-yapwgvu5moc-opt.webp": {
-  "width": 1.567,
-  "depth": 0.272,
-  "color": "rgb(68,68,77)",
+  "width": 1.561,
+  "depth": 0.267,
+  "color": "rgb(61,62,74)",
   "front": "/shelf/boxes/p058-front.webp",
   "left": "/shelf/boxes/p058-left.webp",
   "top": "/shelf/boxes/p058-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788863420378-3g3q4kgn6as-opt.webp": {
-  "width": 1.555,
-  "depth": 0.204,
-  "color": "rgb(111,37,29)",
+  "width": 1.568,
+  "depth": 0.2,
+  "color": "rgb(110,37,28)",
   "front": "/shelf/boxes/p056-front.webp",
   "left": "/shelf/boxes/p056-left.webp",
   "top": null
@@ -273,16 +273,16 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791448046048-hfnglgm5n7k-opt.webp": {
-  "width": 0.721,
-  "depth": 0.227,
-  "color": "rgb(44,29,48)",
+  "width": 0.717,
+  "depth": 0.232,
+  "color": "rgb(43,29,48)",
   "front": "/shelf/boxes/p066-front.webp",
   "left": "/shelf/boxes/p066-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788865570065-piuy7wvr3qr-opt.webp": {
-  "width": 1.023,
-  "depth": 0.277,
+  "width": 1.001,
+  "depth": 0.285,
   "color": "rgb(115,87,56)",
   "front": "/shelf/boxes/p062-front.webp",
   "left": "/shelf/boxes/p062-left.webp",
@@ -290,7 +290,7 @@
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788862920592-iy0xyb2dre-opt.webp": {
   "width": 1.152,
-  "depth": 0.232,
+  "depth": 0.23,
   "color": "rgb(98,72,51)",
   "front": "/shelf/boxes/p053-front.webp",
   "left": "/shelf/boxes/p053-left.webp",
@@ -305,16 +305,16 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791448568267-au61196o4z-opt.webp": {
-  "width": 1.294,
-  "depth": 0.224,
-  "color": "rgb(63,54,50)",
+  "width": 1.3,
+  "depth": 0.233,
+  "color": "rgb(64,55,50)",
   "front": "/shelf/boxes/p068-front.webp",
   "left": "/shelf/boxes/p068-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791449216900-kfrnze0p8h-opt.webp": {
-  "width": 0.728,
-  "depth": 0.182,
+  "width": 0.725,
+  "depth": 0.179,
   "color": "rgb(48,37,24)",
   "front": "/shelf/boxes/p072-front.webp",
   "left": "/shelf/boxes/p072-left.webp",
@@ -329,16 +329,16 @@
   "top": "/shelf/boxes/p045-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791447499731-b008ckq2qk-opt.webp": {
-  "width": 1.364,
-  "depth": 0.193,
-  "color": "rgb(74,83,27)",
+  "width": 1.35,
+  "depth": 0.202,
+  "color": "rgb(74,84,27)",
   "front": "/shelf/boxes/p064-front.webp",
   "left": "/shelf/boxes/p064-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791450425377-a2qcx53pujr-opt.webp": {
-  "width": 1.549,
-  "depth": 0.163,
+  "width": 1.547,
+  "depth": 0.166,
   "color": "rgb(127,79,51)",
   "front": "/shelf/boxes/p078-front.webp",
   "left": "/shelf/boxes/p078-left.webp",
@@ -346,43 +346,43 @@
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788865025016-6i010e25pfj-opt.webp": {
   "width": 1.464,
-  "depth": 0.277,
+  "depth": 0.271,
   "color": "rgb(93,98,95)",
   "front": "/shelf/boxes/p059-front.webp",
   "left": "/shelf/boxes/p059-left.webp",
-  "top": "/shelf/boxes/p059-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791449505361-yovgvv9tw9e-opt.webp": {
-  "width": 1.402,
-  "depth": 0.123,
-  "color": "rgb(75,48,52)",
+  "width": 1.379,
+  "depth": 0.201,
+  "color": "rgb(75,48,51)",
   "front": "/shelf/boxes/p074-front.webp",
   "left": "/shelf/boxes/p074-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791448932558-skicq7fqu6-opt.webp": {
-  "width": 0.941,
-  "depth": 0.255,
+  "width": 0.939,
+  "depth": 0.25,
   "color": "rgb(58,58,65)",
   "front": "/shelf/boxes/p070-front.webp",
   "left": "/shelf/boxes/p070-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791447849626-fzaqmynbxfp-opt.webp": {
-  "width": 1.624,
-  "depth": 0.262,
-  "color": "rgb(93,40,33)",
+  "width": 1.677,
+  "depth": 0.277,
+  "color": "rgb(85,42,37)",
   "front": "/shelf/boxes/p065-front.webp",
   "left": "/shelf/boxes/p065-left.webp",
-  "top": "/shelf/boxes/p065-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791450726049-4rk0qt63d38-opt.webp": {
-  "width": 0.808,
-  "depth": 0.126,
-  "color": "rgb(43,39,57)",
+  "width": 0.815,
+  "depth": 0.245,
+  "color": "rgb(42,39,57)",
   "front": "/shelf/boxes/p080-front.webp",
   "left": "/shelf/boxes/p080-left.webp",
-  "top": "/shelf/boxes/p080-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791451271229-166xa1thh6y-opt.webp": {
   "width": 1.536,
@@ -417,7 +417,7 @@
   "top": "/shelf/boxes/p051-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791452936999-g8al6q0kkra-opt.webp": {
-  "width": 1.134,
+  "width": 1.133,
   "depth": 0.156,
   "color": "rgb(89,68,53)",
   "front": "/shelf/boxes/p090-front.webp",
@@ -425,25 +425,25 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791451552213-41kj8h9r42n-opt.webp": {
-  "width": 1.983,
-  "depth": 0.249,
-  "color": "rgb(84,53,39)",
+  "width": 1.977,
+  "depth": 0.299,
+  "color": "rgb(82,52,38)",
   "front": "/shelf/boxes/p086-front.webp",
   "left": "/shelf/boxes/p086-left.webp",
   "top": "/shelf/boxes/p086-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791449066340-k6dkhuwjjre-opt.webp": {
-  "width": 1.192,
-  "depth": 0.461,
+  "width": 1.23,
+  "depth": 0.487,
   "color": "rgb(129,87,67)",
   "front": "/shelf/boxes/p071-front.webp",
   "left": "/shelf/boxes/p071-left.webp",
   "top": "/shelf/boxes/p071-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791460111466-7gkx55r7sys-opt.webp": {
-  "width": 1.795,
+  "width": 1.797,
   "depth": 0.193,
-  "color": "rgb(113,98,64)",
+  "color": "rgb(114,98,64)",
   "front": "/shelf/boxes/p097-front.webp",
   "left": "/shelf/boxes/p097-left.webp",
   "top": null
@@ -457,32 +457,32 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791450944139-m8j87dt75e-opt.webp": {
-  "width": 1.458,
-  "depth": 0.215,
-  "color": "rgb(111,91,54)",
+  "width": 1.466,
+  "depth": 0.207,
+  "color": "rgb(111,91,53)",
   "front": "/shelf/boxes/p082-front.webp",
   "left": "/shelf/boxes/p082-left.webp",
   "top": "/shelf/boxes/p082-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791454086023-t6bh4zlwfj-opt.webp": {
-  "width": 1.539,
-  "depth": 0.306,
-  "color": "rgb(39,77,127)",
+  "width": 1.572,
+  "depth": 0.307,
+  "color": "rgb(39,76,127)",
   "front": "/shelf/boxes/p092-front.webp",
   "left": "/shelf/boxes/p092-left.webp",
   "top": "/shelf/boxes/p092-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791491020574-nzag1p6wkyn-opt.webp": {
-  "width": 1.359,
-  "depth": 0.119,
+  "width": 1.349,
+  "depth": 0.129,
   "color": "rgb(87,60,71)",
   "front": "/shelf/boxes/p103-front.webp",
   "left": "/shelf/boxes/p103-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788864098693-wg23wdq3yti-opt.webp": {
-  "width": 0.77,
-  "depth": 0.174,
+  "width": 0.776,
+  "depth": 0.141,
   "color": "rgb(92,43,33)",
   "front": "/shelf/boxes/p057-front.webp",
   "left": "/shelf/boxes/p057-left.webp",
@@ -497,12 +497,12 @@
   "top": "/shelf/boxes/p099-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791450311636-d8kljn5excm-opt.webp": {
-  "width": 1.547,
-  "depth": 0.315,
-  "color": "rgb(105,89,95)",
+  "width": 1.534,
+  "depth": 0.29,
+  "color": "rgb(104,88,96)",
   "front": "/shelf/boxes/p077-front.webp",
   "left": "/shelf/boxes/p077-left.webp",
-  "top": "/shelf/boxes/p077-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791492114162-0v1wlds4u86q-opt.webp": {
   "width": 1.555,
@@ -513,9 +513,9 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791451818766-7fti5sfdc5w-opt.webp": {
-  "width": 0.961,
-  "depth": 0.232,
-  "color": "rgb(70,85,99)",
+  "width": 0.944,
+  "depth": 0.177,
+  "color": "rgb(69,85,100)",
   "front": "/shelf/boxes/p088-front.webp",
   "left": "/shelf/boxes/p088-left.webp",
   "top": "/shelf/boxes/p088-top.webp"
@@ -529,60 +529,60 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791451067589-jhlylg9krf-opt.webp": {
-  "width": 2.03,
-  "depth": 0.405,
+  "width": 2.012,
+  "depth": 0.4,
   "color": "rgb(71,76,85)",
   "front": "/shelf/boxes/p083-front.webp",
   "left": "/shelf/boxes/p083-left.webp",
   "top": "/shelf/boxes/p083-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791663399356-xbkd4wuechh-opt.webp": {
-  "width": 1.529,
-  "depth": 0.241,
+  "width": 1.52,
+  "depth": 0.221,
   "color": "rgb(63,31,18)",
   "front": "/shelf/boxes/p105-front.webp",
   "left": "/shelf/boxes/p105-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791457910382-y5phzq8z1w8-opt.webp": {
-  "width": 1.004,
-  "depth": 0.257,
-  "color": "rgb(118,107,73)",
+  "width": 0.984,
+  "depth": 0.222,
+  "color": "rgb(118,107,72)",
   "front": "/shelf/boxes/p094-front.webp",
   "left": "/shelf/boxes/p094-left.webp",
-  "top": null
+  "top": "/shelf/boxes/p094-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1788865815060-82cy36pum1e-opt.webp": {
-  "width": 0.522,
-  "depth": 0.242,
-  "color": "rgb(81,50,56)",
+  "width": 0.534,
+  "depth": 0.227,
+  "color": "rgb(81,49,56)",
   "front": "/shelf/boxes/p063-front.webp",
   "left": "/shelf/boxes/p063-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791834180863-7wdhj8zwi3i-opt.webp": {
-  "width": 1.477,
-  "depth": 0.288,
+  "width": 1.463,
+  "depth": 0.382,
   "color": "rgb(115,90,55)",
   "front": "/shelf/boxes/p111-front.webp",
   "left": "/shelf/boxes/p111-left.webp",
   "top": "/shelf/boxes/p111-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1792180945383-ka53x2oegoc-opt.webp": {
-  "width": 0.745,
-  "depth": 0.182,
+  "width": 0.737,
+  "depth": 0.189,
   "color": "rgb(96,49,40)",
   "front": "/shelf/boxes/p115-front.webp",
   "left": "/shelf/boxes/p115-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791452792439-r2oqf91mqr-opt.webp": {
-  "width": 1.338,
-  "depth": 0.189,
-  "color": "rgb(53,63,82)",
+  "width": 1.354,
+  "depth": 0.226,
+  "color": "rgb(54,63,82)",
   "front": "/shelf/boxes/p089-front.webp",
   "left": "/shelf/boxes/p089-left.webp",
-  "top": "/shelf/boxes/p089-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791662815436-vjuxo1p4ds-opt.webp": {
   "width": 1.74,
@@ -609,8 +609,8 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793106778422-0wb4g4yorgm-opt.webp": {
-  "width": 1.771,
-  "depth": 0.148,
+  "width": 1.762,
+  "depth": 0.158,
   "color": "rgb(109,84,76)",
   "front": "/shelf/boxes/p121-front.webp",
   "left": "/shelf/boxes/p121-left.webp",
@@ -618,56 +618,56 @@
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791458729816-7s491s1ityt-opt.webp": {
   "width": 1.579,
-  "depth": 0.236,
+  "depth": 0.214,
   "color": "rgb(97,51,50)",
   "front": "/shelf/boxes/p095-front.webp",
   "left": "/shelf/boxes/p095-left.webp",
-  "top": "/shelf/boxes/p095-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791664586971-7gm7c6xcz5-opt.webp": {
-  "width": 0.593,
-  "depth": 0.189,
+  "width": 0.597,
+  "depth": 0.182,
   "color": "rgb(46,29,21)",
   "front": "/shelf/boxes/p107-front.webp",
   "left": "/shelf/boxes/p107-left.webp",
   "top": "/shelf/boxes/p107-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791448810437-bs8kqxspzaj-opt.webp": {
-  "width": 1.517,
-  "depth": 0.242,
-  "color": "rgb(89,76,58)",
+  "width": 1.578,
+  "depth": 0.292,
+  "color": "rgb(90,77,58)",
   "front": "/shelf/boxes/p069-front.webp",
   "left": "/shelf/boxes/p069-left.webp",
-  "top": null
+  "top": "/shelf/boxes/p069-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793398017159-ef4jdj0fit-opt.webp": {
-  "width": 1.96,
-  "depth": 0.285,
-  "color": "rgb(91,88,84)",
+  "width": 1.973,
+  "depth": 0.361,
+  "color": "rgb(90,87,83)",
   "front": "/shelf/boxes/p123-front.webp",
   "left": "/shelf/boxes/p123-left.webp",
-  "top": null
+  "top": "/shelf/boxes/p123-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793400606319-u87a1kjleus-opt.webp": {
-  "width": 1.16,
-  "depth": 0.118,
-  "color": "rgb(78,77,97)",
+  "width": 1.158,
+  "depth": 0.122,
+  "color": "rgb(77,77,97)",
   "front": "/shelf/boxes/p127-front.webp",
   "left": "/shelf/boxes/p127-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795510278714-b90ohgqiufc.jpg": {
-  "width": 0.992,
+  "width": 0.995,
   "depth": 0.151,
-  "color": "rgb(71,63,92)",
+  "color": "rgb(70,63,92)",
   "front": "/shelf/boxes/p139-front.webp",
   "left": "/shelf/boxes/p139-left.webp",
-  "top": "/shelf/boxes/p139-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795510573864-onj1flg9xgm.jpg": {
-  "width": 1.968,
-  "depth": 0.321,
-  "color": "rgb(122,70,45)",
+  "width": 2.005,
+  "depth": 0.328,
+  "color": "rgb(121,69,45)",
   "front": "/shelf/boxes/p140-front.webp",
   "left": "/shelf/boxes/p140-left.webp",
   "top": "/shelf/boxes/p140-top.webp"
@@ -681,17 +681,17 @@
   "top": "/shelf/boxes/p055-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791449610616-umpx2wx5u0d-opt.webp": {
-  "width": 0.574,
-  "depth": 0.219,
-  "color": "rgb(53,76,44)",
+  "width": 0.554,
+  "depth": 0.29,
+  "color": "rgb(52,75,43)",
   "front": "/shelf/boxes/p075-front.webp",
   "left": "/shelf/boxes/p075-left.webp",
   "top": "/shelf/boxes/p075-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795518734901-ory0d67wxbj.jpg": {
-  "width": 1.574,
-  "depth": 0.27,
-  "color": "rgb(75,64,64)",
+  "width": 1.547,
+  "depth": 0.299,
+  "color": "rgb(80,67,64)",
   "front": "/shelf/boxes/p141-front.webp",
   "left": "/shelf/boxes/p141-left.webp",
   "top": "/shelf/boxes/p141-top.webp"
@@ -705,28 +705,28 @@
   "top": "/shelf/boxes/p081-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795519114643-ge0e8k0xxlt.jpg": {
-  "width": 1.554,
-  "depth": 0.26,
-  "color": "rgb(53,70,93)",
+  "width": 1.525,
+  "depth": 0.277,
+  "color": "rgb(55,71,95)",
   "front": "/shelf/boxes/p142-front.webp",
   "left": "/shelf/boxes/p142-left.webp",
   "top": "/shelf/boxes/p142-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793781842063-cd4x7q2buif-opt.webp": {
-  "width": 0.652,
-  "depth": 0.182,
-  "color": "rgb(100,74,63)",
+  "width": 0.7,
+  "depth": 0.166,
+  "color": "rgb(103,70,57)",
   "front": "/shelf/boxes/p131-front.webp",
   "left": "/shelf/boxes/p131-left.webp",
   "top": "/shelf/boxes/p131-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795520958067-q234231vtu.jpg": {
-  "width": 1.495,
-  "depth": 0.232,
-  "color": "rgb(49,94,146)",
+  "width": 1.491,
+  "depth": 0.25,
+  "color": "rgb(48,94,146)",
   "front": "/shelf/boxes/p146-front.webp",
   "left": "/shelf/boxes/p146-left.webp",
-  "top": "/shelf/boxes/p146-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791451684985-ocovh5aekqf-opt.webp": {
   "width": 1.684,
@@ -745,49 +745,49 @@
   "top": "/shelf/boxes/p143-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793097955136-ajhv9d80ams-opt.webp": {
-  "width": 1.571,
-  "depth": 0.25,
+  "width": 1.552,
+  "depth": 0.266,
   "color": "rgb(62,63,79)",
   "front": "/shelf/boxes/p120-front.webp",
   "left": "/shelf/boxes/p120-left.webp",
   "top": "/shelf/boxes/p120-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791665843535-fk5wut32zk-opt.webp": {
-  "width": 1.319,
-  "depth": 0.142,
-  "color": "rgb(39,48,83)",
+  "width": 1.334,
+  "depth": 0.143,
+  "color": "rgb(38,47,81)",
   "front": "/shelf/boxes/p108-front.webp",
   "left": "/shelf/boxes/p108-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793782592444-la3zqrppey.jpg": {
-  "width": 1.777,
-  "depth": 0.22,
-  "color": "rgb(40,45,70)",
+  "width": 1.758,
+  "depth": 0.217,
+  "color": "rgb(41,45,70)",
   "front": "/shelf/boxes/p132-front.webp",
   "left": "/shelf/boxes/p132-left.webp",
-  "top": "/shelf/boxes/p132-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795519802990-mka8fk8rl9.jpg": {
-  "width": 1.582,
-  "depth": 0.264,
-  "color": "rgb(104,115,100)",
+  "width": 1.617,
+  "depth": 0.296,
+  "color": "rgb(101,114,105)",
   "front": "/shelf/boxes/p144-front.webp",
   "left": "/shelf/boxes/p144-left.webp",
   "top": "/shelf/boxes/p144-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791457460813-vsxerus1i3i-opt.webp": {
-  "width": 1.508,
-  "depth": 0.21,
-  "color": "rgb(96,67,63)",
+  "width": 1.53,
+  "depth": 0.244,
+  "color": "rgb(96,68,63)",
   "front": "/shelf/boxes/p093-front.webp",
   "left": "/shelf/boxes/p093-left.webp",
-  "top": "/shelf/boxes/p093-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795521357488-u8qm3pmh9j9.jpg": {
-  "width": 1.147,
-  "depth": 0.26,
-  "color": "rgb(53,79,80)",
+  "width": 1.149,
+  "depth": 0.318,
+  "color": "rgb(53,79,79)",
   "front": "/shelf/boxes/p147-front.webp",
   "left": "/shelf/boxes/p147-left.webp",
   "top": "/shelf/boxes/p147-top.webp"
@@ -801,25 +801,25 @@
   "top": "/shelf/boxes/p110-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793108394868-n7ot36fh839-opt.webp": {
-  "width": 0.998,
-  "depth": 0.161,
-  "color": "rgb(55,48,53)",
+  "width": 0.995,
+  "depth": 0.177,
+  "color": "rgb(54,47,53)",
   "front": "/shelf/boxes/p122-front.webp",
   "left": "/shelf/boxes/p122-left.webp",
   "top": "/shelf/boxes/p122-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793783284723-ostkzn1wxr-opt.webp": {
-  "width": 1.514,
+  "width": 1.528,
   "depth": 0.25,
   "color": "rgb(104,80,36)",
   "front": "/shelf/boxes/p133-front.webp",
   "left": "/shelf/boxes/p133-left.webp",
-  "top": "/shelf/boxes/p133-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791489533665-0qwzt3suqv0e-opt.webp": {
-  "width": 0.949,
-  "depth": 0.184,
-  "color": "rgb(42,69,49)",
+  "width": 1.014,
+  "depth": 0.207,
+  "color": "rgb(41,68,49)",
   "front": "/shelf/boxes/p100-front.webp",
   "left": "/shelf/boxes/p100-left.webp",
   "top": "/shelf/boxes/p100-top.webp"
@@ -841,12 +841,12 @@
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795520311294-8o0vyonx3b5.jpg": {
-  "width": 1.543,
-  "depth": 0.249,
-  "color": "rgb(87,82,97)",
+  "width": 1.556,
+  "depth": 0.248,
+  "color": "rgb(87,81,96)",
   "front": "/shelf/boxes/p145-front.webp",
   "left": "/shelf/boxes/p145-left.webp",
-  "top": "/shelf/boxes/p145-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793398601129-eygoaz5vfks-opt.webp": {
   "width": 1.497,
@@ -865,33 +865,33 @@
   "top": "/shelf/boxes/p134-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791983348579-rv6bmk721tn-opt.webp": {
-  "width": 1.405,
-  "depth": 0.258,
-  "color": "rgb(106,69,54)",
+  "width": 1.389,
+  "depth": 0.424,
+  "color": "rgb(107,69,54)",
   "front": "/shelf/boxes/p113-front.webp",
   "left": "/shelf/boxes/p113-left.webp",
   "top": "/shelf/boxes/p113-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791490617344-57nu6m18634-opt.webp": {
-  "width": 1.609,
-  "depth": 0.231,
+  "width": 1.558,
+  "depth": 0.301,
   "color": "rgb(100,134,46)",
   "front": "/shelf/boxes/p102-front.webp",
   "left": "/shelf/boxes/p102-left.webp",
-  "top": "/shelf/boxes/p102-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795522302572-3ubjqd0r1pa.jpg": {
-  "width": 1.724,
-  "depth": 0.213,
-  "color": "rgb(87,92,85)",
+  "width": 1.718,
+  "depth": 0.178,
+  "color": "rgb(86,91,85)",
   "front": "/shelf/boxes/p149-front.webp",
   "left": "/shelf/boxes/p149-left.webp",
   "top": "/shelf/boxes/p149-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793399134027-axweb6lbgp4-opt.webp": {
-  "width": 1.062,
-  "depth": 0.3,
-  "color": "rgb(98,95,74)",
+  "width": 1.058,
+  "depth": 0.255,
+  "color": "rgb(100,96,72)",
   "front": "/shelf/boxes/p125-front.webp",
   "left": "/shelf/boxes/p125-left.webp",
   "top": "/shelf/boxes/p125-top.webp"
@@ -905,17 +905,17 @@
   "top": "/shelf/boxes/p114-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1791664087943-uc75t9x7jhp-opt.webp": {
-  "width": 1.486,
-  "depth": 0.115,
+  "width": 1.482,
+  "depth": 0.192,
   "color": "rgb(45,35,39)",
   "front": "/shelf/boxes/p106-front.webp",
   "left": "/shelf/boxes/p106-left.webp",
-  "top": "/shelf/boxes/p106-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795508328519-bsbmmlk3t8m.jpg": {
-  "width": 1.311,
-  "depth": 0.282,
-  "color": "rgb(92,66,67)",
+  "width": 1.29,
+  "depth": 0.316,
+  "color": "rgb(92,64,65)",
   "front": "/shelf/boxes/p135-front.webp",
   "left": "/shelf/boxes/p135-left.webp",
   "top": "/shelf/boxes/p135-top.webp"
@@ -929,48 +929,48 @@
   "top": "/shelf/boxes/p150-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793400051842-np9if3q2rt-opt.webp": {
-  "width": 0.801,
-  "depth": 0.209,
-  "color": "rgb(113,91,54)",
+  "width": 0.813,
+  "depth": 0.204,
+  "color": "rgb(113,91,55)",
   "front": "/shelf/boxes/p126-front.webp",
   "left": "/shelf/boxes/p126-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793401100275-80vfl7v7ogg-opt.webp": {
-  "width": 0.666,
-  "depth": 0.25,
-  "color": "rgb(75,69,50)",
+  "width": 0.687,
+  "depth": 0.222,
+  "color": "rgb(75,68,50)",
   "front": "/shelf/boxes/p128-front.webp",
   "left": "/shelf/boxes/p128-left.webp",
   "top": "/shelf/boxes/p128-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1792182041637-ywpfzear5hd-opt.webp": {
-  "width": 1.514,
-  "depth": 0.211,
-  "color": "rgb(80,65,66)",
+  "width": 1.579,
+  "depth": 0.138,
+  "color": "rgb(80,64,64)",
   "front": "/shelf/boxes/p116-front.webp",
   "left": "/shelf/boxes/p116-left.webp",
   "top": "/shelf/boxes/p116-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795508757812-9m08m9qeu9d.jpg": {
-  "width": 1.585,
-  "depth": 0.199,
-  "color": "rgb(109,60,30)",
+  "width": 1.613,
+  "depth": 0.19,
+  "color": "rgb(109,59,29)",
   "front": "/shelf/boxes/p136-front.webp",
   "left": "/shelf/boxes/p136-left.webp",
-  "top": "/shelf/boxes/p136-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795523307648-q4mq0a2p62c.jpg": {
-  "width": 1.894,
-  "depth": 0.298,
-  "color": "rgb(67,75,95)",
+  "width": 1.91,
+  "depth": 0.3,
+  "color": "rgb(68,75,94)",
   "front": "/shelf/boxes/p151-front.webp",
   "left": "/shelf/boxes/p151-left.webp",
-  "top": "/shelf/boxes/p151-top.webp"
+  "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793700741180-khnxz58dgmg-opt.webp": {
   "width": 1.536,
-  "depth": 0.229,
+  "depth": 0.226,
   "color": "rgb(114,88,44)",
   "front": "/shelf/boxes/p129-front.webp",
   "left": "/shelf/boxes/p129-left.webp",
@@ -985,33 +985,33 @@
   "top": "/shelf/boxes/p118-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795509646386-et7vmfqwq4d.jpg": {
-  "width": 1.557,
-  "depth": 0.217,
-  "color": "rgb(55,51,103)",
+  "width": 1.53,
+  "depth": 0.204,
+  "color": "rgb(55,51,104)",
   "front": "/shelf/boxes/p137-front.webp",
   "left": "/shelf/boxes/p137-left.webp",
   "top": "/shelf/boxes/p137-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1795866987519-a5xebcq1yn.jpg": {
-  "width": 1.392,
-  "depth": 0.485,
+  "width": 1.376,
+  "depth": 0.469,
   "color": "rgb(59,55,62)",
   "front": "/shelf/boxes/p160-front.webp",
   "left": "/shelf/boxes/p160-left.webp",
   "top": "/shelf/boxes/p160-top.webp"
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793780896306-s761rb0d1in-opt.webp": {
-  "width": 0.876,
-  "depth": 0.419,
+  "width": 0.868,
+  "depth": 0.459,
   "color": "rgb(61,55,52)",
   "front": "/shelf/boxes/p130-front.webp",
   "left": "/shelf/boxes/p130-left.webp",
   "top": null
  },
  "https://yzqaiqgzvlmxnehtqazq.supabase.co/storage/v1/object/public/products/1793097110922-odpwey24a9f-opt.webp": {
-  "width": 1.695,
+  "width": 1.742,
   "depth": 0.226,
-  "color": "rgb(42,30,71)",
+  "color": "rgb(42,30,72)",
   "front": "/shelf/boxes/p119-front.webp",
   "left": "/shelf/boxes/p119-left.webp",
   "top": "/shelf/boxes/p119-top.webp"
