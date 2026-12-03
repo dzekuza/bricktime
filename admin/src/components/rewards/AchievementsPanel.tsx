@@ -298,7 +298,7 @@ export function AchievementsPanel() {
       {loading ? (
         <Skeleton className="h-40 w-full" />
       ) : (
-        <DataTable caption="Rewards" columns={columns} data={items} />
+        <DataTable caption="Rewards" searchable columns={columns} data={items} />
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

@@ -476,7 +476,7 @@ export function ChallengesPanel() {
       {loading ? (
         <Skeleton className="h-40 w-full" />
       ) : (
-        <DataTable caption="Challenges" columns={columns} data={items} />
+        <DataTable caption="Challenges" searchable columns={columns} data={items} />
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
