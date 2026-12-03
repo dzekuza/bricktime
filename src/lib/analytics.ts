@@ -125,8 +125,12 @@ export function trackEvent(name: string, params?: Record<string, unknown>) {
 
 /** False once `key` was reported in this tab, so a reload isn't counted twice. */
 export function isFirstReport(key: string): boolean {
-  if (sessionStorage.getItem(key)) return false
-  sessionStorage.setItem(key, "1")
+  try {
+    if (sessionStorage.getItem(key)) return false
+    sessionStorage.setItem(key, "1")
+  } catch {
+    // Blocked storage must not break the page; a reload may count twice.
+  }
   return true
 }
 

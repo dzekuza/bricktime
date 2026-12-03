@@ -67,8 +67,8 @@ export function RentalCartSection() {
     const ids = (paidSets ?? "")
       .split(",")
       .map(Number)
-      .filter(Number.isSafeInteger)
-    if (isFirstReport(`claim-set:${returnSessionId}`)) {
+      .filter((id) => Number.isSafeInteger(id) && id > 0)
+    if (ids.length > 0 && isFirstReport(`claim-set:${returnSessionId}`)) {
       trackItems(
         "claim_set",
         ids.map((id) => ({ item_id: `set:${id}`, quantity: 1 }))
