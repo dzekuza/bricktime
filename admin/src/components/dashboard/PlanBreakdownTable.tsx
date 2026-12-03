@@ -40,7 +40,7 @@ export function PlanBreakdownTable({ plans, loading }: PlanBreakdownTableProps) 
   return (
     <TableSection
       title="Subscriptions by plan"
-      description="Active and paused members per plan"
+      description="Active and paused members per plan, as of now (not filtered by date)"
       href="/plans"
       linkLabel="View plans"
       loading={loading}

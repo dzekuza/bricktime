@@ -215,7 +215,8 @@ export function ComboChartCard({
               dataKey="line"
               stroke={chartColor(2, true)}
               strokeWidth={2.5}
-              dot={false}
+              // A single point has no line to draw.
+              dot={data.length === 1}
               activeDot={<PulseDot isAnimated={!reducedMotion} />}
               isAnimationActive={!reducedMotion}
               animationDuration={450}

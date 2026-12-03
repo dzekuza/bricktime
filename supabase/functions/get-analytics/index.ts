@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+import { InvalidDateRangeError, parseDateRange } from "../_shared/date-range.ts"
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -73,10 +74,6 @@ async function getAccessToken(email: string, privateKeyPem: string) {
   return json.access_token as string
 }
 
-function toDateString(d: Date) {
-  return d.toISOString().slice(0, 10)
-}
-
 async function fetchGa4(accessToken: string, propertyId: string, startDate: string, endDate: string) {
   const runReport = (body: Record<string, unknown>) =>
     fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`, {
@@ -104,6 +101,8 @@ async function fetchGa4(accessToken: string, propertyId: string, startDate: stri
   if (!seriesRes.ok) throw new Error(`GA4 series failed: ${JSON.stringify(seriesJson)}`)
 
   return {
+    // GA4 cuts its days in the property's reporting time zone.
+    timeZone: (totalsJson.metadata?.timeZone ?? null) as string | null,
     totals: {
       sessions: Number(totalsRow[0]?.value ?? 0),
       users: Number(totalsRow[1]?.value ?? 0),
@@ -226,12 +225,7 @@ Deno.serve(async (req) => {
       })
     }
 
-    const { days = 28 } = await req.json().catch(() => ({}))
-    const end = new Date()
-    const start = new Date(end)
-    start.setDate(start.getDate() - Number(days))
-    const startDate = toDateString(start)
-    const endDate = toDateString(end)
+    const { startDate, endDate } = parseDateRange(await req.json().catch(() => ({})))
 
     const email = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_EMAIL")
     const privateKey = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY")
@@ -263,12 +257,13 @@ Deno.serve(async (req) => {
       : [null, "GSC_SITE_URL is not configured"]
 
     return new Response(
-      JSON.stringify({ range: { startDate, endDate, days: Number(days) }, ga, gaError, gsc, gscError }),
+      JSON.stringify({ range: { startDate, endDate }, ga, gaError, gsc, gscError }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     )
   } catch (error) {
-    return new Response(JSON.stringify({ error: String(error) }), {
-      status: 500,
+    const isBadRange = error instanceof InvalidDateRangeError
+    return new Response(JSON.stringify({ error: isBadRange ? error.message : String(error) }), {
+      status: isBadRange ? 400 : 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     })
   }

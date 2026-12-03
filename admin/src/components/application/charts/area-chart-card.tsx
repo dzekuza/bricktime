@@ -193,6 +193,8 @@ export function AreaChartCard({
                   strokeOpacity={dimmed ? 0.2 : 1}
                   fill={`url(#${gradientPrefix}-${s.key})`}
                   fillOpacity={dimmed ? 0.15 : 1}
+                  // A single point has no line or area to draw.
+                  dot={points.length === 1}
                   activeDot={{
                     r: 4,
                     fill: chartColor(i, true),

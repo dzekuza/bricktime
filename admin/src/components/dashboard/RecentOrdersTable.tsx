@@ -11,10 +11,15 @@ import { cn } from "@/lib/utils"
 
 interface RecentOrdersTableProps {
   orders: RecentOrder[]
+  description: string
   loading: boolean
 }
 
-export function RecentOrdersTable({ orders, loading }: RecentOrdersTableProps) {
+export function RecentOrdersTable({
+  orders,
+  description,
+  loading,
+}: RecentOrdersTableProps) {
   const columns = useMemo<ColumnDef<RecentOrder, unknown>[]>(
     () => [
       { accessorKey: "customer", header: "Customer" },
@@ -42,7 +47,7 @@ export function RecentOrdersTable({ orders, loading }: RecentOrdersTableProps) {
   return (
     <TableSection
       title="Recent orders"
-      description="Latest rentals and their status"
+      description={description}
       href="/orders"
       linkLabel="View all orders"
       loading={loading}
@@ -51,6 +56,7 @@ export function RecentOrdersTable({ orders, loading }: RecentOrdersTableProps) {
         caption="Recent orders"
         columns={columns}
         data={orders}
+        emptyMessage="No orders placed in this period"
       />
     </TableSection>
   )

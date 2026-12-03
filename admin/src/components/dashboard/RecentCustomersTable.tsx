@@ -15,11 +15,13 @@ import { cn } from "@/lib/utils"
 
 interface RecentCustomersTableProps {
   customers: RecentCustomer[]
+  description: string
   loading: boolean
 }
 
 export function RecentCustomersTable({
   customers,
+  description,
   loading,
 }: RecentCustomersTableProps) {
   const columns = useMemo<ColumnDef<RecentCustomer, unknown>[]>(
@@ -74,12 +76,14 @@ export function RecentCustomersTable({
   return (
     <TableSection
       title="New customers"
-      description="Most recent sign-ups"
+      description={description}
       href="/subscribers"
       linkLabel="View all customers"
       loading={loading}
     >
-      <DataTable caption="New customers" columns={columns} data={customers} />
+      <DataTable caption="New customers" columns={columns} data={customers}
+        emptyMessage="No sign-ups in this period"
+      />
     </TableSection>
   )
 }
