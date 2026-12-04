@@ -101,7 +101,7 @@ export function PlanFitConfigurator({
 
   return (
     <div className="brick-card mt-4 bg-white p-6 md:p-8">
-      <p className="label-mono text-ink/40">Ar šis planas tau tinka?</p>
+      <p className="label-mono text-ink/65">Ar šis planas tau tinka?</p>
       <h2 className="heading-display text-d-sm mt-2 text-ink">
         Pasitikrink, kiek produktų telpa į{" "}
         <span className="inline-block -rotate-[1deg] border-2 border-ink bg-brand-yellow px-2">
@@ -138,7 +138,7 @@ export function PlanFitConfigurator({
                     <p className="truncate text-[14px] font-bold text-ink">
                       {p.title}
                     </p>
-                    <p className="truncate text-[12px] text-ink/50">
+                    <p className="truncate text-[12px] text-ink/65">
                       {p.subtitle}
                     </p>
                   </div>
@@ -148,7 +148,7 @@ export function PlanFitConfigurator({
                   <button
                     type="button"
                     onClick={() => toggleProduct(p.id)}
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink/20 text-ink/50 transition-colors hover:border-ink hover:text-ink"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-ink/20 text-ink/65 transition-colors hover:border-ink hover:text-ink"
                     aria-label="Pašalinti"
                   >
                     <XIcon className="size-3.5" />
@@ -175,7 +175,7 @@ export function PlanFitConfigurator({
                   Viršyta {Math.abs(remainingBudget)} Briksiai
                 </span>
               ) : (
-                <span className="text-ink/50">
+                <span className="text-ink/65">
                   {remainingBudget} Briksiai liko
                 </span>
               )}
@@ -206,7 +206,7 @@ export function PlanFitConfigurator({
               ))}
             </div>
           ) : products.length === 0 ? (
-            <p className="text-[14px] text-ink/50">
+            <p className="text-[14px] text-ink/65">
               Šiam planui šiuo metu nėra produktų peržiūrai.
             </p>
           ) : (

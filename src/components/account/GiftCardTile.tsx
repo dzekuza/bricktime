@@ -64,7 +64,7 @@ export function GiftCardTile({
       className={`brick-card flex flex-col gap-5 bg-paper p-5 md:p-6 ${isActive ? "" : "opacity-70"}`}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="label-mono text-ink/50">
+        <span className="label-mono text-ink/65">
           {getRole(card, userEmail)}
         </span>
         <span
@@ -79,11 +79,11 @@ export function GiftCardTile({
           €{card.balance_cents / 100}
         </p>
         {card.balance_cents < card.amount_cents && (
-          <p className="mt-2 font-mono text-[12px] text-ink/50">
+          <p className="mt-2 font-mono text-[12px] text-ink/65">
             Likutis iš €{card.amount_cents / 100}
           </p>
         )}
-        <p className="mt-2 font-mono text-[12px] text-ink/50">
+        <p className="mt-2 font-mono text-[12px] text-ink/65">
           Galioja iki {expires}
         </p>
       </div>

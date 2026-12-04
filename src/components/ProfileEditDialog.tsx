@@ -69,7 +69,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="label-mono mb-1 block text-ink/40">{label}</span>
+      <span className="label-mono mb-1 block text-ink/65">{label}</span>
       <input
         type={type}
         value={value}
@@ -192,7 +192,7 @@ export function ProfileEditDialog({
           </div>
           <div className="col-span-2">
             <label className="block">
-              <span className="label-mono mb-1 block text-ink/40">Šalis</span>
+              <span className="label-mono mb-1 block text-ink/65">Šalis</span>
               <Select value={v.country} onValueChange={set("country")}>
                 <SelectTrigger className="h-auto w-full rounded-2xl border-2 border-ink/20 bg-paper px-4 py-3 font-mono text-[14px] text-ink data-[size=default]:h-auto">
                   <SelectValue />

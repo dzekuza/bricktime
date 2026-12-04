@@ -39,7 +39,7 @@ export function WaitlistForm() {
   return (
     <div className="brick-card flex w-full flex-col gap-6 bg-paper p-6 md:p-10">
       <div>
-        <p className="label-mono text-ink/40">Startas jau netrukus</p>
+        <p className="label-mono text-ink/65">Startas jau netrukus</p>
         <h2 className="heading-display text-d-sm mt-2 text-ink">
           Sužinok pirmas
         </h2>
@@ -60,7 +60,7 @@ export function WaitlistForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <label htmlFor="waitlist-email" className="label-mono text-ink/50">
+          <label htmlFor="waitlist-email" className="label-mono text-ink/65">
             El. paštas
           </label>
           <input

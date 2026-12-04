@@ -253,7 +253,7 @@ export default function Archive() {
             <div className="mb-8 flex flex-wrap items-center gap-2 md:justify-between md:gap-3">
               <div className="contents md:flex md:flex-wrap md:items-center md:gap-2">
                 <div className="relative w-full md:w-64">
-                  <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink/40" />
+                  <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink/65" />
                   <Input
                     type="search"
                     value={query}
@@ -291,12 +291,12 @@ export default function Archive() {
                 {hasActiveFilter && (
                   <>
                     <span className="mx-1 h-5 w-px bg-ink/20" />
-                    <span className="font-mono text-[11px] tracking-[.06em] text-ink/50 uppercase">
+                    <span className="font-mono text-[11px] tracking-[.06em] text-ink/65 uppercase">
                       {filteredProducts.length} iš {products.length}
                     </span>
                     <button
                       onClick={clearFilters}
-                      className="inline-flex items-center gap-1 font-mono text-[11px] tracking-[.06em] text-ink/40 uppercase transition-colors hover:text-ink"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] tracking-[.06em] text-ink/65 uppercase transition-colors hover:text-ink"
                     >
                       <XIcon className="size-3" />
                       Išvalyti
@@ -311,6 +311,7 @@ export default function Archive() {
               />
             </div>
 
+            <h2 className="sr-only">Rinkinių sąrašas</h2>
             <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
               {loading
                 ? Array.from({ length: 6 }).map((_, i) => (
@@ -347,7 +348,7 @@ export default function Archive() {
                   Rodyti daugiau ↓
                 </Button>
               )}
-              <p className="label-mono mt-3.5 text-ink/55">
+              <p className="label-mono mt-3.5 text-ink/65">
                 Rodoma {shownProducts.length} iš {filteredProducts.length} ·
                 Naujausi pirmiausia
               </p>

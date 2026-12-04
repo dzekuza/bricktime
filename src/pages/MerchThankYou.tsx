@@ -218,7 +218,7 @@ function OrderCard({
                 <p className="heading-display text-d-xs text-ink">
                   {line.item_name}
                 </p>
-                <p className="label-mono text-ink/50">
+                <p className="label-mono text-ink/65">
                   Dydis: {line.size}
                   {line.quantity > 1 && ` · ${line.quantity} vnt.`}
                 </p>
@@ -227,7 +227,7 @@ function OrderCard({
           ))}
         </ul>
         <div className="flex items-center justify-between border-t-2 border-ink/10 pt-4">
-          <p className="label-mono text-ink/50">Iš viso</p>
+          <p className="label-mono text-ink/65">Iš viso</p>
           <p className="font-mono text-[20px] font-bold text-ink">
             €{Number(order.amount).toFixed(2)}
           </p>
@@ -235,7 +235,7 @@ function OrderCard({
 
         {addressLines.length > 0 && (
           <div className="flex flex-col gap-1.5 border-t-2 border-ink/10 pt-5">
-            <p className="label-mono text-ink/50">Pristatymo adresas</p>
+            <p className="label-mono text-ink/65">Pristatymo adresas</p>
             {order.buyer_name && (
               <p className="text-[15px] font-semibold text-ink">
                 {order.buyer_name}

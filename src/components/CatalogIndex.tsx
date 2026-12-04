@@ -45,7 +45,7 @@ export function CatalogIndex({ products }: { products: CatalogEntry[] }) {
         <div className="mt-6 columns-1 gap-8 md:columns-2 lg:columns-3">
           {[...groups].map(([category, entries]) => (
             <section key={category} className="mb-6 break-inside-avoid">
-              <h3 className="label-mono text-ink/50">{category}</h3>
+              <h3 className="label-mono text-ink/65">{category}</h3>
               <ul className="mt-2 flex flex-col gap-1.5">
                 {entries.map((entry) => (
                   <li key={entry.slug}>

@@ -108,10 +108,11 @@ export default function ThemePage() {
           </header>
 
           {rows !== null && (
-            <p className="label-mono text-ink/55">
+            <p className="label-mono text-ink/65">
               Rinkinių šioje temoje: {products.length}
             </p>
           )}
+          <h2 className="sr-only">Rinkinių sąrašas</h2>
           <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />

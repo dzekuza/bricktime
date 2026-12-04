@@ -42,7 +42,7 @@ export function ManufacturerInfo({ className }: { className?: string }) {
           <dl className="flex flex-col gap-2 pb-3">
             {rows.map(({ label, value, href }) => (
               <div key={label} className="flex flex-col gap-0.5">
-                <dt className="label-mono text-[11px] text-ink/40">{label}</dt>
+                <dt className="label-mono text-[11px] text-ink/65">{label}</dt>
                 <dd className="text-[13px] leading-[1.5] text-ink/75">
                   {href ? (
                     <a href={href} className="underline underline-offset-2">

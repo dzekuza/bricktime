@@ -142,12 +142,12 @@ export function MysteryBoxRequestDialog({
 
         {delivery === "locker" && (
           <div className="mt-4">
-            <p className="label-mono mb-1 text-ink/40">Paštomatas</p>
+            <p className="label-mono mb-1 text-ink/65">Paštomatas</p>
             <TerminalPicker value={terminal} onChange={setTerminal} />
           </div>
         )}
         {delivery === "courier" && (
-          <p className="mt-4 text-[12px] text-ink/50">
+          <p className="mt-4 text-[12px] text-ink/65">
             Pristatysime į paskyroje nurodytą adresą. Užsakymas bus sukurtas
             apmokėjus {RENTAL_COURIER_FEE} € pristatymo mokestį.
           </p>

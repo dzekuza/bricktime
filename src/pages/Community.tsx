@@ -6,6 +6,7 @@ import { useReveal } from "@/hooks/useReveal"
 import { useAuth } from "@/hooks/useAuth"
 import { supabase } from "@/lib/supabase"
 import { avatarSrc } from "@/lib/avatars"
+import { getReadableTextColor } from "@/lib/readable-text-color"
 import { optimiseImage } from "@/lib/optimise-image"
 import {
   getAnonSessionId,
@@ -110,7 +111,9 @@ function LikeButton({
   return (
     <button
       onClick={onToggle}
-      className={`flex items-center gap-1.5 font-mono text-[13px] transition-all hover:scale-105 active:scale-95 ${liked ? "text-brand-orange" : "text-ink/40"}`}
+      aria-label={count > 0 ? `${count} patinka` : "Patinka"}
+      aria-pressed={liked}
+      className={`flex items-center gap-1.5 font-mono text-[13px] transition-all hover:scale-105 active:scale-95 ${liked ? "text-brand-orange" : "text-ink/65"}`}
     >
       <Heart size={15} fill={liked ? "#FB4903" : "none"} strokeWidth={2} />
       {count > 0 && <span>{count}</span>}
@@ -256,7 +259,7 @@ function FeedCard({
               )}
               {isOwn && <StatusBadge status={item.status} />}
             </div>
-            <p className="mt-0.5 font-mono text-[11px] text-ink/40">
+            <p className="mt-0.5 font-mono text-[11px] text-ink/65">
               {getRelativeTime(item.created_at)}
             </p>
           </div>
@@ -329,13 +332,15 @@ function FeedCard({
             />
             <button
               onClick={handleCommentClick}
-              className={`flex items-center gap-1.5 font-mono text-[13px] transition-all hover:scale-105 active:scale-95 ${showComment ? "text-ink" : "text-ink/40"}`}
+              aria-label="Komentuoti"
+              className={`flex items-center gap-1.5 font-mono text-[13px] transition-all hover:scale-105 active:scale-95 ${showComment ? "text-ink" : "text-ink/65"}`}
             >
               <MessageCircle size={15} strokeWidth={2} />
             </button>
             {isOwn ? (
               <button
                 onClick={onDelete}
+                aria-label="Ištrinti įrašą"
                 className="flex items-center text-ink/25 transition-all hover:scale-105 hover:text-[#FB4903] active:scale-95"
               >
                 <Trash2 size={14} strokeWidth={2} />
@@ -356,7 +361,7 @@ function FeedCard({
             )}
           </div>
           {item.drop_num && (
-            <span className="font-mono text-[10px] tracking-widest text-ink/30 uppercase">
+            <span className="font-mono text-[10px] tracking-widest text-ink/65 uppercase">
               Produktas № {item.drop_num}
             </span>
           )}
@@ -381,7 +386,7 @@ function FeedCard({
                     {reply.user_name}{" "}
                   </span>
                   <span className="text-[13px] text-ink/70">{reply.body}</span>
-                  <p className="mt-0.5 font-mono text-[10px] text-ink/30">
+                  <p className="mt-0.5 font-mono text-[10px] text-ink/65">
                     {getRelativeTime(reply.created_at)}
                   </p>
                 </div>
@@ -603,7 +608,7 @@ function ComposeBox({ avatarId, avatarBg, onPost }: ComposeBoxProps) {
           >
             ×
           </button>
-          <p className="absolute bottom-2 left-2 rounded-full border border-ink/20 bg-paper/90 px-2 py-0.5 font-mono text-[9px] text-ink/50">
+          <p className="absolute bottom-2 left-2 rounded-full border border-ink/20 bg-paper/90 px-2 py-0.5 font-mono text-[9px] text-ink/65">
             Nuotrauka bus peržiūrėta prieš paskelbimą
           </p>
         </div>
@@ -626,13 +631,13 @@ function ComposeBox({ avatarId, avatarBg, onPost }: ComposeBoxProps) {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShowDropPicker((v) => !v)}
-                className={`flex items-center gap-1 rounded-lg border px-2 py-1 font-mono text-[11px] transition-colors ${dropNum ? "border-ink bg-ink text-paper" : "border-ink/20 text-ink/40 hover:border-ink/40 hover:text-ink"}`}
+                className={`flex items-center gap-1 rounded-lg border px-2 py-1 font-mono text-[11px] transition-colors ${dropNum ? "border-ink bg-ink text-paper" : "border-ink/20 text-ink/65 hover:border-ink/40 hover:text-ink"}`}
               >
                 {dropNum ? `№ ${dropNum}` : "№ produktas"}
               </button>
               {showDropPicker && (
                 <div className="absolute bottom-full left-0 z-50 mb-2 w-64 rounded-2xl border-2 border-ink bg-paper p-3 shadow-[4px_4px_0_#001B21]">
-                  <p className="mb-2 font-mono text-[9px] tracking-widest text-ink/40 uppercase">
+                  <p className="mb-2 font-mono text-[9px] tracking-widest text-ink/65 uppercase">
                     Pasirink produktą
                   </p>
                   <div className="flex flex-col gap-1">
@@ -682,7 +687,7 @@ function ComposeBox({ avatarId, avatarBg, onPost }: ComposeBoxProps) {
                         setDropNum("")
                         setShowDropPicker(false)
                       }}
-                      className="mt-2 w-full rounded-lg border border-dashed border-ink/20 py-1 font-mono text-[10px] text-ink/40 transition-colors hover:border-ink/40 hover:text-ink"
+                      className="mt-2 w-full rounded-lg border border-dashed border-ink/20 py-1 font-mono text-[10px] text-ink/65 transition-colors hover:border-ink/40 hover:text-ink"
                     >
                       Išvalyti
                     </button>
@@ -692,12 +697,12 @@ function ComposeBox({ avatarId, avatarBg, onPost }: ComposeBoxProps) {
             </div>
             <label
               htmlFor="compose-file"
-              className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-ink/40 transition-colors hover:text-ink"
+              className="flex cursor-pointer items-center gap-1.5 font-mono text-[11px] text-ink/65 transition-colors hover:text-ink"
               onMouseDown={(e) => e.preventDefault()}
             >
               <ImageIcon size={14} /> Pridėti nuotrauką
             </label>
-            <p className="font-mono text-[10px] text-ink/30">⌘+Enter siųsti</p>
+            <p className="font-mono text-[10px] text-ink/65">⌘+Enter siųsti</p>
           </div>
           <button
             onClick={submit}
@@ -922,7 +927,7 @@ function FeedPanel({
           onClick={onOpenAuth}
           className="brick-card brick-hover-sm w-full p-4 text-center"
         >
-          <p className="font-mono text-[13px] text-ink/50">
+          <p className="font-mono text-[13px] text-ink/65">
             Prisijunk norėdamas rašyti komentarą →
           </p>
         </button>
@@ -946,7 +951,7 @@ function FeedPanel({
         />
       ))}
       {items.length === 0 && (
-        <p className="py-8 text-center font-mono text-[13px] text-ink/40">
+        <p className="py-8 text-center font-mono text-[13px] text-ink/65">
           Kol kas tuščia. Būk pirmas!
         </p>
       )}
@@ -1055,7 +1060,7 @@ function ChallengesPanel({ refreshKey }: { refreshKey: number }) {
 
   return (
     <div className="mb-8">
-      <h3 className="label-mono mb-6 text-ink/50">Iššūkiai</h3>
+      <h2 className="label-mono mb-6 text-ink/65">Iššūkiai</h2>
       <div className="flex flex-col gap-3">
         {challenges.map((c) => {
           const own = progress[c.id] ?? 0
@@ -1083,13 +1088,13 @@ function ChallengesPanel({ refreshKey }: { refreshKey: number }) {
                       }}
                     />
                   </div>
-                  <p className="mt-1 font-mono text-[10px] text-ink/40">
+                  <p className="mt-1 font-mono text-[10px] text-ink/65">
                     {own} / {c.target_value}
                     {c.reward_label ? ` · ${c.reward_label}` : ""}
                   </p>
                 </div>
               ) : (
-                <p className="mt-2 font-mono text-[10px] text-ink/40">
+                <p className="mt-2 font-mono text-[10px] text-ink/65">
                   Prisijunk, kad matytum savo progresą
                 </p>
               )}
@@ -1171,7 +1176,7 @@ function LeaderboardPanel({
 
   if (loading) {
     return (
-      <div className="py-8 text-center font-mono text-[12px] text-ink/30">
+      <div className="py-8 text-center font-mono text-[12px] text-ink/65">
         Kraunama…
       </div>
     )
@@ -1232,7 +1237,7 @@ function LeaderboardPanel({
               key={entry.subscriber_id}
               className={`grid grid-cols-[28px_1fr_128px_44px] items-center gap-3 border-b border-dashed border-ink/10 px-4 py-3 transition-colors last:border-b-0 hover:bg-ink/[.03] ${isMe ? "bg-brand-yellow/12" : ""}`}
             >
-              <p className="font-display text-[16px] leading-none text-ink/40">
+              <p className="font-display text-[16px] leading-none text-ink/65">
                 {entry.rank}
               </p>
               <Link
@@ -1252,7 +1257,7 @@ function LeaderboardPanel({
                 <span className="truncate text-[12px] font-bold text-ink">
                   {entry.name}
                   {isMe && (
-                    <span className="ml-1 font-mono text-[9px] text-ink/40">
+                    <span className="ml-1 font-mono text-[9px] text-ink/65">
                       → Tu
                     </span>
                   )}
@@ -1288,8 +1293,9 @@ function LeaderboardPodium({
   loading: boolean
 }) {
   if (loading) {
+    // Holds the podium's height so the page below does not jump when it arrives.
     return (
-      <div className="py-8 text-center font-mono text-[12px] text-ink/30">
+      <div className="flex min-h-90 items-center justify-center font-mono text-[12px] text-ink/65">
         Kraunama…
       </div>
     )
@@ -1309,9 +1315,12 @@ function LeaderboardPodium({
               key={entry.subscriber_id}
               to={`/profilis/${entry.subscriber_id}`}
               className={`studs-sm flex flex-col items-center rounded-2xl border-2 border-ink p-3 text-center shadow-[4px_4px_0_#001B21] ${isCenter ? "mt-0" : "mt-5"}`}
-              style={{ background: entry.avatar_bg ?? "#001B21" }}
+              style={{
+                background: entry.avatar_bg ?? "#001B21",
+                color: getReadableTextColor(entry.avatar_bg ?? "#001B21"),
+              }}
             >
-              <p className="text-d-xs mb-2 font-display leading-none text-paper">
+              <p className="text-d-xs mb-2 font-display leading-none">
                 #{entry.rank}
               </p>
               <div className="mb-2 size-9 overflow-hidden rounded-full border-2 border-paper/30">
@@ -1321,7 +1330,7 @@ function LeaderboardPodium({
                   className="h-full w-full object-cover"
                 />
               </div>
-              <p className="text-[12px] leading-tight font-bold text-paper">
+              <p className="text-[12px] leading-tight font-bold">
                 {entry.name}
               </p>
               <div
@@ -1333,10 +1342,10 @@ function LeaderboardPodium({
               >
                 {tierName}
               </div>
-              <p className="mt-2 font-display text-[16px] leading-none text-paper">
+              <p className="mt-2 font-display text-[16px] leading-none">
                 {entry.total_points}
               </p>
-              <p className="mt-0.5 font-mono text-[10px] font-semibold tracking-widest text-paper uppercase">
+              <p className="mt-0.5 font-mono text-[10px] font-semibold tracking-widest uppercase">
                 taškai
               </p>
             </Link>
@@ -1430,7 +1439,7 @@ export default function Community() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[2fr_3fr]">
             <div className="top-[148px] lg:sticky lg:max-h-[calc(100dvh-148px)] lg:self-start lg:overflow-y-auto">
               <ChallengesPanel refreshKey={checkin.version} />
-              <h3 className="label-mono mb-6 text-ink/50">Lyderiai</h3>
+              <h2 className="label-mono mb-6 text-ink/65">Lyderiai</h2>
               <LeaderboardPanel
                 rows={leaderboard.rows}
                 loading={leaderboard.loading}
@@ -1439,7 +1448,7 @@ export default function Community() {
             </div>
 
             <div>
-              <h3 className="label-mono mb-6 text-ink/50">⬢ Komentarai</h3>
+              <h2 className="label-mono mb-6 text-ink/65">⬢ Komentarai</h2>
               <FeedPanel
                 onOpenAuth={() => setShowAuthDialog(true)}
                 checkin={checkin}

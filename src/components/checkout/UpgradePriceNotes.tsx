@@ -50,7 +50,7 @@ export function UpgradePriceNotes({
       {notes.map((note) => (
         <p
           key={note}
-          className="font-mono text-[11px] leading-relaxed text-ink/50"
+          className="font-mono text-[11px] leading-relaxed text-ink/65"
         >
           {note}
         </p>

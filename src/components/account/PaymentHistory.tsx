@@ -105,7 +105,7 @@ export function PaymentHistory({
   const rows = toRows(invoices, penalties)
 
   if (loading) {
-    return <p className="mt-6 font-mono text-[12px] text-ink/40">Kraunama…</p>
+    return <p className="mt-6 font-mono text-[12px] text-ink/65">Kraunama…</p>
   }
 
   if (rows.length === 0) {
@@ -114,7 +114,7 @@ export function PaymentHistory({
         <p className="font-display text-[32px] leading-none text-ink/15 uppercase">
           Tuščia
         </p>
-        <p className="font-mono text-[12px] text-ink/40">
+        <p className="font-mono text-[12px] text-ink/65">
           Mokėjimų istorija bus rodoma čia
         </p>
       </div>
@@ -132,11 +132,11 @@ export function PaymentHistory({
             <p className="text-[15px] leading-snug font-bold text-ink">
               {row.title}
             </p>
-            <p className="mt-0.5 font-mono text-[12px] text-ink/50">
+            <p className="mt-0.5 font-mono text-[12px] text-ink/65">
               {formatDate(row.timestamp)}
             </p>
             {row.note && (
-              <p className="mt-0.5 font-mono text-[11px] text-ink/40">
+              <p className="mt-0.5 font-mono text-[11px] text-ink/65">
                 {row.note}
               </p>
             )}

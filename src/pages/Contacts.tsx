@@ -47,7 +47,7 @@ export default function Contacts() {
           <div className="mx-auto max-w-[1320px] px-4 md:px-7">
             <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr]">
               <div>
-                <p className="label-mono text-ink/40">Susisiek su mumis</p>
+                <p className="label-mono text-ink/65">Susisiek su mumis</p>
                 <h1 className="heading-display text-d-xl mt-4 max-w-[14ch] tracking-[-0.015em] text-ink">
                   Turi klausimų?
                   <br />
@@ -76,7 +76,7 @@ export default function Contacts() {
                           <row.icon className="size-5 text-ink" />
                         </span>
                         <span className="flex flex-col">
-                          <span className="font-mono text-[12px] tracking-[0.08em] text-ink/45 uppercase">
+                          <span className="font-mono text-[12px] tracking-[0.08em] text-ink/65 uppercase">
                             {row.label}
                           </span>
                           <span className="text-[16px] font-bold text-ink">

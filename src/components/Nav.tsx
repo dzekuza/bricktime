@@ -110,7 +110,7 @@ function CreditsPill() {
           type="button"
           onClick={() => setShowInfo(true)}
           aria-label="Kas yra Briksiai?"
-          className="flex items-center text-ink/40 transition-colors hover:text-ink"
+          className="flex items-center text-ink/65 transition-colors hover:text-ink"
         >
           <InfoIcon size={13} strokeWidth={2.5} />
         </button>

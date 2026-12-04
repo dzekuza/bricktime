@@ -88,7 +88,7 @@ export function ProductReviews({ productId }: { productId: number }) {
     <section className="bg-paper py-4">
       <div className="mx-auto max-w-[1320px] px-4 md:px-7">
         <div className="brick-card bg-paper p-6 md:p-8">
-          <p className="label-mono text-ink/40">Atsiliepimai</p>
+          <p className="label-mono text-ink/65">Atsiliepimai</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <h2 className="heading-display text-d-sm text-ink">
               {approved.length > 0 ? average.toFixed(1) : "Dar nėra įvertinimų"}
@@ -96,7 +96,7 @@ export function ProductReviews({ productId }: { productId: number }) {
             {approved.length > 0 && (
               <>
                 <StarRating value={Math.round(average)} />
-                <span className="font-mono text-[12px] text-ink/50">
+                <span className="font-mono text-[12px] text-ink/65">
                   {approved.length} atsiliepimai
                 </span>
               </>
@@ -137,12 +137,12 @@ export function ProductReviews({ productId }: { productId: number }) {
             <div className="mt-6 border-t-2 border-dashed border-ink/10 pt-6">
               {own ? (
                 <div className="flex flex-col gap-2">
-                  <p className="label-mono text-ink/40">Tavo atsiliepimas</p>
+                  <p className="label-mono text-ink/65">Tavo atsiliepimas</p>
                   <StarRating value={own.rating} />
                   {own.body && (
                     <p className="text-[14px] text-ink/70">{own.body}</p>
                   )}
-                  <p className="font-mono text-[11px] text-ink/40">
+                  <p className="font-mono text-[11px] text-ink/65">
                     {own.approved
                       ? "Paskelbta."
                       : "Laukia patvirtinimo – netrukus pasirodys čia."}

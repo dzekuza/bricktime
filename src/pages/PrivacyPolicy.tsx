@@ -91,7 +91,7 @@ export default function PrivacyPolicy() {
               >
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                   <div>
-                    <p className="label-mono text-ink/40">
+                    <p className="label-mono text-ink/65">
                       {String(index + 1).padStart(2, "0")}
                     </p>
                     <h2 className="heading-display text-d-xs mt-3 text-ink">
@@ -100,7 +100,7 @@ export default function PrivacyPolicy() {
                   </div>
                   <a
                     href={`#${section.id}`}
-                    className="font-mono text-[12px] tracking-[0.08em] text-ink/35 uppercase"
+                    className="font-mono text-[12px] tracking-[0.08em] text-ink/65 uppercase"
                   >
                     #{section.id}
                   </a>
@@ -129,7 +129,7 @@ export default function PrivacyPolicy() {
             ))}
 
             <article className="brick-card bg-[#FFD731] p-6 md:p-8">
-              <p className="label-mono text-ink/45">Kontaktai</p>
+              <p className="label-mono text-ink/65">Kontaktai</p>
               <h2 className="heading-display text-d-xs mt-3 text-ink">
                 Jei turite klausimų
               </h2>

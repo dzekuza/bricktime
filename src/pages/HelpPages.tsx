@@ -118,7 +118,7 @@ function HelpPage({
             <div className="grid gap-4">
               {isSearchable && (
                 <div className="relative">
-                  <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink/40" />
+                  <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink/65" />
                   <Input
                     type="search"
                     value={query}
@@ -141,7 +141,7 @@ function HelpPage({
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="label-mono text-ink/40">0{index + 1}</p>
+                      <p className="label-mono text-ink/65">0{index + 1}</p>
                       <h2 className="heading-display text-d-xs mt-3 text-ink">
                         {section.title}
                       </h2>

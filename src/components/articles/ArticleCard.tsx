@@ -30,7 +30,7 @@ export function ArticleCard({ article }: { article: ArticleSummary }) {
         {article.published_at && (
           <time
             dateTime={article.published_at}
-            className="label-mono text-ink/50"
+            className="label-mono text-ink/65"
           >
             {formatArticleDate(article.published_at)}
           </time>

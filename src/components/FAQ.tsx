@@ -230,7 +230,7 @@ export default function FAQ(props: FAQProps) {
                     <span className="text-[36px] text-ink md:text-[44px]">
                       {s.value}
                     </span>
-                    <span className="text-[18px] text-ink/50">/5</span>
+                    <span className="text-[18px] text-ink/65">/5</span>
                   </p>
                 ) : (
                   <p className="md:text-d-xs font-display text-[28px] leading-[.9] text-paper">
@@ -238,7 +238,7 @@ export default function FAQ(props: FAQProps) {
                   </p>
                 )}
                 <div
-                  className={`mt-2 font-mono text-[10px] tracking-[.16em] uppercase ${s.yellow ? "text-ink/50" : "text-paper/50"}`}
+                  className={`mt-2 font-mono text-[10px] tracking-[.16em] uppercase ${s.yellow ? "text-ink/65" : "text-paper/50"}`}
                 >
                   {s.label}
                 </div>

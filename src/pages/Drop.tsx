@@ -555,7 +555,7 @@ export default function Drop() {
                     },
                   ].map(({ label, val }) => (
                     <div key={label} className="flex flex-col gap-1">
-                      <span className="label-mono text-[12px] text-ink/40">
+                      <span className="label-mono text-[12px] text-ink/65">
                         {label}
                       </span>
                       <span className="font-mono text-[14px] font-bold text-ink capitalize">
@@ -567,7 +567,7 @@ export default function Drop() {
 
                 {/* Rent CTA */}
                 <div id="buy" className="mt-8 border-t border-ink/10 pt-6">
-                  <p className="label-mono mb-3 text-ink/50">
+                  <p className="label-mono mb-3 text-ink/65">
                     {planPills.length > 1
                       ? "Tinkamos prenumeratos"
                       : "Reikalinga prenumerata"}
@@ -587,7 +587,7 @@ export default function Drop() {
                       <Button
                         size="lg"
                         disabled
-                        className="w-full justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[16px] font-bold text-ink/40"
+                        className="w-full justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[16px] font-bold text-ink/65"
                       >
                         Užimtas
                       </Button>
@@ -610,7 +610,7 @@ export default function Drop() {
                     )}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] tracking-[.16em] text-ink/40 uppercase">
+                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] tracking-[.16em] text-ink/65 uppercase">
                     {["Nemokamas pristatymas", "Atšauk bet kada"].map((s) => (
                       <span key={s} className="flex items-center gap-1.5">
                         <span className="size-2 rounded-full bg-ink/30" />
@@ -629,12 +629,12 @@ export default function Drop() {
                       className="mt-0.5 h-10 w-10 shrink-0"
                     />
                     <div>
-                      <p className="text-[12px] leading-[1.6] text-ink/55">
+                      <p className="text-[12px] leading-[1.6] text-ink/65">
                         Svarbu: LEGO® rinkinyje yra smulkių detalių, todėl jis
                         netinka vaikams iki 3 metų. Rekomenduojame rinkinį
                         naudoti pagal gamintojo nurodytą amžiaus rekomendaciją.
                       </p>
-                      <p className="mt-2 text-[11px] leading-[1.5] text-ink/40">
+                      <p className="mt-2 text-[11px] leading-[1.5] text-ink/65">
                         LEGO® yra LEGO® įmonių grupės prekių ženklas. „Brick
                         Time“ yra nepriklausomas originalių LEGO® rinkinių
                         nuomos paslaugos teikėjas, kurio LEGO® įmonių grupė
@@ -645,6 +645,7 @@ export default function Drop() {
                     </div>
                   </div>
 
+                  <h2 className="sr-only">Gamintojo informacija</h2>
                   <ManufacturerInfo className="mt-4 max-w-[48ch]" />
                 </div>
               </div>
@@ -664,7 +665,7 @@ export default function Drop() {
                 <div className="mx-auto max-w-[1320px] px-4 md:px-7">
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                     <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-8 lg:col-span-5">
-                      <h3 className="label-mono text-ink/50">
+                      <h3 className="label-mono text-ink/65">
                         ⬢ What's in the bag
                       </h3>
                       <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
@@ -761,7 +762,7 @@ export default function Drop() {
                   )}
                 </div>
                 <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-10 lg:col-span-7">
-                  <h3 className="label-mono text-ink/50">⬢ The story</h3>
+                  <h3 className="label-mono text-ink/65">⬢ The story</h3>
                   <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
                     {product.story.headline}
                   </h2>
@@ -789,7 +790,7 @@ export default function Drop() {
                           {product.story.author_name}
                         </b>
                         {product.story.author_role && (
-                          <small className="mt-0.5 block font-mono text-[11px] tracking-[.14em] text-ink/55 uppercase">
+                          <small className="mt-0.5 block font-mono text-[11px] tracking-[.14em] text-ink/65 uppercase">
                             {product.story.author_role}
                           </small>
                         )}
@@ -808,7 +809,7 @@ export default function Drop() {
             <div className="mx-auto max-w-[1320px] px-4 md:px-7">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-8 lg:col-span-5">
-                  <h3 className="label-mono text-ink/50">
+                  <h3 className="label-mono text-ink/65">
                     ⬢ Exclusive minifig
                   </h3>
                   <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
@@ -868,7 +869,7 @@ export default function Drop() {
                 </div>
                 {product.minifig.kit_items.length > 0 && (
                   <div className="brick-card bg-paper p-6 md:p-8 lg:col-span-12">
-                    <h3 className="label-mono text-ink/50">
+                    <h3 className="label-mono text-ink/65">
                       ⬢ {product.minifig.name}'s kit
                     </h3>
                     {product.minifig.kit_headline && (
@@ -909,7 +910,7 @@ export default function Drop() {
             <div className="mx-auto max-w-[1320px] px-4 md:px-7">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-8 lg:col-span-5">
-                  <h3 className="label-mono text-ink/50">⬢ Universe map</h3>
+                  <h3 className="label-mono text-ink/65">⬢ Universe map</h3>
                   <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
                     Slots into {product.compatibility.length} existing product
                     {product.compatibility.length !== 1 ? "s" : ""}.
@@ -931,7 +932,7 @@ export default function Drop() {
                     className="brick-card brick-card-hover flex flex-col gap-3.5 p-6 text-ink md:p-7 lg:col-span-4"
                     style={{ background: c.bg }}
                   >
-                    <h3 className="label-mono text-ink/50">{c.drop}</h3>
+                    <h3 className="label-mono text-ink/65">{c.drop}</h3>
                     <h4 className="font-display text-[28px] leading-[.95] uppercase">
                       {c.title}
                     </h4>
@@ -988,7 +989,7 @@ export default function Drop() {
             <Button
               size="lg"
               disabled
-              className="flex-1 justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[15px] font-bold text-ink/40"
+              className="flex-1 justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[15px] font-bold text-ink/65"
             >
               Užimtas
             </Button>

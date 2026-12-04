@@ -54,7 +54,7 @@ export function MerchDiscountCode({
     return (
       <div className="mt-5 flex items-center justify-between rounded-2xl border-2 border-brand-mint bg-brand-mint/10 px-4 py-3">
         <div>
-          <p className="label-mono text-[9px] text-ink/50">
+          <p className="label-mono text-[9px] text-ink/65">
             {applied.kind === "gift_card"
               ? "Dovanų kuponas"
               : "Nuolaidos kodas"}
@@ -70,7 +70,7 @@ export function MerchDiscountCode({
           type="button"
           onClick={onClear}
           aria-label="Pašalinti kodą"
-          className="font-mono text-[16px] text-ink/30 hover:text-ink"
+          className="font-mono text-[16px] text-ink/65 hover:text-ink"
         >
           ✕
         </button>
@@ -80,7 +80,7 @@ export function MerchDiscountCode({
 
   return (
     <div className="mt-5">
-      <p className="label-mono mb-2 text-ink/40">
+      <p className="label-mono mb-2 text-ink/65">
         Nuolaidos kodas ar dovanų kuponas
       </p>
       <div className="flex gap-2">

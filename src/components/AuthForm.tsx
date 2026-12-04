@@ -129,7 +129,7 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
             setError("")
             setSuccess("")
           }}
-          className="font-mono text-[11px] text-ink/40 transition-colors hover:text-ink"
+          className="font-mono text-[11px] text-ink/65 transition-colors hover:text-ink"
         >
           ← Grįžti į prisijungimą
         </button>
@@ -149,7 +149,7 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
               setError("")
               setSuccess("")
             }}
-            className={`flex-1 py-1.5 font-mono text-[11px] font-bold transition-colors ${mode === m ? "bg-ink text-paper" : "text-ink/40 hover:text-ink"}`}
+            className={`flex-1 py-1.5 font-mono text-[11px] font-bold transition-colors ${mode === m ? "bg-ink text-paper" : "text-ink/65 hover:text-ink"}`}
           >
             {m === "signin" ? "Prisijungti" : "Registruotis"}
           </button>
@@ -197,7 +197,7 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={() => setShowPassword((v) => !v)}
           aria-label={showPassword ? "Slėpti slaptažodį" : "Rodyti slaptažodį"}
-          className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink/40 transition-colors hover:text-ink"
+          className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink/65 transition-colors hover:text-ink"
         >
           {showPassword ? (
             <EyeOffIcon className="size-4" />
@@ -221,7 +221,7 @@ export function AuthForm({ onClose }: { onClose: () => void }) {
             setError("")
             setSuccess("")
           }}
-          className="-mt-1 self-end font-mono text-[11px] text-ink/40 transition-colors hover:text-ink"
+          className="-mt-1 self-end font-mono text-[11px] text-ink/65 transition-colors hover:text-ink"
         >
           Pamiršai slaptažodį?
         </button>

@@ -49,7 +49,7 @@ export default function ResetPassword() {
       <main className="bg-paper text-ink">
         <section className="py-24 md:py-32">
           <div className="mx-auto max-w-[420px] px-4 md:px-7">
-            <p className="label-mono text-ink/40">Paskyra</p>
+            <p className="label-mono text-ink/65">Paskyra</p>
             <h1 className="heading-display text-d-lg mt-4 text-ink">
               Naujas slaptažodis
             </h1>
@@ -79,7 +79,7 @@ export default function ResetPassword() {
                     aria-label={
                       showPassword ? "Slėpti slaptažodį" : "Rodyti slaptažodį"
                     }
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink/40 transition-colors hover:text-ink"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink/65 transition-colors hover:text-ink"
                   >
                     {showPassword ? (
                       <EyeOffIcon className="size-4" />
@@ -104,7 +104,7 @@ export default function ResetPassword() {
                     aria-label={
                       showPassword ? "Slėpti slaptažodį" : "Rodyti slaptažodį"
                     }
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink/40 transition-colors hover:text-ink"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-ink/65 transition-colors hover:text-ink"
                   >
                     {showPassword ? (
                       <EyeOffIcon className="size-4" />

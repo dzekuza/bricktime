@@ -253,7 +253,7 @@ export default function Testimonials() {
                   </Avatar>
                   <div>
                     <b className="text-[15px] text-ink">{t.name}</b>
-                    <small className="mt-0.5 block font-mono text-[11px] tracking-[.12em] text-ink/55 uppercase">
+                    <small className="mt-0.5 block font-mono text-[11px] tracking-[.12em] text-ink/65 uppercase">
                       {t.meta}
                     </small>
                   </div>

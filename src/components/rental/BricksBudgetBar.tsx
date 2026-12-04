@@ -23,11 +23,11 @@ export function BricksBudgetBar({
     <div className="mt-5">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="label-mono text-ink/50">Krepšelio vertė</p>
+          <p className="label-mono text-ink/65">Krepšelio vertė</p>
           <p className="heading-display text-d-sm text-ink">{cartValue}</p>
         </div>
         <div className="text-right">
-          <p className="label-mono text-ink/50">Tavo Briksiai</p>
+          <p className="label-mono text-ink/65">Tavo Briksiai</p>
           <p className="heading-display text-d-sm text-ink">{remaining}</p>
         </div>
       </div>

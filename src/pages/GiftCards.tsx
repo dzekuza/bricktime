@@ -32,7 +32,7 @@ function CopyButton({ text }: { text: string }) {
           setTimeout(() => setCopied(false), 2000)
         })
       }}
-      className="rounded-lg border-2 border-ink/30 px-3 py-1 font-mono text-[11px] font-bold tracking-[.1em] text-ink/50 uppercase transition-all hover:border-ink hover:text-ink"
+      className="rounded-lg border-2 border-ink/30 px-3 py-1 font-mono text-[11px] font-bold tracking-[.1em] text-ink/65 uppercase transition-all hover:border-ink hover:text-ink"
     >
       {copied ? "✓ Nukopijuota" : "Kopijuoti"}
     </button>
@@ -69,7 +69,7 @@ function SuccessBanner({
         gavėjui — jis gali jį panaudoti užsisakydamas prenumeratą ar merch.
       </p>
       <div className="flex flex-col gap-3 rounded-2xl border-2 border-ink bg-paper p-5">
-        <p className="label-mono text-ink/50">Dovanų kupono kodas</p>
+        <p className="label-mono text-ink/65">Dovanų kupono kodas</p>
         <div className="flex items-center justify-between gap-4">
           <span className="font-mono text-[28px] font-bold tracking-[.12em] text-ink md:text-[36px]">
             {code}
@@ -78,7 +78,7 @@ function SuccessBanner({
         </div>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-mono text-[12px] text-ink/50">
+        <p className="font-mono text-[12px] text-ink/65">
           Galioja 1 metus nuo šiandienos. Kuponas taip pat išsiųstas gavėjui el.
           paštu.
         </p>
@@ -187,7 +187,7 @@ export default function GiftCards() {
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-[auto_1fr] lg:items-start">
               {/* Left — amount picker */}
               <div className="flex flex-col gap-5">
-                <span className="label-mono text-ink/50">Pasirink sumą</span>
+                <span className="label-mono text-ink/65">Pasirink sumą</span>
                 <div className="grid grid-cols-2 gap-3">
                   {DENOMINATIONS.map((d) => {
                     const isSelected = selected === d.cents
@@ -208,7 +208,7 @@ export default function GiftCards() {
                           €{d.amount}
                         </span>
                         <span
-                          className={`font-mono text-[11px] leading-snug ${isSelected ? "text-paper/60" : "text-ink/40"}`}
+                          className={`font-mono text-[11px] leading-snug ${isSelected ? "text-paper/60" : "text-ink/65"}`}
                         >
                           {d.tagline}
                         </span>
@@ -229,7 +229,7 @@ export default function GiftCards() {
                       </h2>
                       <button
                         onClick={() => setSelected(null)}
-                        className="label-mono text-ink/30 transition-colors hover:text-ink"
+                        className="label-mono text-ink/65 transition-colors hover:text-ink"
                       >
                         Keisti
                       </button>
@@ -238,7 +238,7 @@ export default function GiftCards() {
                     <div className="flex flex-col gap-5">
                       {/* Recipient email */}
                       <div className="flex flex-col gap-1.5">
-                        <label className="label-mono text-ink/50">
+                        <label className="label-mono text-ink/65">
                           Gavėjo el. paštas{" "}
                           <span className="text-[#ff6467]">*</span>
                         </label>
@@ -253,7 +253,7 @@ export default function GiftCards() {
 
                       {/* Personal message */}
                       <div className="flex flex-col gap-1.5">
-                        <label className="label-mono text-ink/50">
+                        <label className="label-mono text-ink/65">
                           Asmeninis sveikinimas (neprivaloma)
                         </label>
                         <textarea
@@ -265,14 +265,14 @@ export default function GiftCards() {
                           rows={3}
                           className="resize-none rounded-[22px] border-2 border-ink/20 bg-paper px-4 py-3 font-mono text-[14px] text-ink transition-colors outline-none focus:border-ink"
                         />
-                        <span className="label-mono text-right text-ink/30">
+                        <span className="label-mono text-right text-ink/65">
                           {message.length}/140
                         </span>
                       </div>
 
                       {/* Buyer email */}
                       <div className="flex flex-col gap-1.5">
-                        <label className="label-mono text-ink/50">
+                        <label className="label-mono text-ink/65">
                           Tavo el. paštas (kvitui){" "}
                           <span className="text-[#ff6467]">*</span>
                         </label>
@@ -300,7 +300,7 @@ export default function GiftCards() {
                         Tęsti →
                       </button>
 
-                      <p className="font-mono text-[11px] text-ink/35">
+                      <p className="font-mono text-[11px] text-ink/65">
                         Mokėjimas apdorojamas saugiai per Stripe. Kuponas
                         galioja 1 metus.
                       </p>
@@ -311,7 +311,7 @@ export default function GiftCards() {
                     <span className="font-display text-[64px] leading-none text-ink/10">
                       €
                     </span>
-                    <p className="label-mono text-ink/30">
+                    <p className="label-mono text-ink/65">
                       Pasirink sumą kairėje
                     </p>
                   </div>

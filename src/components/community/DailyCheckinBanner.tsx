@@ -14,7 +14,7 @@ export function DailyCheckinBanner({ status, error }: DailyCheckin) {
 
   return (
     <div
-      className={`brick-card p-3 text-center font-mono text-[13px] font-bold ${status === "checkedIn" ? "bg-brand-mint/10 text-brand-mint" : "text-ink/50"}`}
+      className={`brick-card p-3 text-center font-mono text-[13px] font-bold ${status === "checkedIn" ? "bg-brand-mint/10 text-brand-mint" : "text-ink/65"}`}
     >
       {status === "checkedIn"
         ? "☀️ Apsilankymas šiandien pažymėtas"

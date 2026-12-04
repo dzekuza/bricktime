@@ -92,20 +92,20 @@ export default function Breadcrumb() {
               className={`flex items-center gap-2.5 ${isLast ? "min-w-0" : "shrink-0"}`}
             >
               {i > 0 && (
-                <span className="font-mono text-[11px] tracking-[.18em] text-ink/30 uppercase select-none">
+                <span className="font-mono text-[11px] tracking-[.18em] text-ink/65 uppercase select-none">
                   /
                 </span>
               )}
               {isLast || !crumb.to ? (
                 <span
-                  className={`truncate font-mono text-[11px] tracking-[.18em] uppercase ${isLast ? "font-bold text-ink" : "text-ink/55"}`}
+                  className={`truncate font-mono text-[11px] tracking-[.18em] uppercase ${isLast ? "font-bold text-ink" : "text-ink/65"}`}
                 >
                   {crumb.label}
                 </span>
               ) : (
                 <Link
                   to={crumb.to}
-                  className="font-mono text-[11px] tracking-[.18em] text-ink/55 uppercase transition-colors hover:text-ink"
+                  className="font-mono text-[11px] tracking-[.18em] text-ink/65 uppercase transition-colors hover:text-ink"
                 >
                   {crumb.label}
                 </Link>

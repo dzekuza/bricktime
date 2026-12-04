@@ -86,7 +86,7 @@ function MerchCard({ item }: { item: MerchItem }) {
     Object.values(item.stock).every((qty) => qty <= 0)
 
   const isDark = item.bg === "#001B21" || item.bg.toLowerCase() === "#001b21"
-  const contentColor = isDark ? "text-paper/40" : "text-ink/40"
+  const contentColor = isDark ? "text-paper/40" : "text-ink/65"
 
   return (
     <Link
@@ -141,7 +141,7 @@ function MerchCard({ item }: { item: MerchItem }) {
           {item.sizes.map((size) => (
             <span
               key={size}
-              className="rounded-lg border-2 border-ink/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink/50 uppercase"
+              className="rounded-lg border-2 border-ink/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink/65 uppercase"
             >
               {size}
             </span>
@@ -150,7 +150,7 @@ function MerchCard({ item }: { item: MerchItem }) {
 
         <div className="mt-auto pt-3">
           {isComingSoon ? (
-            <div className="flex items-center justify-center rounded-xl border-2 border-ink/20 bg-ink/5 py-3 font-mono text-[12px] font-bold tracking-[.1em] text-ink/40 uppercase">
+            <div className="flex items-center justify-center rounded-xl border-2 border-ink/20 bg-ink/5 py-3 font-mono text-[12px] font-bold tracking-[.1em] text-ink/65 uppercase">
               Netrukus parduotuvėje
             </div>
           ) : (
@@ -242,9 +242,7 @@ export default function MerchPage() {
               {activeItems.length > 0 && (
                 <>
                   <div className="mb-6">
-                    <span className="label-mono text-ink/50">
-                      Parduodama dabar
-                    </span>
+                    <h2 className="label-mono text-ink/65">Parduodama dabar</h2>
                   </div>
                   <div className="mb-10 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
                     {activeItems.map((item) => (
@@ -257,7 +255,7 @@ export default function MerchPage() {
               {comingItems.length > 0 && (
                 <>
                   <div className="mt-4 mb-6">
-                    <span className="label-mono text-ink/50">Netrukus</span>
+                    <h2 className="label-mono text-ink/65">Netrukus</h2>
                   </div>
                   <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
                     {comingItems.map((item) => (
@@ -270,7 +268,7 @@ export default function MerchPage() {
               {items.length === 0 && (
                 <div className="brick-card flex min-h-[300px] flex-col items-center justify-center gap-4 bg-ink/5 text-center">
                   <span className="text-4xl">🧱</span>
-                  <p className="heading-display text-d-xs text-ink/40">
+                  <p className="heading-display text-d-xs text-ink/65">
                     Netrukus čia bus merch
                   </p>
                 </div>

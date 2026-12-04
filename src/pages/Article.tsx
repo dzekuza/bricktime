@@ -119,7 +119,7 @@ export default function Article() {
           {article.published_at && (
             <time
               dateTime={article.published_at}
-              className="label-mono mt-5 block text-ink/50"
+              className="label-mono mt-5 block text-ink/65"
             >
               {formatArticleDate(article.published_at)}
             </time>

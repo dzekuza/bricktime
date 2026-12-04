@@ -182,7 +182,7 @@ export function NextDrop() {
                     <span className="heading-display text-[32px] leading-none text-ink md:text-[40px]">
                       {pad(val)}
                     </span>
-                    <span className="label-mono text-ink/50">
+                    <span className="label-mono text-ink/65">
                       <span className="md:hidden">{short}</span>
                       <span className="hidden md:inline">{label}</span>
                     </span>
@@ -196,7 +196,7 @@ export function NextDrop() {
                 </span>
               )}
               {inEarlyWindow && !earlyAccessGranted && earlyTierNames && (
-                <p className="label-mono shrink-0 text-ink/50 md:max-w-[200px]">
+                <p className="label-mono shrink-0 text-ink/65 md:max-w-[200px]">
                   {earlyTierNames} nariams {product.early_access_hours}h
                   anksčiau
                 </p>

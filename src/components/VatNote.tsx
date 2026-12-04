@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 // supabase/functions/_shared/vat.ts), so this note must stay true.
 export function VatNote({ className }: { className?: string }) {
   return (
-    <p className={cn("label-mono text-ink/50", className)}>
+    <p className={cn("label-mono text-ink/65", className)}>
       Visos kainos nurodytos su PVM
     </p>
   )

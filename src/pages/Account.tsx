@@ -219,7 +219,7 @@ function AchievementsSection({
                       <p className="mt-2 text-[12px] leading-tight font-bold text-ink">
                         {def.label}
                       </p>
-                      <p className="mt-1 font-mono text-[10px] text-ink/50">
+                      <p className="mt-1 font-mono text-[10px] text-ink/65">
                         +{def.points} taškai
                       </p>
                     </div>
@@ -231,7 +231,7 @@ function AchievementsSection({
                         <p className="mt-0.5 text-[11px] text-ink/60">
                           {def.description}
                         </p>
-                        <p className="mt-1 font-mono text-[10px] text-ink/40">
+                        <p className="mt-1 font-mono text-[10px] text-ink/65">
                           +{def.points} taškai
                         </p>
                       </div>
@@ -932,7 +932,7 @@ export default function Account() {
 
               {showAvatarPicker && (
                 <div className="rounded-2xl border border-ink/15 bg-ink/5 p-4">
-                  <p className="mb-3 font-mono text-[10px] tracking-[.18em] text-ink/40 uppercase">
+                  <p className="mb-3 font-mono text-[10px] tracking-[.18em] text-ink/65 uppercase">
                     Pasirink avataras
                   </p>
                   <div className="flex flex-wrap gap-3">
@@ -957,7 +957,7 @@ export default function Account() {
                             className="h-full w-full object-cover object-top"
                           />
                         </span>
-                        <span className="font-mono text-[9px] tracking-[.1em] text-ink/50 uppercase">
+                        <span className="font-mono text-[9px] tracking-[.1em] text-ink/65 uppercase">
                           {av.label}
                         </span>
                       </button>
@@ -980,7 +980,7 @@ export default function Account() {
                     <div className="font-display text-[28px] leading-none text-ink uppercase">
                       {s.val}
                     </div>
-                    <div className="label-mono mt-2 text-ink/50">{s.label}</div>
+                    <div className="label-mono mt-2 text-ink/65">{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -1005,7 +1005,7 @@ export default function Account() {
                 </button>
                 <button
                   onClick={() => setDeleteAccountOpen(true)}
-                  className="font-mono text-[12px] text-ink/50 underline underline-offset-4 transition-colors hover:text-brand-orange"
+                  className="font-mono text-[12px] text-ink/65 underline underline-offset-4 transition-colors hover:text-brand-orange"
                 >
                   Ištrinti paskyrą
                 </button>
@@ -1187,10 +1187,10 @@ export default function Account() {
             </div>
           ) : rentedOrders.length === 0 ? (
             <div className="brick-card mt-6 flex flex-col items-center gap-3 bg-paper p-8 text-center md:p-12">
-              <p className="font-display text-[18px] text-ink/40 uppercase">
+              <p className="font-display text-[18px] text-ink/65 uppercase">
                 Neturi aktyvaus rinkinio
               </p>
-              <p className="font-mono text-[12px] text-ink/30">
+              <p className="font-mono text-[12px] text-ink/65">
                 Pasirink LEGO® rinkinį iš katalogo ir pradėk konstruoti.
               </p>
               <a
@@ -1247,7 +1247,7 @@ export default function Account() {
           <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Current subscription card */}
             <div className="brick-card p-6 md:p-8 lg:col-span-5">
-              <p className="label-mono text-ink/40">
+              <p className="label-mono text-ink/65">
                 {hasSubscription ? "Aktyvi prenumerata" : "Prenumerata"}
               </p>
               {hasSubscription ? (
@@ -1334,7 +1334,7 @@ export default function Account() {
 
             {/* Payment history */}
             <div className="brick-card p-6 md:p-8 lg:col-span-7">
-              <p className="label-mono text-ink/40">Mokėjimų istorija</p>
+              <p className="label-mono text-ink/65">Mokėjimų istorija</p>
               <PaymentHistory
                 invoices={stripeInvoices}
                 penalties={penaltyHistory}
@@ -1363,7 +1363,7 @@ export default function Account() {
             <div className="mt-8">
               {giftCardsLoading ? (
                 <div className="brick-card flex items-center justify-center py-10">
-                  <p className="font-mono text-[11px] text-ink/30">Kraunama…</p>
+                  <p className="font-mono text-[11px] text-ink/65">Kraunama…</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
