@@ -338,6 +338,6 @@ export const GIFT_CARD_STEPS = [
   },
   {
     title: "Gavėjas pasirenka",
-    body: "Kodą galima panaudoti LEGO® rinkinių prenumeratai arba Brick Time atributikai. Kuponas galioja 1 metus.",
+    body: "Kodą galima panaudoti LEGO® rinkinių prenumeratai (užsisakant nuskaičiuojamas nuo pirmo mokėjimo) arba Brick Time atributikai. Kuponas galioja 1 metus.",
   },
 ]
