@@ -43,8 +43,9 @@ export default function ThemePage() {
       .select("*")
       .order("id", { ascending: false })
       .then(({ data, error }) => {
+        // Rows stay null on failure, so the page never claims the theme is empty.
         if (error) console.error("Theme products failed:", error.message)
-        if (!isCancelled) setRows(data ?? [])
+        else if (!isCancelled) setRows(data)
       })
     return () => {
       isCancelled = true

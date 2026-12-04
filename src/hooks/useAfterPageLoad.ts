@@ -1,17 +1,13 @@
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
+
+function subscribeToLoad(onChange: () => void) {
+  window.addEventListener("load", onChange)
+  return () => window.removeEventListener("load", onChange)
+}
+
+const isDocumentComplete = () => document.readyState === "complete"
 
 /** True once the window `load` event has fired; for media that can wait. */
 export function useAfterPageLoad(): boolean {
-  const [isLoaded, setIsLoaded] = useState(
-    () => document.readyState === "complete"
-  )
-
-  useEffect(() => {
-    if (isLoaded) return
-    const handleLoad = () => setIsLoaded(true)
-    window.addEventListener("load", handleLoad)
-    return () => window.removeEventListener("load", handleLoad)
-  }, [isLoaded])
-
-  return isLoaded
+  return useSyncExternalStore(subscribeToLoad, isDocumentComplete)
 }
