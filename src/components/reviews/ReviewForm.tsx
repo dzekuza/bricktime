@@ -50,7 +50,7 @@ export function ReviewForm({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="label-mono text-ink/40">Tavo atsiliepimas</p>
+      <p className="label-mono text-ink/65">Tavo atsiliepimas</p>
       <StarRating value={rating} onChange={setRating} />
       <textarea
         value={body}
@@ -71,7 +71,7 @@ export function ReviewForm({
       >
         {saving ? "Siunčiama…" : "Pateikti atsiliepimą"}
       </Button>
-      <p className="font-mono text-[11px] text-ink/40">
+      <p className="font-mono text-[11px] text-ink/65">
         Atsiliepimas bus paskelbtas, kai jį patvirtins mūsų komanda.
       </p>
     </div>

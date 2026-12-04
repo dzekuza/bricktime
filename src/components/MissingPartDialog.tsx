@@ -94,7 +94,7 @@ export function MissingPartDialog({
         <DialogTitle className="heading-display text-d-xs text-ink">
           Trūkstama detalė
         </DialogTitle>
-        <DialogDescription className="mt-1.5 text-[13px] leading-[1.6] text-ink/50">
+        <DialogDescription className="mt-1.5 text-[13px] leading-[1.6] text-ink/65">
           {productTitle}
         </DialogDescription>
 
@@ -115,7 +115,7 @@ export function MissingPartDialog({
           <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label className="label-mono text-ink/50">
+                <Label className="label-mono text-ink/65">
                   LEGO® set kodas
                 </Label>
                 <Input
@@ -126,7 +126,7 @@ export function MissingPartDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="label-mono text-ink/50">Detalės kodas</Label>
+                <Label className="label-mono text-ink/65">Detalės kodas</Label>
                 <Input
                   placeholder="pvz. 3001"
                   value={form.partCode}
@@ -137,7 +137,7 @@ export function MissingPartDialog({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label className="label-mono text-ink/50">Maišiuko nr.</Label>
+                <Label className="label-mono text-ink/65">Maišiuko nr.</Label>
                 <Input
                   placeholder="pvz. 3"
                   value={form.bagNumber}
@@ -146,7 +146,7 @@ export function MissingPartDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="label-mono text-ink/50">Kiekis</Label>
+                <Label className="label-mono text-ink/65">Kiekis</Label>
                 <Input
                   type="number"
                   min={1}

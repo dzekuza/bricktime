@@ -36,7 +36,7 @@ export function MerchDelivery({
 }: MerchDeliveryProps) {
   return (
     <div className="mt-5">
-      <p className="label-mono mb-2 text-ink/50">Pristatymo būdas</p>
+      <p className="label-mono mb-2 text-ink/65">Pristatymo būdas</p>
       <div className="flex flex-col gap-2">
         {getOptions(isCourierFree).map(({ value, label, note }) => {
           const isSelected = method === value
@@ -65,14 +65,14 @@ export function MerchDelivery({
                 </span>
                 <span className="font-semibold text-ink">{label}</span>
               </div>
-              <span className="font-mono text-[11px] text-ink/55">{note}</span>
+              <span className="font-mono text-[11px] text-ink/65">{note}</span>
             </button>
           )
         })}
       </div>
       {method === "terminal" && (
         <div className="mt-4">
-          <p className="label-mono mb-1 text-ink/50">Pasirink paštomatą</p>
+          <p className="label-mono mb-1 text-ink/65">Pasirink paštomatą</p>
           <TerminalPicker value={terminal} onChange={onTerminalChange} />
         </div>
       )}

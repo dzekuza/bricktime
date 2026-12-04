@@ -183,11 +183,13 @@ function MockModel({
 
 function StudBg({
   image,
+  alt,
   children,
   className = "",
   containerRef,
 }: {
   image?: string
+  alt: string
   children: React.ReactNode
   className?: string
   containerRef?: React.Ref<HTMLDivElement>
@@ -200,7 +202,7 @@ function StudBg({
       {image ? (
         <img
           src={image}
-          alt=""
+          alt={alt}
           loading="lazy"
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -282,6 +284,7 @@ export function ProductCard({
       <StudBg
         containerRef={imageRef}
         image={images[activeIndex] ?? product.image}
+        alt={product.title}
         className="relative aspect-square border-b-2 border-ink"
       >
         <img
@@ -352,37 +355,37 @@ export function ProductCard({
 
         <div className="grid grid-cols-3 gap-x-3 gap-y-2.5 border-t border-ink/10 pt-3">
           <div>
-            <p className="label-mono text-[9px] text-ink/40">Detalės</p>
+            <p className="label-mono text-[9px] text-ink/65">Detalės</p>
             <p className="font-mono text-[12px] font-bold text-ink">
               {product.bricks}
             </p>
           </div>
           <div>
-            <p className="label-mono text-[9px] text-ink/40">Metai</p>
+            <p className="label-mono text-[9px] text-ink/65">Metai</p>
             <p className="font-mono text-[12px] font-bold text-ink">
               {product.year}
             </p>
           </div>
           <div>
-            <p className="label-mono text-[9px] text-ink/40">Amžius</p>
+            <p className="label-mono text-[9px] text-ink/65">Amžius</p>
             <p className="font-mono text-[12px] font-bold text-ink">
               {product.minAge ? `${product.minAge}+` : "—"}
             </p>
           </div>
           <div>
-            <p className="label-mono text-[9px] text-ink/40">Kaina</p>
+            <p className="label-mono text-[9px] text-ink/65">Kaina</p>
             <p className="font-mono text-[12px] font-bold text-ink">
               {product.price != null ? `€${product.price}` : "—"}
             </p>
           </div>
           <div>
-            <p className="label-mono text-[9px] text-ink/40">Prenumerata</p>
+            <p className="label-mono text-[9px] text-ink/65">Prenumerata</p>
             <p className="font-mono text-[12px] font-bold text-ink">
               {tier.label}
             </p>
           </div>
           <div>
-            <p className="label-mono text-[9px] text-ink/40">Briksių vertė</p>
+            <p className="label-mono text-[9px] text-ink/65">Briksių vertė</p>
             <p className="font-mono text-[12px] font-bold text-ink">
               {product.value != null ? product.value : "—"}
             </p>

@@ -74,7 +74,7 @@ export function AddressAutocomplete({
 
   return (
     <label className="relative block">
-      <span className="label-mono mb-1 block text-ink/40">{label}</span>
+      <span className="label-mono mb-1 block text-ink/65">{label}</span>
       <input
         type="text"
         value={value}

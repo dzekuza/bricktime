@@ -1,8 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
-
 @font-face {
   font-family: "Bricolage Grotesque";
-  src: url("/BricolageGrotesque.ttf") format("truetype");
+  src:
+    url("/BricolageGrotesque.woff2") format("woff2"),
+    url("/BricolageGrotesque.ttf") format("truetype");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

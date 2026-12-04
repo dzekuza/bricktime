@@ -17,6 +17,17 @@ import {
 } from "@/lib/subscription-branding"
 import { getDisplayPlan, sortPlans } from "@/lib/product-filters"
 import { Seo } from "@/components/Seo"
+import {
+  ProductSkeleton,
+  ProductUnavailable,
+} from "@/components/ProductPageStates"
+import NotFound from "@/pages/NotFound"
+import {
+  breadcrumbSchema,
+  graph,
+  productMetaDescription,
+  productSchema,
+} from "../../scripts/seo-shared.mjs"
 import { useProductAvailability } from "@/hooks/useProductAvailability"
 import { useProductRatings } from "@/hooks/useProductRatings"
 import { RatingBadge } from "@/components/reviews/RatingBadge"
@@ -162,6 +173,12 @@ export default function Drop() {
   const navigate = useNavigate()
   const { setLabel } = useBreadcrumbLabel()
   const [product, setProduct] = useState<DbProduct | null>(null)
+  // The slug the last lookup failed for, and whether the set really is absent
+  // (a failed request must not turn a real set into a "not found" page).
+  const [lookupFailure, setLookupFailure] = useState<{
+    slug: string
+    isMissing: boolean
+  } | null>(null)
   const [activeThumb, setActiveThumb] = useState(0)
   const carouselRef = useRef<HTMLDivElement>(null)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -184,9 +201,15 @@ export default function Drop() {
     const request = isNumeric
       ? base.eq("id", Number(slug))
       : base.eq("slug", slug)
-    request.single().then(({ data }) => {
+    setLookupFailure(null)
+    request.maybeSingle().then(({ data, error }) => {
       // A late answer for a set already left must not count as a view.
-      if (isCancelled || !data) return
+      if (isCancelled) return
+      if (!data) {
+        if (error) console.error("Product lookup failed:", error.message)
+        setLookupFailure({ slug, isMissing: !error })
+        return
+      }
       const p = data as unknown as DbProduct
       if (isNumeric) {
         navigate(`/rinkinys/${p.slug}`, { replace: true })
@@ -251,7 +274,7 @@ export default function Drop() {
     : []
 
   const thumbs = galleryImages.map((image, i) => ({
-    label: `[ View ${i + 1} ]`,
+    label: `${product?.title} – nuotrauka ${i + 1}`,
     bg: THUMB_BG[i % THUMB_BG.length],
     image,
   }))
@@ -278,13 +301,14 @@ export default function Drop() {
     </div>
   )
 
+  const thumbCount = thumbs.length
   const lightboxPrev = useCallback(
-    () => setActiveThumb((i) => (i - 1 + thumbs.length) % thumbs.length),
-    [thumbs.length]
+    () => setActiveThumb((i) => (i - 1 + thumbCount) % thumbCount),
+    [thumbCount]
   )
   const lightboxNext = useCallback(
-    () => setActiveThumb((i) => (i + 1) % thumbs.length),
-    [thumbs.length]
+    () => setActiveThumb((i) => (i + 1) % thumbCount),
+    [thumbCount]
   )
 
   useEffect(() => {
@@ -298,37 +322,34 @@ export default function Drop() {
     return () => window.removeEventListener("keydown", onKey)
   }, [lightboxOpen, lightboxPrev, lightboxNext])
 
+  if (lookupFailure && lookupFailure.slug === slug) {
+    return lookupFailure.isMissing ? (
+      <NotFound />
+    ) : (
+      <ProductUnavailable path={`/rinkinys/${slug}`} />
+    )
+  }
+
+  if (!product) return <ProductSkeleton />
+
   return (
     <>
       <Seo
-        title={product?.title ?? "Rinkinys"}
-        description={
-          product?.subtitle ||
-          product?.description ||
-          "LEGO® rinkinys iš Brick Time katalogo – prieinamas su prenumerata."
-        }
-        path={`/rinkinys/${product?.slug ?? slug}`}
-        image={product?.image_url ?? undefined}
-        jsonLd={
-          product
-            ? {
-                "@context": "https://schema.org",
-                "@type": "Product",
-                name: product.title,
-                description:
-                  product.subtitle || product.description || undefined,
-                image: galleryImages.length > 0 ? galleryImages : undefined,
-                category: product.category,
-                brand: { "@type": "Brand", name: "LEGO" },
-                audience: product.min_age
-                  ? {
-                      "@type": "PeopleAudience",
-                      suggestedMinAge: product.min_age,
-                    }
-                  : undefined,
-              }
-            : undefined
-        }
+        title={product.title}
+        description={productMetaDescription(product)}
+        path={`/rinkinys/${product.slug}`}
+        image={product.image_url ?? undefined}
+        jsonLd={graph(
+          productSchema({
+            product,
+            images: galleryImages,
+            rating: ratings.get(product.id),
+          }),
+          breadcrumbSchema([
+            ["Rinkiniai", "/rinkiniai"],
+            [product.title, `/rinkinys/${product.slug}`],
+          ])
+        )}
       />
       <Nav />
 
@@ -374,6 +395,10 @@ export default function Drop() {
                             <img
                               src={t.image}
                               alt={t.label}
+                              width={800}
+                              height={800}
+                              loading={i === 0 ? "eager" : "lazy"}
+                              fetchPriority={i === 0 ? "high" : "auto"}
                               className="absolute inset-0 h-full w-full object-cover"
                             />
                           </button>
@@ -427,6 +452,9 @@ export default function Drop() {
                         key={activeThumb}
                         src={activeImage.image}
                         alt={activeImage.label}
+                        width={800}
+                        height={800}
+                        fetchPriority="high"
                         className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
                       />
                     )}
@@ -454,6 +482,9 @@ export default function Drop() {
                           <img
                             src={t.image}
                             alt={t.label}
+                            width={800}
+                            height={800}
+                            loading="lazy"
                             className="absolute inset-0 h-full w-full object-cover"
                           />
                         </button>
@@ -486,15 +517,12 @@ export default function Drop() {
                 </div>
 
                 <h1 className="heading-display text-d-md mt-3 tracking-[-0.01em] text-ink md:mt-7">
-                  {product?.title ?? "Mailbox Row"}
+                  {product.title}
                 </h1>
 
                 <ExpandableHtml
                   className="mt-4 max-w-[48ch] text-[15px] leading-[1.5] text-ink/80 md:mt-6 md:text-[18px] md:leading-[1.62]"
-                  html={
-                    product?.description ??
-                    "A five-storey postwar apartment block in mint and cream, complete with a working mailbox door, three planted balconies, and the universe's first scheduled crossover — Otto's bus is the bus from product №14."
-                  }
+                  html={product.description ?? ""}
                 />
 
                 {/* Spec grid */}
@@ -527,7 +555,7 @@ export default function Drop() {
                     },
                   ].map(({ label, val }) => (
                     <div key={label} className="flex flex-col gap-1">
-                      <span className="label-mono text-[12px] text-ink/40">
+                      <span className="label-mono text-[12px] text-ink/65">
                         {label}
                       </span>
                       <span className="font-mono text-[14px] font-bold text-ink capitalize">
@@ -539,7 +567,7 @@ export default function Drop() {
 
                 {/* Rent CTA */}
                 <div id="buy" className="mt-8 border-t border-ink/10 pt-6">
-                  <p className="label-mono mb-3 text-ink/50">
+                  <p className="label-mono mb-3 text-ink/65">
                     {planPills.length > 1
                       ? "Tinkamos prenumeratos"
                       : "Reikalinga prenumerata"}
@@ -559,7 +587,7 @@ export default function Drop() {
                       <Button
                         size="lg"
                         disabled
-                        className="w-full justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[16px] font-bold text-ink/40"
+                        className="w-full justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[16px] font-bold text-ink/65"
                       >
                         Užimtas
                       </Button>
@@ -582,7 +610,7 @@ export default function Drop() {
                     )}
                   </div>
 
-                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] tracking-[.16em] text-ink/40 uppercase">
+                  <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] tracking-[.16em] text-ink/65 uppercase">
                     {["Nemokamas pristatymas", "Atšauk bet kada"].map((s) => (
                       <span key={s} className="flex items-center gap-1.5">
                         <span className="size-2 rounded-full bg-ink/30" />
@@ -601,12 +629,12 @@ export default function Drop() {
                       className="mt-0.5 h-10 w-10 shrink-0"
                     />
                     <div>
-                      <p className="text-[12px] leading-[1.6] text-ink/55">
+                      <p className="text-[12px] leading-[1.6] text-ink/65">
                         Svarbu: LEGO® rinkinyje yra smulkių detalių, todėl jis
                         netinka vaikams iki 3 metų. Rekomenduojame rinkinį
                         naudoti pagal gamintojo nurodytą amžiaus rekomendaciją.
                       </p>
-                      <p className="mt-2 text-[11px] leading-[1.5] text-ink/40">
+                      <p className="mt-2 text-[11px] leading-[1.5] text-ink/65">
                         LEGO® yra LEGO® įmonių grupės prekių ženklas. „Brick
                         Time“ yra nepriklausomas originalių LEGO® rinkinių
                         nuomos paslaugos teikėjas, kurio LEGO® įmonių grupė
@@ -617,6 +645,7 @@ export default function Drop() {
                     </div>
                   </div>
 
+                  <h2 className="sr-only">Gamintojo informacija</h2>
                   <ManufacturerInfo className="mt-4 max-w-[48ch]" />
                 </div>
               </div>
@@ -636,7 +665,7 @@ export default function Drop() {
                 <div className="mx-auto max-w-[1320px] px-4 md:px-7">
                   <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                     <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-8 lg:col-span-5">
-                      <h3 className="label-mono text-ink/50">
+                      <h3 className="label-mono text-ink/65">
                         ⬢ What's in the bag
                       </h3>
                       <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
@@ -733,7 +762,7 @@ export default function Drop() {
                   )}
                 </div>
                 <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-10 lg:col-span-7">
-                  <h3 className="label-mono text-ink/50">⬢ The story</h3>
+                  <h3 className="label-mono text-ink/65">⬢ The story</h3>
                   <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
                     {product.story.headline}
                   </h2>
@@ -761,7 +790,7 @@ export default function Drop() {
                           {product.story.author_name}
                         </b>
                         {product.story.author_role && (
-                          <small className="mt-0.5 block font-mono text-[11px] tracking-[.14em] text-ink/55 uppercase">
+                          <small className="mt-0.5 block font-mono text-[11px] tracking-[.14em] text-ink/65 uppercase">
                             {product.story.author_role}
                           </small>
                         )}
@@ -780,7 +809,7 @@ export default function Drop() {
             <div className="mx-auto max-w-[1320px] px-4 md:px-7">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-8 lg:col-span-5">
-                  <h3 className="label-mono text-ink/50">
+                  <h3 className="label-mono text-ink/65">
                     ⬢ Exclusive minifig
                   </h3>
                   <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
@@ -840,7 +869,7 @@ export default function Drop() {
                 </div>
                 {product.minifig.kit_items.length > 0 && (
                   <div className="brick-card bg-paper p-6 md:p-8 lg:col-span-12">
-                    <h3 className="label-mono text-ink/50">
+                    <h3 className="label-mono text-ink/65">
                       ⬢ {product.minifig.name}'s kit
                     </h3>
                     {product.minifig.kit_headline && (
@@ -881,7 +910,7 @@ export default function Drop() {
             <div className="mx-auto max-w-[1320px] px-4 md:px-7">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="brick-card flex flex-col justify-center bg-paper p-6 md:p-8 lg:col-span-5">
-                  <h3 className="label-mono text-ink/50">⬢ Universe map</h3>
+                  <h3 className="label-mono text-ink/65">⬢ Universe map</h3>
                   <h2 className="heading-display text-d-lg mt-3 leading-[.9] tracking-[-0.01em] text-ink">
                     Slots into {product.compatibility.length} existing product
                     {product.compatibility.length !== 1 ? "s" : ""}.
@@ -903,7 +932,7 @@ export default function Drop() {
                     className="brick-card brick-card-hover flex flex-col gap-3.5 p-6 text-ink md:p-7 lg:col-span-4"
                     style={{ background: c.bg }}
                   >
-                    <h3 className="label-mono text-ink/50">{c.drop}</h3>
+                    <h3 className="label-mono text-ink/65">{c.drop}</h3>
                     <h4 className="font-display text-[28px] leading-[.95] uppercase">
                       {c.title}
                     </h4>
@@ -960,7 +989,7 @@ export default function Drop() {
             <Button
               size="lg"
               disabled
-              className="flex-1 justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[15px] font-bold text-ink/40"
+              className="flex-1 justify-center rounded-full border-2 border-ink/30 bg-ink/10 text-[15px] font-bold text-ink/65"
             >
               Užimtas
             </Button>

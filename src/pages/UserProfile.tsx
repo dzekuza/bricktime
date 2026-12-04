@@ -123,7 +123,7 @@ export default function UserProfile() {
       <div className="min-h-screen bg-paper">
         <Nav />
         <div className="mx-auto max-w-[1320px] px-4 py-20 text-center md:px-7">
-          <p className="font-mono text-ink/40">Profilis nerastas.</p>
+          <p className="font-mono text-ink/65">Profilis nerastas.</p>
           <Link
             to="/bendruomene"
             className="mt-4 inline-block font-mono text-[13px] text-ink underline"
@@ -156,7 +156,7 @@ export default function UserProfile() {
           {/* Back */}
           <Link
             to="/bendruomene"
-            className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-ink/40 uppercase transition-colors hover:text-ink"
+            className="mb-6 inline-flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-ink/65 uppercase transition-colors hover:text-ink"
           >
             ← Bendruomenė
           </Link>
@@ -247,7 +247,7 @@ export default function UserProfile() {
                           <p className="mt-2 text-[12px] leading-tight font-bold text-ink">
                             {def.label}
                           </p>
-                          <p className="mt-0.5 font-mono text-[10px] text-ink/50">
+                          <p className="mt-0.5 font-mono text-[10px] text-ink/65">
                             +{def.points} taškai
                           </p>
                         </div>
@@ -292,7 +292,7 @@ export default function UserProfile() {
                             )}
                             <div className="flex items-center justify-between">
                               {drop ? (
-                                <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-ink/40 uppercase">
+                                <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-ink/65 uppercase">
                                   <span
                                     className="size-3 rounded-sm"
                                     style={{ background: drop.bg }}
@@ -300,13 +300,13 @@ export default function UserProfile() {
                                   {drop.title}
                                 </span>
                               ) : post.drop_num ? (
-                                <span className="font-mono text-[10px] tracking-widest text-ink/30 uppercase">
+                                <span className="font-mono text-[10px] tracking-widest text-ink/65 uppercase">
                                   №{post.drop_num}
                                 </span>
                               ) : (
                                 <span />
                               )}
-                              <span className="font-mono text-[10px] text-ink/30">
+                              <span className="font-mono text-[10px] text-ink/65">
                                 {getRelativeTime(post.created_at)}
                               </span>
                             </div>
@@ -333,7 +333,7 @@ export default function UserProfile() {
                         >
                           {post.body}
                         </blockquote>
-                        <p className="mt-2 font-mono text-[10px] text-ink/30">
+                        <p className="mt-2 font-mono text-[10px] text-ink/65">
                           {getRelativeTime(post.created_at)}
                         </p>
                       </div>
@@ -343,7 +343,7 @@ export default function UserProfile() {
               )}
 
               {posts.length === 0 && (
-                <p className="py-12 text-center font-mono text-[13px] text-ink/40">
+                <p className="py-12 text-center font-mono text-[13px] text-ink/65">
                   Kol kas nėra įrašų.
                 </p>
               )}

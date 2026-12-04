@@ -1,8 +1,18 @@
 import { useEffect, useState } from "react"
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog"
 import { Checkbox } from "@/components/ui/checkbox"
 import { TerminalPicker } from "@/components/TerminalPicker"
-import { createReturnLabel, fetchLabelPdf, downloadPdf, type LpTerminal } from "@/lib/lpexpress"
+import {
+  createReturnLabel,
+  fetchLabelPdf,
+  downloadPdf,
+  type LpTerminal,
+} from "@/lib/lpexpress"
 
 export interface ReturnableOrder {
   id: string
@@ -25,7 +35,16 @@ interface ReturnDialogProps {
 /** Prepaid-return flow: customer picks the paštomatas they'll drop the parcel at
  *  + a contact phone, we generate the return label and set the order to
  *  return_requested. */
-export function ReturnDialog({ orderId, productTitle, otherOrders = [], defaultName, defaultPhone = "", open, onOpenChange, onComplete }: ReturnDialogProps) {
+export function ReturnDialog({
+  orderId,
+  productTitle,
+  otherOrders = [],
+  defaultName,
+  defaultPhone = "",
+  open,
+  onOpenChange,
+  onComplete,
+}: ReturnDialogProps) {
   const [terminal, setTerminal] = useState<LpTerminal | null>(null)
   const [phone, setPhone] = useState(defaultPhone)
   const [submitting, setSubmitting] = useState(false)
@@ -34,7 +53,9 @@ export function ReturnDialog({ orderId, productTitle, otherOrders = [], defaultN
   const [extraIds, setExtraIds] = useState<string[]>([])
 
   function toggleExtra(id: string, checked: boolean) {
-    setExtraIds((prev) => (checked ? [...prev, id] : prev.filter((x) => x !== id)))
+    setExtraIds((prev) =>
+      checked ? [...prev, id] : prev.filter((x) => x !== id)
+    )
   }
 
   // Prefill the phone from the saved profile each time the dialog opens
@@ -96,23 +117,28 @@ export function ReturnDialog({ orderId, productTitle, otherOrders = [], defaultN
         onOpenChange(v)
       }}
     >
-      <DialogContent className="max-w-md brick-card bg-paper p-6">
+      <DialogContent className="brick-card max-w-md bg-paper p-6">
         {!done ? (
           <>
-            <DialogTitle className="heading-display text-d-xs text-ink">Grąžinti rinkinį</DialogTitle>
+            <DialogTitle className="heading-display text-d-xs text-ink">
+              Grąžinti rinkinį
+            </DialogTitle>
             <DialogDescription className="mt-1 text-[13px] text-ink/60">
-              {productTitle ? `„${productTitle}" — ` : ""}pasirink paštomatą, į kurį nuneši siuntą. Sugeneruosim
-              iš anksto apmokėtą grąžinimo etiketę.
+              {productTitle ? `„${productTitle}" — ` : ""}pasirink paštomatą, į
+              kurį nuneši siuntą. Sugeneruosim iš anksto apmokėtą grąžinimo
+              etiketę.
             </DialogDescription>
 
             <div className="mt-5">
-              <p className="label-mono mb-1 text-ink/40">Paštomatas</p>
+              <p className="label-mono mb-1 text-ink/65">Paštomatas</p>
               <TerminalPicker value={terminal} onChange={setTerminal} />
             </div>
 
             {otherOrders.length > 0 && (
               <div className="mt-4">
-                <p className="label-mono mb-2 text-ink/40">Grąžinti kartu vienoje siuntoje</p>
+                <p className="label-mono mb-2 text-ink/65">
+                  Grąžinti kartu vienoje siuntoje
+                </p>
                 <ul className="flex flex-col gap-2">
                   {otherOrders.map((o) => (
                     <li key={o.id}>
@@ -130,7 +156,9 @@ export function ReturnDialog({ orderId, productTitle, otherOrders = [], defaultN
             )}
 
             <div className="mt-4">
-              <label className="label-mono mb-1 block text-ink/40">Telefono nr.</label>
+              <label className="label-mono mb-1 block text-ink/65">
+                Telefono nr.
+              </label>
               <input
                 type="tel"
                 value={phone}
@@ -138,7 +166,9 @@ export function ReturnDialog({ orderId, productTitle, otherOrders = [], defaultN
                 placeholder="+37060000000"
                 className="w-full rounded-2xl border-2 border-ink/20 bg-paper px-5 py-3.5 font-mono text-[14px] text-ink outline-none focus:border-ink"
               />
-              <p className="mt-1 text-[11px] text-ink/40">Reikalingas paštomato SMS kodui.</p>
+              <p className="mt-1 text-[11px] text-ink/65">
+                Reikalingas paštomato SMS kodui.
+              </p>
             </div>
 
             {error && <p className="mt-3 text-[13px] text-red-600">{error}</p>}
@@ -156,9 +186,12 @@ export function ReturnDialog({ orderId, productTitle, otherOrders = [], defaultN
           </>
         ) : (
           <>
-            <DialogTitle className="heading-display text-d-xs text-ink">Etiketė paruošta ✓</DialogTitle>
+            <DialogTitle className="heading-display text-d-xs text-ink">
+              Etiketė paruošta ✓
+            </DialogTitle>
             <DialogDescription className="mt-1 text-[13px] text-ink/60">
-              Supakuok rinkinį, nunešk į pasirinktą paštomatą ir priklijuok etiketę.
+              Supakuok rinkinį, nunešk į pasirinktą paštomatą ir priklijuok
+              etiketę.
             </DialogDescription>
             {done.barcode && (
               <p className="mt-4 rounded-xl border-2 border-ink/10 bg-ink/[.02] px-4 py-3 font-mono text-[13px] text-ink">

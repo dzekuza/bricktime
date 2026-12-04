@@ -36,7 +36,8 @@ export function TerminalPicker({ value, onChange }: TerminalPickerProps) {
   // Close on outside click
   useEffect(() => {
     function onDoc(e: MouseEvent) {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false)
+      if (boxRef.current && !boxRef.current.contains(e.target as Node))
+        setOpen(false)
     }
     document.addEventListener("mousedown", onDoc)
     return () => document.removeEventListener("mousedown", onDoc)
@@ -47,7 +48,9 @@ export function TerminalPicker({ value, onChange }: TerminalPickerProps) {
       {value ? (
         <div className="flex items-center justify-between rounded-2xl border-2 border-ink bg-brand-mint/30 px-5 py-4 shadow-[3px_3px_0_#001B21]">
           <div className="min-w-0">
-            <p className="truncate font-mono text-[14px] font-bold text-ink">{value.name}</p>
+            <p className="truncate font-mono text-[14px] font-bold text-ink">
+              {value.name}
+            </p>
             {(value.address || value.city) && (
               <p className="truncate text-[12px] text-ink/60">
                 {[value.address, value.city].filter(Boolean).join(", ")}
@@ -80,10 +83,16 @@ export function TerminalPicker({ value, onChange }: TerminalPickerProps) {
           />
           {open && (
             <div className="absolute z-20 mt-2 max-h-72 w-full overflow-y-auto rounded-2xl border-2 border-ink bg-paper shadow-[4px_4px_0_#001B21]">
-              {loading && <p className="px-5 py-4 text-[13px] text-ink/50">Kraunama…</p>}
-              {error && <p className="px-5 py-4 text-[13px] text-red-600">{error}</p>}
+              {loading && (
+                <p className="px-5 py-4 text-[13px] text-ink/65">Kraunama…</p>
+              )}
+              {error && (
+                <p className="px-5 py-4 text-[13px] text-red-600">{error}</p>
+              )}
               {!loading && !error && results.length === 0 && (
-                <p className="px-5 py-4 text-[13px] text-ink/50">Nieko nerasta</p>
+                <p className="px-5 py-4 text-[13px] text-ink/65">
+                  Nieko nerasta
+                </p>
               )}
               {!loading &&
                 !error &&
@@ -98,7 +107,9 @@ export function TerminalPicker({ value, onChange }: TerminalPickerProps) {
                     }}
                     className="flex w-full flex-col items-start gap-0.5 border-b-2 border-ink/10 px-5 py-3 text-left transition-colors last:border-b-0 hover:bg-brand-mint/20"
                   >
-                    <span className="font-mono text-[13px] font-bold text-ink">{t.name}</span>
+                    <span className="font-mono text-[13px] font-bold text-ink">
+                      {t.name}
+                    </span>
                     {(t.address || t.city) && (
                       <span className="text-[12px] text-ink/60">
                         {[t.address, t.city].filter(Boolean).join(", ")}

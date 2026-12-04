@@ -126,7 +126,7 @@ export default function Subscriptions({
             >
               {/* Billing toggle */}
               <div className="order-first flex shrink-0 flex-col items-center gap-2 lg:order-last lg:ml-6 lg:self-start">
-                <span className="label-mono hidden text-ink/45 lg:inline">
+                <span className="label-mono hidden text-ink/65 lg:inline">
                   Atsiskaitymas
                 </span>
                 <div className="flex items-center gap-1 rounded-full border-2 border-ink bg-paper p-1.5 shadow-[4px_4px_0_#001B21]">
@@ -160,7 +160,7 @@ export default function Subscriptions({
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="lucide lucide-arrow-right size-4 text-ink/30"
+                    className="lucide lucide-arrow-right size-4 text-ink/65"
                     aria-hidden="true"
                   >
                     <path d="M5 12h14" />
@@ -168,7 +168,7 @@ export default function Subscriptions({
                   </svg>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 rounded-full border-2 border-ink/20 px-4 py-1.5 font-mono text-[11px] tracking-[.08em] text-ink/40 uppercase transition-all">
+                  <div className="flex items-center gap-2 rounded-full border-2 border-ink/20 px-4 py-1.5 font-mono text-[11px] tracking-[.08em] text-ink/65 uppercase transition-all">
                     <span>2</span>
                     <span>Mokėjimas</span>
                   </div>
@@ -314,7 +314,9 @@ export default function Subscriptions({
                             color: plan.cta_text,
                           }}
                         >
-                          <a href="/prenumerata">{plan.cta_label ?? "Pradėti"}</a>
+                          <a href="/prenumerata">
+                            {plan.cta_label ?? "Pradėti"}
+                          </a>
                         </Button>
                       )}
                     </div>

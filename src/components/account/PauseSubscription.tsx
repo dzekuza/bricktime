@@ -84,7 +84,7 @@ export function PauseSubscription({
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border-2 border-ink/10 bg-cream p-4">
-      <p className="label-mono text-ink/50">Kiek mėnesių praleisti?</p>
+      <p className="label-mono text-ink/65">Kiek mėnesių praleisti?</p>
       <div className="grid grid-cols-3 gap-2">
         {PAUSE_OPTIONS.map((option) => (
           <button
@@ -100,7 +100,7 @@ export function PauseSubscription({
           </button>
         ))}
       </div>
-      <p className="font-mono text-[11px] leading-relaxed text-ink/50">
+      <p className="font-mono text-[11px] leading-relaxed text-ink/65">
         Šis mėnuo jau apmokėtas ir negrąžinamas. Praleidžiama mokėjimų: {months}
         . Tuo metu nauji rinkiniai nenuomojami. Pristabdyti galima tik grąžinus
         visus rinkinius.

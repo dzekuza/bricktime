@@ -7,7 +7,7 @@ const LABELS: Record<Exclude<FeedItemStatus, "approved">, string> = {
 
 const COLORS: Record<Exclude<FeedItemStatus, "approved">, string> = {
   pending: "border-brand-orange/40 bg-brand-orange/10 text-brand-orange",
-  rejected: "border-ink/30 bg-ink/5 text-ink/50",
+  rejected: "border-ink/30 bg-ink/5 text-ink/65",
 }
 
 export function StatusBadge({ status }: { status: FeedItemStatus }) {

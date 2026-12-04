@@ -4,6 +4,15 @@ import Nav from "@/components/Nav"
 import Footer from "@/components/Footer"
 import { useReveal } from "@/hooks/useReveal"
 import { Seo } from "@/components/Seo"
+import { RentalAnswers } from "@/components/RentalAnswers"
+import { useSubscriptions } from "@/hooks/useSubscriptions"
+import {
+  STATIC_SEO,
+  aboutAnswers,
+  breadcrumbSchema,
+  faqSchema,
+  graph,
+} from "../../scripts/seo-shared.mjs"
 
 const VALUES = [
   {
@@ -34,12 +43,17 @@ const VALUES = [
 
 export default function About() {
   const valuesRef = useReveal<HTMLDivElement>()
+  const { subscriptions } = useSubscriptions()
+  const answers = aboutAnswers(subscriptions)
 
   return (
     <>
       <Seo
-        title="Apie mus"
-        description="Sužinok, kas yra Brick Time – LEGO® rinkinių prenumeratos paslauga Lietuvoje, ir kodėl konstruoti be ribų yra paprasta."
+        {...STATIC_SEO["/apie"]}
+        jsonLd={graph(
+          breadcrumbSchema([["Apie mus", "/apie"]]),
+          faqSchema(answers)
+        )}
         path="/apie"
       />
       <Nav />
@@ -181,6 +195,8 @@ export default function About() {
             </div>
           </div>
         </section>
+
+        <RentalAnswers items={answers} />
 
         {/* CTA */}
         <section className="bg-paper pt-4 pb-16 md:pb-28">

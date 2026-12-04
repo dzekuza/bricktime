@@ -17,7 +17,7 @@ export default function NotFound() {
       <main className="bg-paper text-ink">
         <section className="py-24 md:py-32">
           <div className="mx-auto max-w-[1320px] px-4 text-center md:px-7">
-            <p className="label-mono text-ink/40">Klaida 404</p>
+            <p className="label-mono text-ink/65">Klaida 404</p>
             <h1 className="heading-display text-d-xl mt-4 text-ink">
               Puslapis nerastas
             </h1>

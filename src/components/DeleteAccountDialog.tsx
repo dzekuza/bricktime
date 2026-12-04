@@ -67,7 +67,7 @@ export function DeleteAccountDialog({
         </DialogDescription>
 
         <div className="mt-5">
-          <label className="label-mono mb-1 block text-ink/40">
+          <label className="label-mono mb-1 block text-ink/65">
             Įrašyk „{CONFIRM_PHRASE}", kad patvirtintum
           </label>
           <input

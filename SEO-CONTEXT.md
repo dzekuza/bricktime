@@ -1,5 +1,5 @@
 # SEO context: Brick Time (bricktime.lt)
-Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec5f, OpenSEO project b62153bf). Unknowns are marked `TODO(Rysard)`; nothing here is guessed.
+Last verified: 2026-12-04 by seo-growth-agent (live site, repo origin/main c84421c, OpenSEO project b62153bf, DB read-only). Unknowns are marked `TODO(Rysard)`; nothing here is guessed.
 
 ## Business
 - Domain: https://www.bricktime.lt (apex bricktime.lt 308 to www). Platform: Vite + React 19 client-rendered SPA on Vercel, Supabase backend, with a postbuild prerender (`scripts/postbuild-seo.mjs`) that writes per-route head tags, a `<noscript>` fallback, `sitemap.xml` and `404.html`. Repo: `/Users/rysardgvozdovic/Desktop/projects/bricks`, origin `github.com/dzekuza/bricktime`. Language and market: Lithuanian, Lithuania only.
@@ -24,12 +24,12 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 | /rinkiniai | catalog | lego nuoma (no measured volume) | 25 of ~127 sets linked, the rest behind "Rodyti daugiau" |
 | /rinkinys/<slug> | product (127 in sitemap) | set name + number, e.g. "lego bugatti" 210/mo | ~500-word unique LT copy in the DOM; meta description = the product's `subtitle` (currently the theme name), else its `description` |
 | /dovanu-kuponas | gift card | lego dovana | Christmas |
-| (missing) theme pages | category | lego technic 3 600, lego gėlės 3 600, lego botanicals 1 300, lego minecraft 1 600, lego friends 1 600, lego suaugusiems 720 | DataForSEO via OpenSEO, LT, 2026-12-01 |
+| /rinkiniai/{technic,icons,harry-potter,city,creator,suaugusiems} | theme (branch feat/seo-fixes-2026-12, not deployed) | lego technic 3 600, city 1 300, harry potter 880, suaugusiems 720, creator 480, icons 210 | DataForSEO via OpenSEO, LT, 2026-12-04. Botanicals (2 sets), Minecraft (4), Friends (3) wait until 5+ sets |
 
 ## Competitors
 | Domain | Why they win | Overlap |
 |---|---|---|
-| No direct LEGO rental service found in LT SERPs (2026-12-01) | n/a | n/a |
+| No live direct LEGO rental subscription found in LT SERPs (2026-12-04). Leplaygo (monthly set rental, covered by bznstart.lt 2017-09-25) no longer resolves | n/a | do not write "first LEGO rental"; the approved claim is about the subscription |
 | topocentras.lt, varle.lt, zaisluplaneta.lt, brickland.lt, cyborgshop.lt | retail category pages for LEGO themes | theme and set queries |
 | kaina24.lt, kainos.lt, kainoteka.lt, kainosgidas.lt | price comparison, rank #1 for "lego technic" | theme queries |
 | build.sortabrick.com | free in-office LEGO building in Vilnius | "build LEGO without buying" intent |
@@ -42,7 +42,8 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 ## Approved claims and sources
 - Plans, prices, piece limits, credits and delivery type: the live /prenumerata page (above). Delivery: parcel lockers (paštomatas) and courier; nationwide in Lithuania (homepage meta).
 - "Pirmoji Lietuvoje LEGO® rinkinių prenumerata" appears on the live site and Facebook. Approved for SEO copy (Rysard, 2026-12-01).
-- Set page ratings are real member ratings (Rysard, 2026-12-01): AggregateRating schema may use them, with the same values shown on the page.
+- Set page ratings are real member ratings (Rysard, 2026-12-01): AggregateRating schema may use them, with the same values shown on the page (2 approved reviews on 2026-12-04).
+- TODO(Rysard): when can a member pick the next set? /duk says only from the next subscription period; the how-it-works article and llms.txt say a return frees budget. Copy avoids the point until decided.
 - Never claim: official LEGO partnership or endorsement, review counts or ratings unless shown on the page, set availability guarantees.
 
 ## Access map
@@ -53,7 +54,8 @@ Last verified: 2026-12-01 by seo-growth-agent (live site, repo origin/main d75ec
 
 ## Rules and decisions
 - URLs: Lithuanian paths; legacy English paths 301 in `vercel.json` (/archive to /rinkiniai, /drop/:id to /rinkinys/:id, etc.). Set URLs are `/rinkinys/<slug>`.
-- Head tags: change both `src/components/Seo.tsx` usage in `src/pages/*` and `scripts/postbuild-seo.mjs`; they must stay in sync.
+- Head tags: shared titles, descriptions, theme copy and JSON-LD builders live in `scripts/seo-shared.mjs` (branch feat/seo-fixes-2026-12), used by both the app and `postbuild-seo.mjs`. Other pages still need both edited.
+- Client-only routes must rewrite to `/spa.html` in `vercel.json`, never `/index.html` (that file is the prerendered homepage).
 - Unreleased sets (future `release_date`) are excluded from sitemap and prerender.
 - Catalog filters are client state, not indexable URLs. Keep it that way unless a theme page with search demand is built on purpose.
 - AI bots: robots.txt allows all except /admin; `llms.txt` exists (low priority).

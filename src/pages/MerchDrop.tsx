@@ -349,7 +349,7 @@ export default function MerchDrop() {
               <div id="buy" className="pt-6">
                 {/* Size picker */}
                 <div className="flex flex-col gap-3">
-                  <span className="label-mono text-ink/50">
+                  <span className="label-mono text-ink/65">
                     Dydis{selectedSize ? ` — ${selectedSize}` : ""}
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -384,7 +384,7 @@ export default function MerchDrop() {
 
                 {!isComingSoon && (
                   <div className="mt-5 flex flex-col gap-3">
-                    <span className="label-mono text-ink/50">Kiekis</span>
+                    <span className="label-mono text-ink/65">Kiekis</span>
                     <QuantityStepper
                       value={selectedQuantity}
                       max={maxQuantity}
@@ -397,10 +397,10 @@ export default function MerchDrop() {
                 {/* CTA */}
                 {isComingSoon ? (
                   <div className="mt-5 flex flex-col gap-3 rounded-2xl border-2 border-ink/15 bg-ink/[.02] px-4 py-3.5">
-                    <p className="label-mono text-ink/40">
+                    <p className="label-mono text-ink/65">
                       Dar ne parduotuvėje
                     </p>
-                    <p className="text-[14px] leading-[1.6] text-ink/55">
+                    <p className="text-[14px] leading-[1.6] text-ink/65">
                       Šis produktas kol kas ruošiamas. Seki BRICKTIME naujienoms
                       ir sužinok pirmasis, kai merch atsiras parduotuvėje.
                     </p>
@@ -478,7 +478,7 @@ export default function MerchDrop() {
                   </>
                 )}
 
-                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] tracking-[.16em] text-ink/40 uppercase">
+                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px] tracking-[.16em] text-ink/65 uppercase">
                   {["Saugus mokėjimas", "Pristatymas per 3–5 d. d."].map(
                     (t) => (
                       <span key={t} className="flex items-center gap-1.5">
@@ -491,7 +491,7 @@ export default function MerchDrop() {
 
                 <Link
                   to="/merch"
-                  className="label-mono mt-5 inline-flex items-center gap-1.5 text-ink/40 transition-colors hover:text-ink"
+                  className="label-mono mt-5 inline-flex items-center gap-1.5 text-ink/65 transition-colors hover:text-ink"
                 >
                   ← Visi merch produktai
                 </Link>

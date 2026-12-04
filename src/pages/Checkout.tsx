@@ -913,8 +913,8 @@ export default function Checkout() {
           <div className="mx-auto max-w-[1320px] px-4 md:px-7">
             <div className="mb-8 flex items-end justify-between gap-4">
               <h1 className="heading-display text-d-lg text-ink">Užsakymas</h1>
-              <div className="label-mono hidden items-center gap-2 text-ink/30 md:flex">
-                <span className="text-ink/50">Dovanų kuponas</span>
+              <div className="label-mono hidden items-center gap-2 text-ink/65 md:flex">
+                <span className="text-ink/65">Dovanų kuponas</span>
                 <span>→</span>
                 <span className="font-bold text-ink">Patvirtinimas</span>
               </div>
@@ -923,21 +923,21 @@ export default function Checkout() {
               {/* Left summary */}
               <div className="brick-card flex flex-col gap-5 bg-brand-yellow p-6 md:p-8">
                 <div>
-                  <p className="label-mono text-ink/50">Dovanų kuponas</p>
+                  <p className="label-mono text-ink/65">Dovanų kuponas</p>
                   <h2 className="heading-display text-d-xl mt-1 text-ink">
                     {gcDenomLabel}
                   </h2>
                 </div>
                 <div className="flex flex-col gap-2 border-t-2 border-ink/15 pt-5">
                   <div>
-                    <p className="label-mono text-[9px] text-ink/40">Gavėjas</p>
+                    <p className="label-mono text-[9px] text-ink/65">Gavėjas</p>
                     <p className="mt-0.5 font-mono text-[13px] font-bold text-ink">
                       {gcRecipient}
                     </p>
                   </div>
                   {gcMessage && (
                     <div>
-                      <p className="label-mono text-[9px] text-ink/40">
+                      <p className="label-mono text-[9px] text-ink/65">
                         Sveikinimas
                       </p>
                       <p className="mt-0.5 text-[13px] text-ink/70">
@@ -956,7 +956,7 @@ export default function Checkout() {
                   <span className="heading-display text-d-lg text-ink">
                     {gcDenomLabel}
                   </span>
-                  <span className="mb-1.5 font-mono text-[13px] text-ink/50">
+                  <span className="mb-1.5 font-mono text-[13px] text-ink/65">
                     vienkartinis mokėjimas
                   </span>
                 </div>
@@ -991,7 +991,7 @@ export default function Checkout() {
                     →
                   </span>
                 </button>
-                <p className="mt-3 text-center font-mono text-[11px] text-ink/30">
+                <p className="mt-3 text-center font-mono text-[11px] text-ink/65">
                   Mokėjimas saugiai apdorojamas per Stripe · Kuponas galioja 1
                   metus
                 </p>
@@ -1009,7 +1009,7 @@ export default function Checkout() {
       <div className="min-h-screen bg-paper">
         <Nav />
         <div className="mx-auto max-w-[1320px] px-4 py-20 text-center md:px-7 md:py-32">
-          <p className="label-mono text-ink/40">Kraunama…</p>
+          <p className="label-mono text-ink/65">Kraunama…</p>
         </div>
         <Footer />
       </div>
@@ -1071,7 +1071,7 @@ export default function Checkout() {
               {/* Right — order summary */}
               <div className="brick-card flex flex-col gap-6 bg-paper p-7">
                 <div>
-                  <p className="label-mono text-ink/40">
+                  <p className="label-mono text-ink/65">
                     Užsakymas patvirtintas
                   </p>
                   <h2 className="heading-display text-d-sm mt-2 text-ink">
@@ -1093,12 +1093,12 @@ export default function Checkout() {
                       />
                     )}
                     <div className="min-w-0">
-                      <p className="label-mono text-ink/40">Produktas</p>
+                      <p className="label-mono text-ink/65">Produktas</p>
                       <p className="mt-0.5 truncate font-display text-[18px] leading-tight text-ink">
                         {product?.title}
                       </p>
                       {product?.subtitle && (
-                        <p className="truncate text-[12px] text-ink/50">
+                        <p className="truncate text-[12px] text-ink/65">
                           {product?.subtitle}
                         </p>
                       )}
@@ -1124,7 +1124,7 @@ export default function Checkout() {
                       ["Prenumerata", requiredTier.name],
                     ].map(([label, val]) => (
                       <div key={label as string}>
-                        <p className="label-mono text-[9px] text-ink/40">
+                        <p className="label-mono text-[9px] text-ink/65">
                           {label}
                         </p>
                         <p className="font-mono text-[12px] font-bold text-ink capitalize">
@@ -1139,7 +1139,7 @@ export default function Checkout() {
                   {/* Delivery */}
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="label-mono text-ink/40">Pristatymas</p>
+                      <p className="label-mono text-ink/65">Pristatymas</p>
                       <p className="mt-0.5 font-display text-[15px] text-ink">
                         {homeDelivery ? "Pristatymas kurjeriu" : "Paštomatas"}
                       </p>
@@ -1195,8 +1195,8 @@ export default function Checkout() {
           {/* Header */}
           <div className="mb-8 flex items-end justify-between gap-4">
             <h1 className="heading-display text-d-lg text-ink">Užsakymas</h1>
-            <div className="label-mono hidden items-center gap-2 text-ink/30 md:flex">
-              <span className="text-ink/50">Produktai</span>
+            <div className="label-mono hidden items-center gap-2 text-ink/65 md:flex">
+              <span className="text-ink/65">Produktai</span>
               <span>→</span>
               <span className="font-bold text-ink">Patvirtinimas</span>
             </div>
@@ -1265,7 +1265,7 @@ export default function Checkout() {
                         ["Prenumerata", requiredTier.name],
                       ].map(([label, val]) => (
                         <div key={label as string}>
-                          <p className="label-mono text-[9px] text-ink/40">
+                          <p className="label-mono text-[9px] text-ink/65">
                             {label}
                           </p>
                           <p className="mt-0.5 font-mono text-[12px] font-bold text-ink capitalize">
@@ -1365,7 +1365,7 @@ export default function Checkout() {
                 <>
                   {/* Price display */}
                   <div className="border-b-2 border-ink/10 pb-5">
-                    <p className="label-mono text-ink/40">Mokėjimas</p>
+                    <p className="label-mono text-ink/65">Mokėjimas</p>
                     <div className="mt-3 flex items-end gap-4">
                       <span className="heading-display text-d-lg text-ink">
                         €0
@@ -1374,7 +1374,7 @@ export default function Checkout() {
                         Įskaičiuota į prenumeratą
                       </div>
                     </div>
-                    <p className="mt-1 text-[13px] text-ink/50">
+                    <p className="mt-1 text-[13px] text-ink/65">
                       Šis produktas padengtas tavo{" "}
                       <span className="font-semibold text-ink">
                         {userSub?.name}
@@ -1386,7 +1386,7 @@ export default function Checkout() {
                   {/* Delivery selector */}
                   {userSub && (
                     <div className="mt-6">
-                      <p className="label-mono mb-3 text-ink/40">
+                      <p className="label-mono mb-3 text-ink/65">
                         Pristatymo būdas
                       </p>
                       <div className="flex flex-col gap-2">
@@ -1448,7 +1448,7 @@ export default function Checkout() {
                   {/* Terminal picker — shown when paštomatas delivery is active */}
                   {!homeDelivery && (
                     <div className="mt-6">
-                      <p className="label-mono mb-1 text-ink/40">
+                      <p className="label-mono mb-1 text-ink/65">
                         Pasirink paštomatą
                       </p>
                       <TerminalPicker
@@ -1460,7 +1460,7 @@ export default function Checkout() {
 
                   {/* Contact + delivery address */}
                   <div className="mt-6">
-                    <p className="label-mono mb-2 text-ink/40">
+                    <p className="label-mono mb-2 text-ink/65">
                       Kontaktai{homeDelivery ? " ir adresas" : ""}
                     </p>
                     <div
@@ -1473,7 +1473,7 @@ export default function Checkout() {
                     >
                       <div className="min-w-0 space-y-1">
                         <p className="font-mono text-[13px] text-ink">
-                          <span className="text-ink/40">Tel.:</span>{" "}
+                          <span className="text-ink/65">Tel.:</span>{" "}
                           {hasPhone ? (
                             profileData?.phone
                           ) : (
@@ -1484,7 +1484,7 @@ export default function Checkout() {
                         </p>
                         {homeDelivery && (
                           <p className="font-mono text-[13px] text-ink">
-                            <span className="text-ink/40">Adresas:</span>{" "}
+                            <span className="text-ink/65">Adresas:</span>{" "}
                             {hasAddress ? (
                               `${profileData?.street} ${profileData?.house_no}${profileData?.flat ? `-${profileData.flat}` : ""}, ${profileData?.city} ${profileData?.postal_code}`
                             ) : (
@@ -1508,14 +1508,14 @@ export default function Checkout() {
                   {/* Order row summary */}
                   <div className="mt-6 flex items-center justify-between rounded-2xl border-2 border-ink/10 bg-ink/[.02] px-5 py-4">
                     <div>
-                      <p className="label-mono text-[9px] text-ink/40">
+                      <p className="label-mono text-[9px] text-ink/65">
                         Šio užsakymo suma
                       </p>
                       <p className="mt-0.5 font-display text-[26px] leading-none text-ink">
                         €{orderTotal}
                       </p>
                     </div>
-                    <p className="label-mono max-w-[140px] text-right text-ink/40">
+                    <p className="label-mono max-w-[140px] text-right text-ink/65">
                       {!homeDelivery
                         ? "Produktas + paštomatas"
                         : isCourierFeeDue
@@ -1558,7 +1558,7 @@ export default function Checkout() {
                       </span>
                     </button>
                     {paidCourierState === "waiting" && (
-                      <p className="mt-2 text-center font-mono text-[12px] text-ink/50">
+                      <p className="mt-2 text-center font-mono text-[12px] text-ink/65">
                         Apmokėjimas gautas – ruošiame užsakymą…
                       </p>
                     )}
@@ -1570,7 +1570,7 @@ export default function Checkout() {
                       </p>
                     )}
                     {!canConfirm && (
-                      <p className="mt-2 text-center font-mono text-[12px] text-ink/50">
+                      <p className="mt-2 text-center font-mono text-[12px] text-ink/65">
                         {!hasPhone
                           ? "Įvesk telefono numerį, kad galėtum tęsti"
                           : homeDelivery && !hasAddress
@@ -1584,7 +1584,7 @@ export default function Checkout() {
                       {["Atšauk bet kada", "Nemokamas pristatymas"].map((s) => (
                         <span
                           key={s}
-                          className="label-mono flex items-center gap-1.5 text-ink/35"
+                          className="label-mono flex items-center gap-1.5 text-ink/65"
                         >
                           <span className="size-1.5 rounded-full bg-brand-mint" />
                           {s}
@@ -1600,7 +1600,7 @@ export default function Checkout() {
                     <h2 className="heading-display text-d-md text-ink">
                       Prenumerata pristabdyta
                     </h2>
-                    <p className="mt-1 text-[13px] text-ink/50">
+                    <p className="mt-1 text-[13px] text-ink/65">
                       Kol prenumerata pristabdyta, nauji rinkiniai nenuomojami.
                       Atnaujink ją savo paskyroje, kad galėtum tęsti.
                     </p>
@@ -1623,7 +1623,7 @@ export default function Checkout() {
                     <h2 className="heading-display text-d-md text-ink">
                       Rinkinys išnuomotas
                     </h2>
-                    <p className="mt-1 text-[13px] text-ink/50">
+                    <p className="mt-1 text-[13px] text-ink/65">
                       Šis rinkinys šiuo metu yra išnuomotas kitam nariui.
                       Pasirink kitą rinkinį iš katalogo.
                     </p>
@@ -1646,7 +1646,7 @@ export default function Checkout() {
                     <h2 className="heading-display text-d-md text-ink">
                       Prenumerata netrukus baigiasi
                     </h2>
-                    <p className="mt-1 text-[13px] text-ink/50">
+                    <p className="mt-1 text-[13px] text-ink/65">
                       Liko {daysUntilCancel} d. iki prenumeratos pabaigos —
                       likus mažiau nei {CANCELLATION_GRACE_DAYS} d., naujų
                       produktų įsigyti nebegalima. Tęsk planą arba paaukštink
@@ -1685,7 +1685,7 @@ export default function Checkout() {
                     <h2 className="heading-display text-d-md text-ink">
                       Nepakanka kreditų
                     </h2>
-                    <p className="mt-1 text-[13px] text-ink/50">
+                    <p className="mt-1 text-[13px] text-ink/65">
                       Šiam produktui reikia {product?.value ?? 0} Kr., o tau
                       liko {remainingCredits} Kr.
                     </p>
@@ -1713,7 +1713,7 @@ export default function Checkout() {
                       Užsakymo suvestinė
                     </h2>
                     {userSub && (
-                      <p className="mt-1 text-[13px] text-ink/50">
+                      <p className="mt-1 text-[13px] text-ink/65">
                         Tavo dabartinė {userSub.name} prenumerata neapima šio
                         produkto.
                       </p>
@@ -1730,7 +1730,7 @@ export default function Checkout() {
                           "rounded-full px-4 py-1.5 font-mono text-[12px] font-bold transition-all",
                           billing === v
                             ? "bg-ink text-paper"
-                            : "text-ink/50 hover:text-ink",
+                            : "text-ink/65 hover:text-ink",
                         ].join(" ")}
                       >
                         {v === "monthly" ? "Mėnesinis" : "Metinis −15%"}
@@ -1748,11 +1748,11 @@ export default function Checkout() {
                     </span>
                     <div className="mb-1 flex flex-col">
                       {discountedPrice < basePrice && (
-                        <span className="font-mono text-[12px] text-ink/40 line-through">
+                        <span className="font-mono text-[12px] text-ink/65 line-through">
                           €{basePrice}
                         </span>
                       )}
-                      <span className="font-mono text-[13px] text-ink/50">
+                      <span className="font-mono text-[13px] text-ink/65">
                         /
                         {billing === "monthly"
                           ? "mėn"
@@ -1775,7 +1775,7 @@ export default function Checkout() {
 
                   {/* Delivery selector */}
                   <div className="mt-5">
-                    <p className="label-mono mb-2 text-ink/40">
+                    <p className="label-mono mb-2 text-ink/65">
                       Pristatymo būdas
                     </p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1822,7 +1822,7 @@ export default function Checkout() {
                               {label}
                             </span>
                           </div>
-                          <span className="font-mono text-[11px] text-ink/55">
+                          <span className="font-mono text-[11px] text-ink/65">
                             {note}
                           </span>
                         </button>
@@ -1832,7 +1832,7 @@ export default function Checkout() {
 
                   {!homeDelivery && (
                     <div className="mt-4">
-                      <p className="label-mono mb-1 text-ink/40">
+                      <p className="label-mono mb-1 text-ink/65">
                         Pasirink paštomatą
                       </p>
                       <TerminalPicker
@@ -1844,7 +1844,7 @@ export default function Checkout() {
 
                   {user && (
                     <div className="mt-4">
-                      <p className="label-mono mb-2 text-ink/40">
+                      <p className="label-mono mb-2 text-ink/65">
                         Kontaktai{homeDelivery ? " ir adresas" : ""}
                       </p>
                       <div
@@ -1857,7 +1857,7 @@ export default function Checkout() {
                       >
                         <div className="min-w-0 space-y-1">
                           <p className="font-mono text-[13px] text-ink">
-                            <span className="text-ink/40">Tel.:</span>{" "}
+                            <span className="text-ink/65">Tel.:</span>{" "}
                             {hasPhone ? (
                               profileData?.phone
                             ) : (
@@ -1868,7 +1868,7 @@ export default function Checkout() {
                           </p>
                           {homeDelivery && (
                             <p className="font-mono text-[13px] text-ink">
-                              <span className="text-ink/40">Adresas:</span>{" "}
+                              <span className="text-ink/65">Adresas:</span>{" "}
                               {hasAddress ? (
                                 `${profileData?.street} ${profileData?.house_no}${profileData?.flat ? `-${profileData.flat}` : ""}, ${profileData?.city} ${profileData?.postal_code}`
                               ) : (
@@ -1893,13 +1893,13 @@ export default function Checkout() {
                   {/* Coupon + Gift card */}
                   <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <p className="label-mono mb-2 text-ink/40">
+                      <p className="label-mono mb-2 text-ink/65">
                         Nuolaidos kodas
                       </p>
                       {appliedCoupon ? (
                         <div className="flex items-center justify-between rounded-2xl border-2 border-brand-yellow bg-brand-yellow/20 px-4 py-3">
                           <div>
-                            <p className="label-mono text-[9px] text-ink/50">
+                            <p className="label-mono text-[9px] text-ink/65">
                               Pritaikyta
                             </p>
                             <p className="font-mono text-[13px] font-bold text-ink">
@@ -1913,7 +1913,7 @@ export default function Checkout() {
                           </div>
                           <button
                             onClick={() => setAppliedCoupon(null)}
-                            className="font-mono text-[16px] text-ink/30 hover:text-ink"
+                            className="font-mono text-[16px] text-ink/65 hover:text-ink"
                           >
                             ✕
                           </button>
@@ -1952,13 +1952,13 @@ export default function Checkout() {
                     </div>
 
                     <div>
-                      <p className="label-mono mb-2 text-ink/40">
+                      <p className="label-mono mb-2 text-ink/65">
                         Dovanų kuponas
                       </p>
                       {appliedGiftCard ? (
                         <div className="flex items-center justify-between rounded-2xl border-2 border-brand-mint bg-brand-mint/10 px-4 py-3">
                           <div>
-                            <p className="label-mono text-[9px] text-ink/50">
+                            <p className="label-mono text-[9px] text-ink/65">
                               Pritaikyta
                             </p>
                             <p className="font-mono text-[13px] font-bold text-ink">
@@ -1971,7 +1971,7 @@ export default function Checkout() {
                           </div>
                           <button
                             onClick={() => setAppliedGiftCard(null)}
-                            className="font-mono text-[16px] text-ink/30 hover:text-ink"
+                            className="font-mono text-[16px] text-ink/65 hover:text-ink"
                           >
                             ✕
                           </button>
@@ -2021,7 +2021,7 @@ export default function Checkout() {
                     ].map((item) => (
                       <span
                         key={item}
-                        className="label-mono flex items-center gap-1.5 text-ink/40"
+                        className="label-mono flex items-center gap-1.5 text-ink/65"
                       >
                         <span className="size-1.5 rounded-full bg-brand-mint" />
                         {item}
@@ -2207,7 +2207,7 @@ export default function Checkout() {
             <DialogTitle className="heading-display text-d-xs text-ink">
               Patvirtinti užsakymą?
             </DialogTitle>
-            <DialogDescription className="mt-2 text-[13px] leading-[1.6] text-ink/50">
+            <DialogDescription className="mt-2 text-[13px] leading-[1.6] text-ink/65">
               {isCourierFeeDue
                 ? `Sumokėsi €${COURIER_FEE} už pristatymą kurjeriu, o produktas bus pridėtas į tavo dėžutę ir išsiųstas su kita siunta.`
                 : "Produktas bus pridėtas į tavo dėžutę ir išsiųstas su kita siunta."}
@@ -2222,7 +2222,7 @@ export default function Checkout() {
                 />
               )}
               <div className="min-w-0">
-                <p className="label-mono text-[9px] text-ink/40">Produktas</p>
+                <p className="label-mono text-[9px] text-ink/65">Produktas</p>
                 <p className="mt-0.5 truncate font-display text-[17px] leading-tight text-ink">
                   {product?.title}
                 </p>
@@ -2230,8 +2230,8 @@ export default function Checkout() {
                   <span className="font-mono text-[11px] font-bold text-brand-mint">
                     €{orderTotal}
                   </span>
-                  <span className="label-mono text-ink/40">·</span>
-                  <span className="label-mono text-ink/40">
+                  <span className="label-mono text-ink/65">·</span>
+                  <span className="label-mono text-ink/65">
                     {userSub?.name}
                   </span>
                 </div>
@@ -2278,7 +2278,7 @@ export default function Checkout() {
           <DialogTitle className="heading-display text-d-xs mb-1 text-ink">
             Prisijungti
           </DialogTitle>
-          <DialogDescription className="mb-4 text-[13px] leading-[1.6] text-ink/50">
+          <DialogDescription className="mb-4 text-[13px] leading-[1.6] text-ink/65">
             Prisijunk arba sukurk paskyrą, kad galėtum tęsti.
           </DialogDescription>
           <AuthForm onClose={() => setShowAuthModal(false)} />

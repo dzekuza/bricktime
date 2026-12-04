@@ -24,7 +24,7 @@ function HistoryDate({
 }) {
   return (
     <div>
-      <dt className="label-mono text-ink/40">{label}</dt>
+      <dt className="label-mono text-ink/65">{label}</dt>
       <dd className="mt-0.5 font-mono text-[12px] text-ink">{value ?? "—"}</dd>
     </div>
   )
@@ -77,7 +77,7 @@ function HistoryRow({ order }: { order: RentedOrder }) {
 export function RentalHistory({ orders }: { orders: RentedOrder[] }) {
   return (
     <div className="brick-card mt-8 bg-paper p-5 md:p-6">
-      <p className="label-mono text-ink/40">Nuomos istorija</p>
+      <p className="label-mono text-ink/65">Nuomos istorija</p>
       <ul className="mt-2">
         {orders.map((order) => (
           <HistoryRow key={order.id} order={order} />

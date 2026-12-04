@@ -293,7 +293,7 @@ export function RentalCartSection() {
                   >
                     {row.product?.title ?? "Rinkinys nebeprieinamas"}
                   </Link>
-                  <p className="label-mono text-ink/50">
+                  <p className="label-mono text-ink/65">
                     {row.product?.value ?? 0} Briksių
                   </p>
                   {row.problem && (
@@ -306,7 +306,7 @@ export function RentalCartSection() {
                   type="button"
                   onClick={() => remove(row.id)}
                   aria-label="Pašalinti iš krepšelio"
-                  className="shrink-0 text-ink/40 transition-colors hover:text-ink"
+                  className="shrink-0 text-ink/65 transition-colors hover:text-ink"
                 >
                   <Trash2Icon className="size-5" />
                 </button>
@@ -351,7 +351,7 @@ export function RentalCartSection() {
                   </Link>
                 )}
 
-                <p className="label-mono mt-6 mb-2 text-ink/50">
+                <p className="label-mono mt-6 mb-2 text-ink/65">
                   Pristatymo būdas
                 </p>
                 <div className="flex flex-col gap-2">
@@ -427,7 +427,7 @@ function Shell({ children }: { children: ReactNode }) {
       {children}
       <Link
         to="/rinkiniai"
-        className="label-mono mt-6 inline-flex items-center gap-1.5 text-ink/40 transition-colors hover:text-ink"
+        className="label-mono mt-6 inline-flex items-center gap-1.5 text-ink/65 transition-colors hover:text-ink"
       >
         ← Visi rinkiniai
       </Link>
@@ -461,7 +461,7 @@ function DeliveryOption({
       ].join(" ")}
     >
       <span className="font-semibold text-ink">{label}</span>
-      <span className="font-mono text-[11px] text-ink/55">{note}</span>
+      <span className="font-mono text-[11px] text-ink/65">{note}</span>
     </button>
   )
 }

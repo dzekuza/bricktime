@@ -2,51 +2,69 @@
 // JS (AI bots, link unfurlers) only ever see index.html. This writes one HTML file per
 // public route with the right title/description/canonical/OG tags and crawlable fallback
 // text, generates sitemap.xml, and emits a 404.html so unknown URLs get a real 404 status.
-// Titles/descriptions mirror the <Seo> props in src/pages — keep them in sync.
+// Copy and structured data shared with the app live in seo-shared.mjs; the other
+// titles/descriptions mirror the <Seo> props in src/pages — keep them in sync.
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
+import {
+  SITE_NAME,
+  SITE_URL,
+  STATIC_SEO,
+  GIFT_CARD_STEPS,
+  THEMES,
+  aboutAnswers,
+  breadcrumbSchema,
+  collapseText,
+  faqSchema,
+  formatTitle,
+  graph,
+  isInTheme,
+  itemListSchema,
+  organizationSchema,
+  plansDescription,
+  plansSchema,
+  productMetaDescription,
+  productPath,
+  productSchema,
+  themePath,
+  websiteSchema,
+} from "./seo-shared.mjs"
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const DIST = path.join(ROOT, "dist")
-const SITE_URL = "https://www.bricktime.lt"
-const SITE_NAME = "Brick Time"
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`
 
 const STATIC_ROUTES = [
   {
     path: "/",
-    title: "Brick Time – LEGO® rinkinių prenumerata",
-    description:
-      "Prenumeruok LEGO® rinkinius pagal savo biudžetą, laikyk kiek nori ir keisk į naujus, kai atsibosta. Pristatymas visoje Lietuvoje.",
+    heading: "Brick Time – LEGO® rinkinių prenumerata",
+    ...STATIC_SEO["/"],
     priority: "1.0",
   },
   {
     path: "/rinkiniai",
-    title: "Katalogas",
-    description:
-      "Naršyk visą Brick Time LEGO® rinkinių katalogą – filtruok pagal prenumeratos planą ir amžiaus grupę, rink rinkinius pagal savo biudžetą.",
+    heading: "LEGO® rinkinių katalogas",
+    ...STATIC_SEO["/rinkiniai"],
     priority: "0.9",
   },
   {
     path: "/prenumerata",
-    title: "Prenumeratos planai",
-    description:
-      "Pasirink Brick Time prenumeratos planą pagal savo biudžetą – nuo Nano iki Mega – ir pradėk rinktis LEGO® rinkinius.",
+    heading: "LEGO® prenumeratos planai",
+    ...STATIC_SEO["/prenumerata"],
     priority: "0.9",
   },
   {
     path: "/apie",
-    title: "Apie mus",
-    description:
-      "Sužinok, kas yra Brick Time – LEGO® rinkinių prenumeratos paslauga Lietuvoje, ir kodėl konstruoti be ribų yra paprasta.",
+    heading: "Apie Brick Time",
+    ...STATIC_SEO["/apie"],
     priority: "0.6",
   },
   {
     path: "/duk",
-    title: "D.U.K.",
-    description:
-      "Čia rasi atsakymus į dažniausiai užduodamus klausimus apie Brick Time – nuo prenumeratų ir LEGO® rinkinių iki pristatymo, grąžinimo bei paslaugos veikimo.",
+    heading: "D.U.K.",
+    ...STATIC_SEO["/duk"],
     priority: "0.7",
   },
   {
@@ -72,9 +90,8 @@ const STATIC_ROUTES = [
   },
   {
     path: "/dovanu-kuponas",
-    title: "Dovanų kortelės",
-    description:
-      "Padovanok Brick Time LEGO® rinkinių prenumeratą – pasirink dovanų kortelės sumą ir nustebink artimą žmogų.",
+    heading: "LEGO® dovana: dovanų kuponas",
+    ...STATIC_SEO["/dovanu-kuponas"],
     priority: "0.5",
   },
   {
@@ -139,9 +156,7 @@ const escapeHtml = (value) =>
     .replaceAll('"', "&quot;")
 
 const truncate = (value, max) => {
-  const text = String(value ?? "")
-    .replace(/\s+/g, " ")
-    .trim()
+  const text = collapseText(value)
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
 }
 
@@ -155,10 +170,7 @@ function buildHead({
   ogType = "website",
 }) {
   const url = `${SITE_URL}${urlPath}`
-  const fullTitle =
-    title === SITE_NAME || title.includes(SITE_NAME)
-      ? title
-      : `${title} | ${SITE_NAME}`
+  const fullTitle = formatTitle(title)
   const t = escapeHtml(fullTitle)
   const d = escapeHtml(description)
   return [
@@ -185,11 +197,50 @@ function buildHead({
   ].join("\n    ")
 }
 
-function buildFallback({ heading, description }) {
-  const links = NAV_LINKS.map(
-    ([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`
-  ).join("")
-  return `<noscript><main><h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p><nav><ul>${links}</ul></nav></main></noscript>`
+const paragraph = (text) => `<p>${escapeHtml(text)}</p>`
+
+const linkList = (links) =>
+  `<ul>${links
+    .map(
+      ([href, label]) =>
+        `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`
+    )
+    .join("")}</ul>`
+
+const section = (title, html) =>
+  html ? `<section><h2>${escapeHtml(title)}</h2>${html}</section>` : ""
+
+const answerList = (items) =>
+  items.map(({ q, a }) => `<h3>${escapeHtml(q)}</h3>${paragraph(a)}`).join("")
+
+const setLinks = (products) =>
+  products.length > 0
+    ? linkList(products.map((p) => [productPath(p), p.title]))
+    : ""
+
+const themeLinks = () =>
+  linkList(THEMES.map((theme) => [themePath(theme), theme.title]))
+
+// Database text may carry markup; keep its line breaks as paragraphs.
+const textBlocks = (value) =>
+  String(value ?? "")
+    .replace(/<\/(p|h[1-6]|li)>|<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replaceAll("&nbsp;", " ")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map(paragraph)
+    .join("")
+
+// `body` is trusted markup built from the escaping helpers above.
+function buildFallback({ heading, description, body = "" }) {
+  return `<noscript><main><h1>${escapeHtml(heading)}</h1>${paragraph(description)}${body}<nav>${linkList(NAV_LINKS)}</nav></main></noscript>`
 }
 
 function renderPage(template, page) {
@@ -201,11 +252,12 @@ function renderPage(template, page) {
     .replace(/<meta name="description"[^>]*>\s*/, "")
   const withHead = withoutDefaults.replace(
     "</head>",
-    `  ${buildHead(page)}\n  </head>`
+    () => `  ${buildHead(page)}\n  </head>`
   )
   return withHead.replace(
     '<div id="root"></div>',
-    `<div id="root"></div>\n    ${buildFallback(page)}`
+    // A function, so "$" in database text is never read as a replace pattern.
+    () => `<div id="root"></div>\n    ${buildFallback(page)}`
   )
 }
 
@@ -251,39 +303,31 @@ async function fetchRows(table, query, { isStrict = false } = {}) {
 
 async function main() {
   const template = await readFile(path.join(DIST, "index.html"), "utf8")
-
-  const faqs = await fetchRows(
-    "faq_items",
-    "select=question,answer&order=sort_order"
+  // The shell for client-only routes. index.html becomes the homepage below, so
+  // rewrites must not point there or every such URL claims its canonical.
+  // Marked data-prerender so the app drops the default description on mount.
+  await writeFile(
+    path.join(DIST, "spa.html"),
+    template.replace(
+      '<meta name="description"',
+      '<meta data-prerender="true" name="description"'
+    )
   )
-  const faqSchema =
-    faqs.length > 0
-      ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: faqs.map((faq) => ({
-            "@type": "Question",
-            name: faq.question,
-            acceptedAnswer: { "@type": "Answer", text: faq.answer },
-          })),
-        }
-      : undefined
 
-  for (const route of STATIC_ROUTES) {
-    await writePage(template, {
-      heading: route.title,
-      title: route.title,
-      description: route.description,
-      urlPath: route.path,
-      image: DEFAULT_IMAGE,
-      jsonLd: route.path === "/duk" ? faqSchema : undefined,
-    })
-  }
+  const faqs = (
+    await fetchRows("faq_items", "select=question,answer&order=sort_order")
+  ).map((faq) => ({ q: faq.question, a: faq.answer }))
+
+  const plans = await fetchRows(
+    "plans",
+    "select=id,name,price,credits&active=eq.true&order=sort_order"
+  )
+  const planNames = new Map(plans.map((plan) => [plan.id, plan.name]))
 
   const now = Date.now()
   const allProducts = await fetchRows(
     "products",
-    "select=id,slug,title,subtitle,description,category,min_age,image_url,gallery,release_date&order=id.desc"
+    "select=id,slug,title,description,category,bricks,min_age,allowed_tiers,image_url,gallery,story,faq,release_date,updated_at&order=id.desc"
   )
   // The archive hides drops whose release_date is still in the future; do the same here
   // so the sitemap and prerendered pages never advertise an unreleased set.
@@ -291,35 +335,179 @@ async function main() {
     (product) =>
       !product.release_date || new Date(product.release_date).getTime() <= now
   )
+
+  // Approved member reviews, the same ones the set page shows.
+  const reviews = await fetchRows(
+    "product_reviews",
+    "select=product_id,rating&approved=eq.true&limit=10000"
+  )
+  const ratings = new Map()
+  for (const review of reviews) {
+    const entry = ratings.get(review.product_id) ?? { sum: 0, count: 0 }
+    ratings.set(review.product_id, {
+      sum: entry.sum + review.rating,
+      count: entry.count + 1,
+    })
+  }
+
+  const planList = plans.length
+    ? `<ul>${plans
+        .map(
+          (plan) =>
+            `<li>${escapeHtml(plan.name)}: €${escapeHtml(plan.price)} per mėnesį${plan.credits > 0 ? `, ${escapeHtml(plan.credits)} Briksių` : ", rinkinį parenka Brick Time"}</li>`
+        )
+        .join("")}</ul>`
+    : ""
+
+  const answers = aboutAnswers(plans)
+
+  // Extra head data and crawlable copy for the static routes that have some.
+  const staticExtras = {
+    "/": {
+      jsonLd: graph(organizationSchema, websiteSchema),
+      body:
+        section("Prenumeratos planai", planList) +
+        section("Rinkinių temos", themeLinks()) +
+        section("Naujausi rinkiniai", setLinks(products.slice(0, 12))),
+    },
+    "/rinkiniai": {
+      jsonLd: graph(
+        breadcrumbSchema([["Rinkiniai", "/rinkiniai"]]),
+        products.length > 0 ? itemListSchema(products) : undefined
+      ),
+      body:
+        section("Rinkinių temos", themeLinks()) +
+        section("Visi rinkiniai", setLinks(products)),
+    },
+    "/prenumerata": {
+      description: plansDescription(plans),
+      jsonLd:
+        plans.length > 0
+          ? graph(
+              plansSchema(plans),
+              breadcrumbSchema([["Prenumeratos", "/prenumerata"]])
+            )
+          : undefined,
+      body: section("Planai ir kainos", planList) + answerList(answers),
+    },
+    "/apie": {
+      jsonLd: graph(
+        breadcrumbSchema([["Apie mus", "/apie"]]),
+        faqSchema(answers)
+      ),
+      body: section("LEGO® nuoma trumpai", answerList(answers)),
+    },
+    "/dovanu-kuponas": {
+      jsonLd: graph(breadcrumbSchema([["Dovanų kuponai", "/dovanu-kuponas"]])),
+      body:
+        section(
+          "Kaip veikia LEGO® dovana",
+          GIFT_CARD_STEPS.map(
+            (step) =>
+              `<h3>${escapeHtml(step.title)}</h3>${paragraph(step.body)}`
+          ).join("")
+        ) + section("Prenumeratos planai", planList),
+    },
+    "/duk": {
+      jsonLd: faqs.length > 0 ? graph(faqSchema(faqs)) : undefined,
+      body: answerList(faqs),
+    },
+  }
+
+  for (const route of STATIC_ROUTES) {
+    await writePage(template, {
+      heading: route.heading ?? route.title,
+      title: route.title,
+      description: route.description,
+      urlPath: route.path,
+      image: DEFAULT_IMAGE,
+      ...staticExtras[route.path],
+    })
+  }
+
+  for (const theme of THEMES) {
+    const themed = products.filter((product) => isInTheme(theme, product))
+    await writePage(template, {
+      heading: theme.title,
+      title: theme.title,
+      description: theme.description,
+      urlPath: themePath(theme),
+      image: DEFAULT_IMAGE,
+      jsonLd: graph(
+        breadcrumbSchema([
+          ["Rinkiniai", "/rinkiniai"],
+          [theme.label, themePath(theme)],
+        ]),
+        themed.length > 0 ? itemListSchema(themed) : undefined
+      ),
+      body:
+        theme.intro.map(paragraph).join("") +
+        section("Rinkiniai", setLinks(themed)) +
+        section("Kitos temos", themeLinks()),
+    })
+  }
+
   for (const product of products) {
-    const description = truncate(
-      product.subtitle ||
-        product.description ||
-        "LEGO® rinkinys iš Brick Time katalogo – prieinamas su prenumerata.",
-      200
-    )
     const images = [product.image_url, ...(product.gallery ?? [])].filter(
       (url) => typeof url === "string" && url.startsWith("http")
     )
+    const rating = ratings.get(product.id)
+    const facts = [
+      product.bricks ? `Detalių skaičius: ${product.bricks}` : null,
+      product.min_age ? `Rekomenduojamas amžius: ${product.min_age}+` : null,
+      product.category ? `Tema: ${product.category}` : null,
+      product.allowed_tiers?.length
+        ? `Prenumeratos: ${product.allowed_tiers
+            .map((id) => planNames.get(id))
+            .filter(Boolean)
+            .join(", ")}`
+        : null,
+    ].filter(Boolean)
+    // Same category first, so the links stay topical.
+    const related = [
+      ...products.filter((p) => p.category === product.category),
+      ...products.filter((p) => p.category !== product.category),
+    ]
+      .filter((p) => p.id !== product.id)
+      .slice(0, 6)
     await writePage(template, {
       heading: product.title,
       title: product.title,
-      description,
-      urlPath: `/rinkinys/${product.slug}`,
+      description: productMetaDescription(product),
+      urlPath: productPath(product),
       image: images[0] ?? DEFAULT_IMAGE,
-      // Mirrors the Product schema <Drop> renders client-side.
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: product.title,
-        description: description || undefined,
-        image: images.length > 0 ? images : undefined,
-        category: product.category,
-        brand: { "@type": "Brand", name: "LEGO" },
-        audience: product.min_age
-          ? { "@type": "PeopleAudience", suggestedMinAge: product.min_age }
-          : undefined,
-      },
+      // Mirrors what <Drop> renders client-side.
+      jsonLd: graph(
+        productSchema({
+          product,
+          images,
+          rating: rating && {
+            average: rating.sum / rating.count,
+            count: rating.count,
+          },
+        }),
+        breadcrumbSchema([
+          ["Rinkiniai", "/rinkiniai"],
+          [product.title, productPath(product)],
+        ])
+      ),
+      body:
+        textBlocks(product.description) +
+        // The story and questions the set page shows under the description.
+        (product.story?.headline
+          ? section(
+              product.story.headline,
+              (product.story.body ?? []).map(textBlocks).join("")
+            )
+          : "") +
+        section("Klausimai apie rinkinį", answerList(product.faq ?? [])) +
+        section("Kaip veikia nuoma", answerList(answers.slice(2, 5))) +
+        section(
+          "Apie rinkinį",
+          `<ul>${facts.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>`
+        ) +
+        section("Gali patikti", setLinks(related)) +
+        section("Rinkinių temos", themeLinks()),
     })
   }
 
@@ -344,7 +532,7 @@ async function main() {
 
   const articles = await fetchRows(
     "articles",
-    "select=slug,title,excerpt,meta_title,meta_description,cover_image_url,published_at,updated_at&order=published_at.desc",
+    "select=slug,title,excerpt,body,meta_title,meta_description,cover_image_url,published_at,updated_at&order=published_at.desc",
     { isStrict: true }
   )
   // Mirrors the articles_slug_format constraint; a slug like "../rinkiniai"
@@ -373,6 +561,7 @@ async function main() {
       urlPath,
       image,
       ogType: "article",
+      body: textBlocks(article.body),
       // Mirrors the BlogPosting schema <Article> renders client-side.
       jsonLd: {
         "@context": "https://schema.org",
@@ -390,24 +579,29 @@ async function main() {
   }
 
   const urls = [
-    ...STATIC_ROUTES.map((r) => ({
-      loc: r.path === "/" ? "/" : r.path,
-      priority: r.priority,
+    ...STATIC_ROUTES.map((r) => ({ loc: r.path, priority: r.priority })),
+    ...THEMES.map((t) => ({ loc: themePath(t), priority: "0.8" })),
+    ...products.map((p) => ({
+      loc: productPath(p),
+      priority: "0.7",
+      lastmod: p.updated_at,
     })),
-    ...products.map((p) => ({ loc: `/rinkinys/${p.slug}`, priority: "0.7" })),
     ...merch.map((m) => ({ loc: `/merch/${m.slug}`, priority: "0.4" })),
     ...safeArticles.map((a) => ({
       loc: `/straipsniai/${a.slug}`,
       priority: "0.6",
+      lastmod: a.updated_at,
     })),
   ]
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...urls.map(
-      (u) =>
-        `  <url><loc>${escapeHtml(SITE_URL + u.loc)}</loc><priority>${u.priority}</priority></url>`
-    ),
+    ...urls.map((u) => {
+      const lastmod = u.lastmod
+        ? `<lastmod>${new Date(u.lastmod).toISOString().slice(0, 10)}</lastmod>`
+        : ""
+      return `  <url><loc>${escapeHtml(SITE_URL + u.loc)}</loc>${lastmod}<priority>${u.priority}</priority></url>`
+    }),
     "</urlset>",
     "",
   ].join("\n")
@@ -427,7 +621,7 @@ async function main() {
   )
 
   console.log(
-    `[seo] wrote ${STATIC_ROUTES.length} static, ${products.length} product, ${merch.length} merch, ${safeArticles.length} article pages + sitemap + 404`
+    `[seo] wrote ${STATIC_ROUTES.length} static, ${THEMES.length} theme, ${products.length} product, ${merch.length} merch, ${safeArticles.length} article pages + sitemap + 404`
   )
 }
 

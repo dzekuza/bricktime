@@ -93,7 +93,7 @@ export function FilterPopover({
           <div className="mt-1 border-t border-ink/10 pt-1">
             <button
               onClick={() => onChange([])}
-              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 font-mono text-[10px] tracking-[.06em] text-ink/40 uppercase transition-colors hover:text-ink"
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 font-mono text-[10px] tracking-[.06em] text-ink/65 uppercase transition-colors hover:text-ink"
             >
               <XIcon className="size-3" />
               Išvalyti

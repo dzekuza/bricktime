@@ -32,7 +32,7 @@ export default function StoreRules() {
           <div className="mx-auto max-w-[1320px] px-4 md:px-7">
             <div className="grid gap-8 lg:grid-cols-[1.1fr_.9fr]">
               <div>
-                <p className="label-mono text-ink/40">
+                <p className="label-mono text-ink/65">
                   Teisinė informacija / Taisyklės
                 </p>
                 <h1 className="heading-display text-d-xl mt-4 max-w-[14ch] tracking-[-0.015em] text-ink">
@@ -97,7 +97,7 @@ export default function StoreRules() {
                   </h2>
                   <a
                     href={`#${section.id}`}
-                    className="font-mono text-[12px] tracking-[0.08em] text-ink/35 uppercase"
+                    className="font-mono text-[12px] tracking-[0.08em] text-ink/65 uppercase"
                   >
                     #{section.id}
                   </a>
@@ -126,7 +126,7 @@ export default function StoreRules() {
             ))}
 
             <article className="brick-card bg-[#FFD731] p-6 md:p-8">
-              <p className="label-mono text-ink/45">Kontaktai</p>
+              <p className="label-mono text-ink/65">Kontaktai</p>
               <h2 className="heading-display text-d-xs mt-3 text-ink">
                 Jei turite klausimų
               </h2>

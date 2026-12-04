@@ -6,6 +6,7 @@ import Footer from "@/components/Footer"
 import { faqs as defaultFaqs } from "@/data/faq"
 import { supabase } from "@/lib/supabase"
 import { Seo } from "@/components/Seo"
+import { STATIC_SEO } from "../../scripts/seo-shared.mjs"
 import { Input } from "@/components/ui/input"
 
 // Lowercase and drop diacritics so "ziurek" finds "žiūrėk".
@@ -21,6 +22,7 @@ type HelpPageProps = {
   title: string
   intro: string
   path: string
+  seo?: { title: string; description: string }
   heroImage?: string
   heroMascot?: string
   summary: { label: string; value: string }[]
@@ -34,6 +36,7 @@ function HelpPage({
   title,
   intro,
   path,
+  seo,
   heroImage,
   heroMascot,
   sections,
@@ -54,7 +57,12 @@ function HelpPage({
 
   return (
     <>
-      <Seo title={title} description={intro} path={path} jsonLd={jsonLd} />
+      <Seo
+        title={seo?.title ?? title}
+        description={seo?.description ?? intro}
+        path={path}
+        jsonLd={jsonLd}
+      />
       <Nav />
       <main className="bg-paper text-ink">
         <section className="bg-paper">
@@ -110,7 +118,7 @@ function HelpPage({
             <div className="grid gap-4">
               {isSearchable && (
                 <div className="relative">
-                  <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink/40" />
+                  <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink/65" />
                   <Input
                     type="search"
                     value={query}
@@ -133,7 +141,7 @@ function HelpPage({
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <p className="label-mono text-ink/40">0{index + 1}</p>
+                      <p className="label-mono text-ink/65">0{index + 1}</p>
                       <h2 className="heading-display text-d-xs mt-3 text-ink">
                         {section.title}
                       </h2>
@@ -201,6 +209,7 @@ export function FAQPage() {
       isSearchable
       title="D.U.K."
       path="/duk"
+      seo={STATIC_SEO["/duk"]}
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -219,7 +228,7 @@ export function FAQPage() {
         },
         {
           label: "Prenumeratos",
-          value: "Kiekviena prenumerata turi savo mėnesinį € biudžetą.",
+          value: "Įprasti planai turi mėnesinį Briksių biudžetą.",
         },
         {
           label: "Keitimas",

@@ -1,3 +1,5 @@
+import { SOCIAL_URLS } from "../../scripts/seo-shared.mjs"
+
 export type Social = {
   label: string
   href: string
@@ -8,8 +10,8 @@ export type Social = {
 export const socials: Social[] = [
   {
     label: "Facebook",
-    href: "https://www.facebook.com/profile.php?id=61589940441540",
+    href: SOCIAL_URLS[0],
   },
-  { label: "Instagram", href: "https://www.instagram.com/bricktime.lt" },
-  { label: "TikTok", href: "https://www.tiktok.com/@bricktime.lt" },
+  { label: "Instagram", href: SOCIAL_URLS[1] },
+  { label: "TikTok", href: SOCIAL_URLS[2] },
 ]

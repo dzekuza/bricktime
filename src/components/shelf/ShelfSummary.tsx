@@ -33,7 +33,7 @@ export function ShelfSummary({
           <p className="label-mono text-ink/60">Surinkta kolekcijos</p>
           <p className="mt-2 font-display text-6xl leading-[.9] tabular-nums">
             {formatNumber(setCount)}
-            <span className="text-ink/30"> / {formatNumber(totalSlots)}</span>
+            <span className="text-ink/65"> / {formatNumber(totalSlots)}</span>
           </p>
           <div
             role="img"

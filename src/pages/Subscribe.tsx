@@ -17,6 +17,13 @@ import { useReveal } from "@/hooks/useReveal"
 import { useSubscriptions } from "@/hooks/useSubscriptions"
 import { HERO_VIDEO_URL } from "@/lib/media"
 import { Seo } from "@/components/Seo"
+import {
+  STATIC_SEO,
+  breadcrumbSchema,
+  graph,
+  plansDescription,
+  plansSchema,
+} from "../../scripts/seo-shared.mjs"
 import { TermsAgreement } from "@/components/TermsAgreement"
 import { VatNote } from "@/components/VatNote"
 import { HOME_DELIVERY_MONTHLY_FEE } from "@/lib/courier"
@@ -73,7 +80,11 @@ export default function Subscribe() {
     }))
   }, [user, profile])
 
-  const [heroVideoUrl, setHeroVideoUrl] = useState(HERO_VIDEO_URL)
+  const [heroVideoUrl, setHeroVideoUrl] = useState<string>()
+  // The frame is hidden below lg; a hidden <video> would still download.
+  const [isWideScreen] = useState(
+    () => window.matchMedia("(min-width: 1024px)").matches
+  )
 
   useEffect(() => {
     supabase
@@ -82,7 +93,7 @@ export default function Subscribe() {
       .eq("id", 1)
       .single()
       .then(({ data }) => {
-        if (data?.hero_video_url) setHeroVideoUrl(data.hero_video_url)
+        setHeroVideoUrl(data?.hero_video_url || HERO_VIDEO_URL)
       })
   }, [])
 
@@ -364,8 +375,16 @@ export default function Subscribe() {
   return (
     <div className="min-h-screen bg-paper">
       <Seo
-        title="Prenumeratos planai"
-        description="Pasirink Brick Time prenumeratos planą pagal savo biudžetą – nuo Nano iki Mega – ir pradėk rinktis LEGO® rinkinius."
+        title={STATIC_SEO["/prenumerata"].title}
+        description={plansDescription(plans)}
+        jsonLd={
+          plans.length > 0
+            ? graph(
+                plansSchema(plans),
+                breadcrumbSchema([["Prenumeratos", "/prenumerata"]])
+              )
+            : undefined
+        }
         path="/prenumerata"
       />
       <Nav />
@@ -407,16 +426,18 @@ export default function Subscribe() {
 
               <div className="hidden lg:block">
                 <div className="relative aspect-[2/1] overflow-hidden rounded-2xl border-2 border-ink">
-                  <video
-                    key={heroVideoUrl}
-                    className="h-full w-full object-cover"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                  >
-                    <source src={heroVideoUrl} type="video/mp4" />
-                  </video>
+                  {isWideScreen && heroVideoUrl && (
+                    <video
+                      key={heroVideoUrl}
+                      className="h-full w-full object-cover"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                    >
+                      <source src={heroVideoUrl} type="video/mp4" />
+                    </video>
+                  )}
                 </div>
               </div>
             </div>
@@ -431,7 +452,7 @@ export default function Subscribe() {
             <div className="mx-auto max-w-[1320px] px-4 md:px-7">
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 <div className="brick-card bg-cream p-6 md:p-10 lg:col-span-7">
-                  <h3 className="label-mono mb-7 text-ink/50">
+                  <h3 className="label-mono mb-7 text-ink/65">
                     Mokėjimo duomenys
                   </h3>
                   <div className="flex flex-col gap-5">
@@ -499,7 +520,7 @@ export default function Subscribe() {
                     </Button>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] tracking-[.08em] text-ink/40 uppercase">
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-[11px] tracking-[.08em] text-ink/65 uppercase">
                     <span className="flex items-center gap-1.5">
                       <ShieldCheckIcon size={13} />
                       SSL šifravimas
@@ -655,7 +676,7 @@ export default function Subscribe() {
                                 : " forever"}
                             </span>
                             <button
-                              className="label-mono text-ink/50 hover:text-ink"
+                              className="label-mono text-ink/65 hover:text-ink"
                               onClick={() => setAppliedCoupon(null)}
                             >
                               Remove
@@ -715,7 +736,7 @@ export default function Subscribe() {
                   )}
                   <button
                     onClick={() => setStep("plan")}
-                    className="text-center font-mono text-[12px] tracking-[.14em] text-ink/50 uppercase transition-colors hover:text-ink"
+                    className="text-center font-mono text-[12px] tracking-[.14em] text-ink/65 uppercase transition-colors hover:text-ink"
                   >
                     ← Keisti prenumeratą
                   </button>
@@ -752,7 +773,7 @@ export default function Subscribe() {
                   >
                     <thead>
                       <tr className="border-b-2 border-ink">
-                        <th className="sticky left-0 z-20 bg-[#F5F1EB] p-3 text-left font-mono text-[11px] tracking-[.18em] text-ink/40 uppercase md:p-5">
+                        <th className="sticky left-0 z-20 bg-[#F5F1EB] p-3 text-left font-mono text-[11px] tracking-[.18em] text-ink/65 uppercase md:p-5">
                           Savybė
                         </th>
                         {plans.map((p) => (

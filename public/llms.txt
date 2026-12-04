@@ -12,6 +12,8 @@
 ## Key pages
 - [Katalogas / Catalogue](https://www.bricktime.lt/rinkiniai): all rentable LEGO® sets, filterable by plan and age.
 - [Prenumeratos planai / Plans](https://www.bricktime.lt/prenumerata): plans, prices and their monthly Briksiai (points) budgets.
+- [LEGO® Technic™](https://www.bricktime.lt/rinkiniai/technic), [Icons](https://www.bricktime.lt/rinkiniai/icons), [Harry Potter™](https://www.bricktime.lt/rinkiniai/harry-potter), [City](https://www.bricktime.lt/rinkiniai/city), [Creator™ 3in1](https://www.bricktime.lt/rinkiniai/creator), [18+](https://www.bricktime.lt/rinkiniai/suaugusiems): rentable sets by series.
+- [Kaip veikia Brick Time / How it works](https://www.bricktime.lt/straipsniai/kaip-veikia-brick-time-lego-rinkiniai-pagal-prenumerata)
 - [D.U.K. / FAQ](https://www.bricktime.lt/duk): answers on billing, sets, returns and pausing.
 - [Pristatymas / Shipping](https://www.bricktime.lt/pristatymas)
 - [Grąžinimai / Returns](https://www.bricktime.lt/grazinimai)

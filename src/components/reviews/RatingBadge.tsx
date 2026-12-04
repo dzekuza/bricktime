@@ -23,7 +23,7 @@ export function RatingBadge({ rating, className }: RatingBadgeProps) {
     >
       <StarIcon className="size-3.5 fill-brand-yellow text-ink" />
       {rating.average.toFixed(1)}
-      <span className="font-normal text-ink/50">({rating.count})</span>
+      <span className="font-normal text-ink/65">({rating.count})</span>
     </span>
   )
 }

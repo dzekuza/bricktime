@@ -31,6 +31,32 @@ let pixelLoaded = false
 let gtmLoaded = false
 let omnisendLoaded = false
 
+let consentSignalled = false
+
+// Google Consent Mode v2, basic form: nothing from Google loads before the
+// banner is accepted, so the denied default and the grant are declared together
+// here and travel with the first hit.
+function signalGrantedConsent() {
+  if (consentSignalled) return
+  consentSignalled = true
+
+  window.dataLayer = window.dataLayer ?? []
+  window.gtag = function gtag() {
+    // gtag.js only runs commands pushed as an `arguments` object; a plain
+    // array is silently ignored.
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments)
+  }
+  const signals = (state: "granted" | "denied") => ({
+    ad_storage: state,
+    ad_user_data: state,
+    ad_personalization: state,
+    analytics_storage: state,
+  })
+  window.gtag("consent", "default", signals("denied"))
+  window.gtag("consent", "update", signals("granted"))
+}
+
 export function loadGoogleAnalytics() {
   if (gaLoaded || !GA_MEASUREMENT_ID) return
   gaLoaded = true
@@ -40,17 +66,11 @@ export function loadGoogleAnalytics() {
   script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`
   document.head.appendChild(script)
 
-  window.dataLayer = window.dataLayer ?? []
-  window.gtag = function gtag() {
-    // gtag.js only runs commands pushed as an `arguments` object; a plain
-    // array is silently ignored.
-    // eslint-disable-next-line prefer-rest-params
-    window.dataLayer!.push(arguments)
-  }
-  window.gtag("js", new Date())
-  window.gtag("config", GA_MEASUREMENT_ID)
+  signalGrantedConsent()
+  window.gtag!("js", new Date())
+  window.gtag!("config", GA_MEASUREMENT_ID)
   for (const [name, params] of pendingGaEvents.splice(0)) {
-    window.gtag("event", name, params)
+    window.gtag!("event", name, params)
   }
 }
 
@@ -84,8 +104,8 @@ export function loadGoogleTagManager() {
   if (gtmLoaded) return
   gtmLoaded = true
 
-  window.dataLayer = window.dataLayer ?? []
-  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" })
+  signalGrantedConsent()
+  window.dataLayer!.push({ "gtm.start": Date.now(), event: "gtm.js" })
 
   const script = document.createElement("script")
   script.async = true

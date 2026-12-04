@@ -72,7 +72,7 @@ export default function Footer() {
           {/* Links */}
           {Object.entries(footerLinks).map(([section, links]) => (
             <div key={section}>
-              <h4 className="label-mono mb-4 text-ink/40">{section}</h4>
+              <h2 className="label-mono mb-4 text-ink/65">{section}</h2>
               <ul className="flex flex-col gap-2.5">
                 {links.map((link) =>
                   link.href.startsWith("mailto:") ? (
@@ -102,27 +102,27 @@ export default function Footer() {
 
         <Separator className="mt-16 mb-6 bg-ink/[.18]" />
 
-        <div className="flex flex-wrap justify-between gap-4 font-mono text-[13px] text-ink/50">
+        <div className="flex flex-wrap justify-between gap-4 font-mono text-[13px] text-ink/65">
           <span>© 2026 Brick Time MB.</span>
           <span>
             BRICKTIME™ — originalus prekės ženklas · nesusijęs su jokiu žaislų
             gamintoju
           </span>
         </div>
-        <p className="mt-3 max-w-[68ch] text-[11px] leading-relaxed text-ink/35">
+        <p className="mt-3 max-w-[68ch] text-[11px] leading-relaxed text-ink/65">
           LEGO® yra LEGO® įmonių grupės prekių ženklas. „Brick Time“ yra
           nepriklausomas originalių LEGO® rinkinių nuomos paslaugos teikėjas,
           kurio LEGO® įmonių grupė neremia, neįgaliojo ir kitaip nepatvirtino.
           Kiti nurodomi ženklai priklauso atitinkamiems jų savininkams ir
           naudojami tik rinkiniams identifikuoti.
         </p>
-        <p className="mt-3 text-[11px] text-ink/35">
+        <p className="mt-3 text-[11px] text-ink/65">
           Created by{" "}
           <a
             href="https://www.pidea.lt/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-ink/50 transition-colors hover:text-ink"
+            className="text-ink/65 transition-colors hover:text-ink"
           >
             P.idea
           </a>{" "}
@@ -131,7 +131,7 @@ export default function Footer() {
             href="https://www.gvozdovic.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-ink/50 transition-colors hover:text-ink"
+            className="text-ink/65 transition-colors hover:text-ink"
           >
             Gvozdovic Studios
           </a>

@@ -314,7 +314,7 @@ function Shell({ children }: { children: ReactNode }) {
       {children}
       <Link
         to="/merch"
-        className="label-mono mt-6 inline-flex items-center gap-1.5 text-ink/40 transition-colors hover:text-ink"
+        className="label-mono mt-6 inline-flex items-center gap-1.5 text-ink/65 transition-colors hover:text-ink"
       >
         ← Tęsti apsipirkimą
       </Link>
@@ -368,11 +368,11 @@ function CartLine({ row, onQuantity, onRemove }: CartLineProps) {
             {item.name}
           </Link>
         ) : (
-          <p className="heading-display text-d-xs text-ink/50">
+          <p className="heading-display text-d-xs text-ink/65">
             Prekė nebeprieinama
           </p>
         )}
-        <p className="label-mono text-ink/50">Dydis: {size}</p>
+        <p className="label-mono text-ink/65">Dydis: {size}</p>
         {isUnavailable ? (
           <p className="font-mono text-[12px] text-red-500">
             {item ? "Šio dydžio nebėra." : "Šios prekės nebegalima įsigyti."}
@@ -410,7 +410,7 @@ function CartLine({ row, onQuantity, onRemove }: CartLineProps) {
           type="button"
           onClick={onRemove}
           aria-label="Pašalinti iš krepšelio"
-          className="text-ink/40 transition-colors hover:text-ink"
+          className="text-ink/65 transition-colors hover:text-ink"
         >
           <Trash2Icon className="size-5" />
         </button>

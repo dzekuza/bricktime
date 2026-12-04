@@ -169,12 +169,12 @@ export default function FeaturedProducts() {
             {hasActiveFilter && (
               <>
                 <span className="mx-1 h-5 w-px bg-ink/20" />
-                <span className="font-mono text-[11px] tracking-[.06em] text-ink/50 uppercase">
+                <span className="font-mono text-[11px] tracking-[.06em] text-ink/65 uppercase">
                   {visible.length} iš {products.length}
                 </span>
                 <button
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] tracking-[.06em] text-ink/40 uppercase transition-colors hover:text-ink"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] tracking-[.06em] text-ink/65 uppercase transition-colors hover:text-ink"
                 >
                   <XIcon className="size-3" />
                   Išvalyti
@@ -251,7 +251,7 @@ export default function FeaturedProducts() {
               <ArrowRight size={16} />
             </Link>
           </div>
-          <p className="label-mono text-center text-ink/55">
+          <p className="label-mono text-center text-ink/65">
             Rodoma {shown.length} iš {visible.length} · {sortLabel} pirmiausia
           </p>
         </div>
