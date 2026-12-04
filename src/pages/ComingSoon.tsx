@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+import { useLocation } from "react-router-dom"
 import { Seo } from "@/components/Seo"
 import BrandLogoVideo from "@/components/BrandLogoVideo"
 import { WaitlistForm } from "@/components/coming-soon/WaitlistForm"
@@ -68,12 +69,15 @@ export default function ComingSoon({
 }) {
   const openAt = useStoreOpenAt()
 
+  const { pathname } = useLocation()
+
   return (
     <div className="studs-indigo relative min-h-[100dvh] overflow-hidden">
       <Seo
         title="Brick Time – LEGO® rinkinių prenumerata netrukus"
         description="Brick Time – LEGO® rinkinių prenumeratos paslauga Lietuvoje. Prisiregistruok ir sužinok pirmas, kai atidarysime."
-        path="/"
+        path={pathname}
+        noindex={pathname !== "/"}
       />
       <div className="grid-overlay pointer-events-none absolute inset-0" />
 
