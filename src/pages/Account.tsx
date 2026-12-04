@@ -905,7 +905,7 @@ export default function Account() {
                   </span>
                 </button>
                 <div className="min-w-0 flex-1">
-                  <h1 className="heading-display text-d-lg leading-[.9] text-ink">
+                  <h1 className="heading-display text-d-md leading-[.9] wrap-anywhere text-ink">
                     {[profile?.name, subscriber?.last_name]
                       .filter(Boolean)
                       .join(" ") || user.email?.split("@")[0]}
@@ -914,20 +914,21 @@ export default function Account() {
                     {subscriber?.email ?? user.email}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
-                  <Link
-                    to="/lentyna"
-                    className="brick-hover-sm inline-flex h-11 shrink-0 items-center rounded-full border-2 border-ink bg-brand-yellow px-5 font-mono text-[12px] font-bold text-ink transition-all"
-                  >
-                    Mano lentyna →
-                  </Link>
-                  <button
-                    onClick={() => setProfileOpen(true)}
-                    className="brick-hover-sm h-11 shrink-0 rounded-full border-2 border-ink bg-paper px-5 font-mono text-[12px] font-bold text-ink transition-all"
-                  >
-                    Redaguoti profilį →
-                  </button>
-                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  to="/lentyna"
+                  className="brick-hover-sm inline-flex h-11 shrink-0 items-center rounded-full border-2 border-ink bg-brand-yellow px-5 font-mono text-[12px] font-bold text-ink transition-all"
+                >
+                  Mano lentyna →
+                </Link>
+                <button
+                  onClick={() => setProfileOpen(true)}
+                  className="brick-hover-sm h-11 shrink-0 rounded-full border-2 border-ink bg-paper px-5 font-mono text-[12px] font-bold text-ink transition-all"
+                >
+                  Redaguoti profilį →
+                </button>
               </div>
 
               {showAvatarPicker && (
