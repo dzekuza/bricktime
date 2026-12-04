@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { HeadingMarkup } from "@/components/HeadingMarkup"
 import { HERO_VIDEO_URL } from "@/lib/media"
+import { useAfterPageLoad } from "@/hooks/useAfterPageLoad"
 import { supabase } from "@/lib/supabase"
 import { usePublicStats } from "@/hooks/usePublicStats"
 
@@ -86,7 +87,10 @@ export default function Hero() {
   const stats = usePublicStats()
   const [copy, setCopy] = useState(DEFAULT_COPY)
   const [posterUrl, setPosterUrl] = useState<string | undefined>(undefined)
-  const [videoUrl, setVideoUrl] = useState(DEFAULT_HERO_VIDEO)
+  // Unset until the CMS answers, so the default and the chosen video are never
+  // both downloaded.
+  const [videoUrl, setVideoUrl] = useState<string>()
+  const isPageLoaded = useAfterPageLoad()
   const [videoLoaded, setVideoLoaded] = useState(false)
 
   useEffect(() => {
@@ -98,6 +102,7 @@ export default function Hero() {
       .eq("id", 1)
       .single()
       .then(({ data }) => {
+        setVideoUrl(data?.hero_video_url || DEFAULT_HERO_VIDEO)
         if (!data) return
         setCopy({
           headline: data.hero_headline || DEFAULT_COPY.headline,
@@ -108,7 +113,6 @@ export default function Hero() {
             data.hero_cta_secondary_label || DEFAULT_COPY.ctaSecondaryLabel,
         })
         if (data.hero_poster_url) setPosterUrl(data.hero_poster_url)
-        if (data.hero_video_url) setVideoUrl(data.hero_video_url)
       })
   }, [])
 
@@ -280,7 +284,7 @@ export default function Hero() {
             <div className="absolute inset-0 animate-pulse bg-cream" />
           )}
           <video
-            key={videoUrl}
+            key={isPageLoaded ? videoUrl : "pending"}
             className={`relative z-[1] h-full w-full object-cover transition-opacity duration-300 ${videoLoaded ? "opacity-100" : "opacity-0"}`}
             autoPlay
             muted
@@ -289,7 +293,9 @@ export default function Hero() {
             poster={posterUrl}
             onLoadedData={() => setVideoLoaded(true)}
           >
-            <source src={videoUrl} type="video/mp4" />
+            {isPageLoaded && videoUrl && (
+              <source src={videoUrl} type="video/mp4" />
+            )}
           </video>
         </div>
       </div>

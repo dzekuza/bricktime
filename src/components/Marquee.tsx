@@ -44,6 +44,9 @@ export default function Marquee() {
               <img
                 src={item.avatarUrl}
                 alt=""
+                width={40}
+                height={40}
+                loading="lazy"
                 className="size-10 rounded-full border-2 border-ink object-cover"
               />
             )}

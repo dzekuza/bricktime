@@ -16,6 +16,12 @@ if (import.meta.env.DEV) {
   })
 }
 
+import "@fontsource/space-grotesk/400.css"
+import "@fontsource/space-grotesk/500.css"
+import "@fontsource/space-grotesk/600.css"
+import "@fontsource/space-grotesk/700.css"
+import "@fontsource/jetbrains-mono/400.css"
+import "@fontsource/jetbrains-mono/500.css"
 import "./index.css"
 import App from "./App.tsx"
 import { BreadcrumbProvider } from "@/contexts/BreadcrumbContext"
@@ -28,6 +34,16 @@ import { RentalCartProvider } from "@/contexts/RentalCartContext"
 // Drop the build-time meta tags (scripts/postbuild-seo.mjs) so <Seo> is the only source
 // once the app mounts, instead of leaving duplicate canonical/OG tags behind.
 document.querySelectorAll("[data-prerender]").forEach((el) => el.remove())
+
+// A tab left open across a deploy asks for route chunks that no longer exist;
+// one reload picks up the new build. The timestamp stops a reload loop.
+window.addEventListener("vite:preloadError", (event) => {
+  const lastReload = Number(sessionStorage.getItem("chunk-reload") ?? 0)
+  if (Date.now() - lastReload < 30_000) return
+  sessionStorage.setItem("chunk-reload", String(Date.now()))
+  event.preventDefault()
+  window.location.reload()
+})
 
 // Prevent browser from restoring scroll position on reload so hero animation always plays
 if ("scrollRestoration" in history) {

@@ -24,11 +24,12 @@ export default function BrandLogoVideo({ className }: BrandLogoVideoProps) {
       loop
       muted
       playsInline
-      preload="auto"
+      preload="metadata"
+      poster="/nav-logo.jpg"
       disablePictureInPicture
       className={className}
     >
-      <source src="/nav-logo.mov" type="video/mp4" />
+      <source src="/nav-logo.mp4" type="video/mp4" />
     </video>
   )
 }

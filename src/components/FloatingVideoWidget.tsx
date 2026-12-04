@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from "react"
 import { XIcon } from "lucide-react"
 import { PROMO_VIDEO_URL } from "@/lib/media"
+import { useAfterPageLoad } from "@/hooks/useAfterPageLoad"
 import { supabase } from "@/lib/supabase"
 
 export default function FloatingVideoWidget() {
   const [visible, setVisible] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const [videoUrl, setVideoUrl] = useState(PROMO_VIDEO_URL)
+  const [videoUrl, setVideoUrl] = useState<string>()
+  const isPageLoaded = useAfterPageLoad()
   const [videoLoaded, setVideoLoaded] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
 
@@ -23,7 +25,7 @@ export default function FloatingVideoWidget() {
       .eq("id", 1)
       .single()
       .then(({ data }) => {
-        if (data?.promo_video_url) setVideoUrl(data.promo_video_url)
+        setVideoUrl(data?.promo_video_url || PROMO_VIDEO_URL)
       })
   }, [])
 
@@ -82,12 +84,12 @@ export default function FloatingVideoWidget() {
         <video
           ref={videoRef}
           key={videoUrl}
-          src={videoUrl}
+          src={isPageLoaded ? videoUrl : undefined}
           autoPlay
           loop
           muted
           playsInline
-          preload="auto"
+          preload="metadata"
           onLoadedData={() => setVideoLoaded(true)}
           className={`block w-full transition-opacity duration-300 ${videoLoaded ? "opacity-100" : "opacity-0"}`}
           style={{ aspectRatio: "9/16", objectFit: "cover" }}

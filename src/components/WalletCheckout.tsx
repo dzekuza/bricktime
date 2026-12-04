@@ -5,7 +5,7 @@ import {
   useCheckoutElements,
 } from "@stripe/react-stripe-js/checkout"
 
-import { stripePromise } from "@/lib/stripe"
+import { getStripe, hasStripeKey } from "@/lib/stripe"
 
 // Settles quick edits (quantity taps) before a Stripe session is created.
 const SESSION_DEBOUNCE_MS = 400
@@ -42,7 +42,7 @@ export function WalletCheckout({
   const reportError = useEffectEvent(onError)
 
   useEffect(() => {
-    if (!stripePromise) return
+    if (!hasStripeKey) return
     let isCancelled = false
     const timer = setTimeout(() => {
       runCreateSession()
@@ -66,12 +66,14 @@ export function WalletCheckout({
     }
   }, [orderKey])
 
-  if (!stripePromise || session?.key !== orderKey) return null
+  if (session?.key !== orderKey) return null
+  const stripe = getStripe()
+  if (!stripe) return null
 
   return (
     <CheckoutElementsProvider
       key={session.secret}
-      stripe={stripePromise}
+      stripe={stripe}
       options={{ clientSecret: session.secret }}
     >
       <WalletButtons
@@ -130,7 +132,7 @@ function WalletButtons({
         onCancel={() => onPendingChange(false)}
       />
       {isAvailable && (
-        <p className="label-mono mt-3 text-center text-ink/40">arba</p>
+        <p className="label-mono mt-3 text-center text-ink/65">arba</p>
       )}
     </div>
   )
