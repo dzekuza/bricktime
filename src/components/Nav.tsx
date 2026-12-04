@@ -225,7 +225,11 @@ export default function Nav() {
               })}
             </div>
 
-            <Link to="/" className="flex items-center lg:justify-self-center">
+            <Link
+              to="/"
+              aria-label="Brick Time – pradžia"
+              className="flex items-center lg:justify-self-center"
+            >
               <BrandLogoVideo className="h-16 w-auto object-contain" />
             </Link>
 

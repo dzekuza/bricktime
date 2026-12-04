@@ -1,21 +1,17 @@
 import { Helmet } from "react-helmet-async"
 
-import { socials } from "@/data/socials"
+import {
+  SITE_NAME,
+  SITE_URL,
+  formatTitle,
+  graph,
+  organizationSchema,
+  websiteSchema,
+} from "../../scripts/seo-shared.mjs"
 
-const SITE_NAME = "Brick Time"
-const SITE_URL = "https://www.bricktime.lt"
 const DEFAULT_DESCRIPTION =
   "LEGO® rinkinių prenumerata Lietuvoje. Rinkis rinkinius pagal savo mėnesinį biudžetą, laikyk kiek nori, grąžink ir keisk į naujus."
 const DEFAULT_IMAGE = "/og-image.png"
-
-const ORGANIZATION_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: SITE_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}/favicon.png`,
-  sameAs: socials.map((s) => s.href),
-}
 
 type SeoProps = {
   title: string
@@ -37,7 +33,7 @@ export function Seo({
   type = "website",
 }: SeoProps) {
   const url = `${SITE_URL}${path}`
-  const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`
+  const fullTitle = formatTitle(title)
   const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image}`
 
   return (
@@ -63,9 +59,9 @@ export function Seo({
       {jsonLd && (
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       )}
-      {path === "/" && (
+      {path === "/" && !noindex && (
         <script type="application/ld+json">
-          {JSON.stringify(ORGANIZATION_SCHEMA)}
+          {JSON.stringify(graph(organizationSchema, websiteSchema))}
         </script>
       )}
     </Helmet>

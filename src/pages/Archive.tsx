@@ -13,6 +13,13 @@ import { SortPopover } from "@/components/SortPopover"
 import { ProductCard, dbToProduct } from "@/components/ProductCard"
 import { NextDrop } from "@/components/NextDrop"
 import { Seo } from "@/components/Seo"
+import { CatalogIndex } from "@/components/CatalogIndex"
+import {
+  STATIC_SEO,
+  breadcrumbSchema,
+  graph,
+  itemListSchema,
+} from "../../scripts/seo-shared.mjs"
 import { useProductAvailability } from "@/hooks/useProductAvailability"
 import { PageHeaderImage } from "@/components/PageHeaderImage"
 import { usePageHeaderImage } from "@/hooks/usePageHeaderImage"
@@ -204,8 +211,11 @@ export default function Archive() {
   return (
     <>
       <Seo
-        title="Katalogas"
-        description="Naršyk visą Brick Time LEGO® rinkinių katalogą – filtruok pagal prenumeratos planą ir amžiaus grupę, rink rinkinius pagal savo biudžetą."
+        {...STATIC_SEO["/rinkiniai"]}
+        jsonLd={graph(
+          breadcrumbSchema([["Rinkiniai", "/rinkiniai"]]),
+          products.length > 0 ? itemListSchema(products) : undefined
+        )}
         path="/rinkiniai"
       />
       <Nav />
@@ -342,6 +352,8 @@ export default function Archive() {
                 Naujausi pirmiausia
               </p>
             </div>
+
+            <CatalogIndex products={products} />
           </div>
         </section>
       </main>

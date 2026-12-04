@@ -17,6 +17,13 @@ import { useReveal } from "@/hooks/useReveal"
 import { useSubscriptions } from "@/hooks/useSubscriptions"
 import { HERO_VIDEO_URL } from "@/lib/media"
 import { Seo } from "@/components/Seo"
+import {
+  STATIC_SEO,
+  breadcrumbSchema,
+  graph,
+  plansDescription,
+  plansSchema,
+} from "../../scripts/seo-shared.mjs"
 import { TermsAgreement } from "@/components/TermsAgreement"
 import { VatNote } from "@/components/VatNote"
 import { HOME_DELIVERY_MONTHLY_FEE } from "@/lib/courier"
@@ -364,8 +371,16 @@ export default function Subscribe() {
   return (
     <div className="min-h-screen bg-paper">
       <Seo
-        title="Prenumeratos planai"
-        description="Pasirink Brick Time prenumeratos planą pagal savo biudžetą – nuo Nano iki Mega – ir pradėk rinktis LEGO® rinkinius."
+        title={STATIC_SEO["/prenumerata"].title}
+        description={plansDescription(plans)}
+        jsonLd={
+          plans.length > 0
+            ? graph(
+                plansSchema(plans),
+                breadcrumbSchema([["Prenumeratos", "/prenumerata"]])
+              )
+            : undefined
+        }
         path="/prenumerata"
       />
       <Nav />

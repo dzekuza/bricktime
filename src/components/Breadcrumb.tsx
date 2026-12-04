@@ -25,6 +25,11 @@ const EXACT: Record<string, Crumb[]> = {
 
 const PREFIX: Array<{ match: string; parent: Crumb; fallback: string }> = [
   {
+    match: "/rinkiniai/",
+    parent: { label: "Rinkiniai", to: "/rinkiniai" },
+    fallback: "Tema",
+  },
+  {
     match: "/rinkinys/",
     parent: { label: "Rinkiniai", to: "/rinkiniai" },
     fallback: "Rinkinio detalės",

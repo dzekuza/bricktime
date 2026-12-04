@@ -17,6 +17,17 @@ import {
 } from "@/lib/subscription-branding"
 import { getDisplayPlan, sortPlans } from "@/lib/product-filters"
 import { Seo } from "@/components/Seo"
+import {
+  ProductSkeleton,
+  ProductUnavailable,
+} from "@/components/ProductPageStates"
+import NotFound from "@/pages/NotFound"
+import {
+  breadcrumbSchema,
+  graph,
+  productMetaDescription,
+  productSchema,
+} from "../../scripts/seo-shared.mjs"
 import { useProductAvailability } from "@/hooks/useProductAvailability"
 import { useProductRatings } from "@/hooks/useProductRatings"
 import { RatingBadge } from "@/components/reviews/RatingBadge"
@@ -162,6 +173,12 @@ export default function Drop() {
   const navigate = useNavigate()
   const { setLabel } = useBreadcrumbLabel()
   const [product, setProduct] = useState<DbProduct | null>(null)
+  // The slug the last lookup failed for, and whether the set really is absent
+  // (a failed request must not turn a real set into a "not found" page).
+  const [lookupFailure, setLookupFailure] = useState<{
+    slug: string
+    isMissing: boolean
+  } | null>(null)
   const [activeThumb, setActiveThumb] = useState(0)
   const carouselRef = useRef<HTMLDivElement>(null)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -184,9 +201,15 @@ export default function Drop() {
     const request = isNumeric
       ? base.eq("id", Number(slug))
       : base.eq("slug", slug)
-    request.single().then(({ data }) => {
+    setLookupFailure(null)
+    request.maybeSingle().then(({ data, error }) => {
       // A late answer for a set already left must not count as a view.
-      if (isCancelled || !data) return
+      if (isCancelled) return
+      if (!data) {
+        if (error) console.error("Product lookup failed:", error.message)
+        setLookupFailure({ slug, isMissing: !error })
+        return
+      }
       const p = data as unknown as DbProduct
       if (isNumeric) {
         navigate(`/rinkinys/${p.slug}`, { replace: true })
@@ -251,7 +274,7 @@ export default function Drop() {
     : []
 
   const thumbs = galleryImages.map((image, i) => ({
-    label: `[ View ${i + 1} ]`,
+    label: `${product?.title} – nuotrauka ${i + 1}`,
     bg: THUMB_BG[i % THUMB_BG.length],
     image,
   }))
@@ -278,13 +301,14 @@ export default function Drop() {
     </div>
   )
 
+  const thumbCount = thumbs.length
   const lightboxPrev = useCallback(
-    () => setActiveThumb((i) => (i - 1 + thumbs.length) % thumbs.length),
-    [thumbs.length]
+    () => setActiveThumb((i) => (i - 1 + thumbCount) % thumbCount),
+    [thumbCount]
   )
   const lightboxNext = useCallback(
-    () => setActiveThumb((i) => (i + 1) % thumbs.length),
-    [thumbs.length]
+    () => setActiveThumb((i) => (i + 1) % thumbCount),
+    [thumbCount]
   )
 
   useEffect(() => {
@@ -298,37 +322,34 @@ export default function Drop() {
     return () => window.removeEventListener("keydown", onKey)
   }, [lightboxOpen, lightboxPrev, lightboxNext])
 
+  if (lookupFailure && lookupFailure.slug === slug) {
+    return lookupFailure.isMissing ? (
+      <NotFound />
+    ) : (
+      <ProductUnavailable path={`/rinkinys/${slug}`} />
+    )
+  }
+
+  if (!product) return <ProductSkeleton />
+
   return (
     <>
       <Seo
-        title={product?.title ?? "Rinkinys"}
-        description={
-          product?.subtitle ||
-          product?.description ||
-          "LEGO® rinkinys iš Brick Time katalogo – prieinamas su prenumerata."
-        }
-        path={`/rinkinys/${product?.slug ?? slug}`}
-        image={product?.image_url ?? undefined}
-        jsonLd={
-          product
-            ? {
-                "@context": "https://schema.org",
-                "@type": "Product",
-                name: product.title,
-                description:
-                  product.subtitle || product.description || undefined,
-                image: galleryImages.length > 0 ? galleryImages : undefined,
-                category: product.category,
-                brand: { "@type": "Brand", name: "LEGO" },
-                audience: product.min_age
-                  ? {
-                      "@type": "PeopleAudience",
-                      suggestedMinAge: product.min_age,
-                    }
-                  : undefined,
-              }
-            : undefined
-        }
+        title={product.title}
+        description={productMetaDescription(product)}
+        path={`/rinkinys/${product.slug}`}
+        image={product.image_url ?? undefined}
+        jsonLd={graph(
+          productSchema({
+            product,
+            images: galleryImages,
+            rating: ratings.get(product.id),
+          }),
+          breadcrumbSchema([
+            ["Rinkiniai", "/rinkiniai"],
+            [product.title, `/rinkinys/${product.slug}`],
+          ])
+        )}
       />
       <Nav />
 
@@ -374,6 +395,10 @@ export default function Drop() {
                             <img
                               src={t.image}
                               alt={t.label}
+                              width={800}
+                              height={800}
+                              loading={i === 0 ? "eager" : "lazy"}
+                              fetchPriority={i === 0 ? "high" : "auto"}
                               className="absolute inset-0 h-full w-full object-cover"
                             />
                           </button>
@@ -427,6 +452,9 @@ export default function Drop() {
                         key={activeThumb}
                         src={activeImage.image}
                         alt={activeImage.label}
+                        width={800}
+                        height={800}
+                        fetchPriority="high"
                         className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
                       />
                     )}
@@ -454,6 +482,9 @@ export default function Drop() {
                           <img
                             src={t.image}
                             alt={t.label}
+                            width={800}
+                            height={800}
+                            loading="lazy"
                             className="absolute inset-0 h-full w-full object-cover"
                           />
                         </button>
@@ -486,15 +517,12 @@ export default function Drop() {
                 </div>
 
                 <h1 className="heading-display text-d-md mt-3 tracking-[-0.01em] text-ink md:mt-7">
-                  {product?.title ?? "Mailbox Row"}
+                  {product.title}
                 </h1>
 
                 <ExpandableHtml
                   className="mt-4 max-w-[48ch] text-[15px] leading-[1.5] text-ink/80 md:mt-6 md:text-[18px] md:leading-[1.62]"
-                  html={
-                    product?.description ??
-                    "A five-storey postwar apartment block in mint and cream, complete with a working mailbox door, three planted balconies, and the universe's first scheduled crossover — Otto's bus is the bus from product №14."
-                  }
+                  html={product.description ?? ""}
                 />
 
                 {/* Spec grid */}

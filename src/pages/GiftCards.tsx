@@ -3,6 +3,12 @@ import Nav from "@/components/Nav"
 import Footer from "@/components/Footer"
 import { useSearchParams, useNavigate } from "react-router-dom"
 import { Seo } from "@/components/Seo"
+import { GiftCardGuide } from "@/components/GiftCardGuide"
+import {
+  STATIC_SEO,
+  breadcrumbSchema,
+  graph,
+} from "../../scripts/seo-shared.mjs"
 import { downloadGiftCardPdf } from "@/lib/gift-card-pdf"
 import { PageHeaderImage } from "@/components/PageHeaderImage"
 import { usePageHeaderImage } from "@/hooks/usePageHeaderImage"
@@ -136,9 +142,11 @@ export default function GiftCards() {
   return (
     <>
       <Seo
-        title="Dovanų kortelės"
-        description="Padovanok Brick Time LEGO® rinkinių prenumeratą – pasirink dovanų kortelės sumą ir nustebink artimą žmogų."
+        {...STATIC_SEO["/dovanu-kuponas"]}
         path="/dovanu-kuponas"
+        jsonLd={graph(
+          breadcrumbSchema([["Dovanų kuponai", "/dovanu-kuponas"]])
+        )}
       />
       <Nav />
 
@@ -154,9 +162,9 @@ export default function GiftCards() {
                 </span>
               </h1>
               <p className="mt-6 max-w-[52ch] text-[17px] leading-[1.65] text-ink/65">
-                Padovanok galimybę atrasti naujus LEGO® rinkinius, mėgautis
-                konstravimo procesu ir patirti džiaugsmą kuriant – dovana, kuri
-                įsimena.
+                LEGO® dovana, kuri nesibaigia vienu rinkiniu: padovanok galimybę
+                atrasti naujus LEGO® rinkinius, mėgautis konstravimo procesu ir
+                patirti džiaugsmą kuriant – dovana, kuri įsimena.
               </p>
             </div>
             <PageHeaderImage src={headerImage} alt="LEGO® dovanų kuponas" />
@@ -313,6 +321,8 @@ export default function GiftCards() {
           )}
         </div>
       </section>
+
+      <GiftCardGuide />
 
       <Footer />
     </>

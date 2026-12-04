@@ -13,39 +13,43 @@
     },
     {
       "source": "/merch/:slug",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     },
     {
       "source": "/straipsniai/:slug",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     },
     {
       "source": "/nustatyti-slaptazodi",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     },
     {
       "source": "/merch/aciu",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     },
     {
       "source": "/rinkinys/:id",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     },
     {
       "source": "/profilis/:userId",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     },
     {
       "source": "/paskyra",
-      "destination": "/index.html"
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/lentyna",
+      "destination": "/spa.html"
     },
     {
       "source": "/apmokejimas",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     },
     {
       "source": "/krepselis",
-      "destination": "/index.html"
+      "destination": "/spa.html"
     }
   ],
   "redirects": [

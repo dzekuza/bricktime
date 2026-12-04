@@ -4,6 +4,7 @@ import Home from "@/pages/Home"
 import Cart from "@/pages/Cart"
 import { LegacyRedirect } from "@/components/LegacyRedirect"
 import Archive from "@/pages/Archive"
+import ThemePage from "@/pages/Theme"
 import Account from "@/pages/Account"
 import ResetPassword from "@/pages/ResetPassword"
 import Subscribe from "@/pages/Subscribe"
@@ -80,6 +81,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/rinkiniai" element={<Archive />} />
+        <Route path="/rinkiniai/:theme" element={<ThemePage />} />
         <Route path="/paskyra" element={<Account />} />
         <Route
           path="/lentyna"
