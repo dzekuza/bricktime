@@ -271,6 +271,21 @@ body,
     & img {
       @apply w-full rounded-2xl border-2 border-ink;
     }
+    & .article-table {
+      @apply overflow-x-auto rounded-2xl border-2 border-ink;
+    }
+    & table {
+      @apply w-full border-collapse text-left text-sm leading-snug sm:text-base;
+    }
+    & th {
+      @apply bg-ink px-2.5 py-3 align-bottom font-bold text-paper sm:px-4;
+    }
+    & td {
+      @apply border-t border-ink/15 px-2.5 py-3 align-top sm:px-4;
+    }
+    & tbody tr:nth-child(even) {
+      @apply bg-cream;
+    }
   }
 
   /* Display heading base — font + case + tight leading + tracking */
