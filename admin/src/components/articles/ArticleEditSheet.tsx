@@ -288,9 +288,10 @@ export function ArticleEditSheet({
               </TabsContent>
             </Tabs>
             <span className="text-xs text-muted-foreground">
-              Use headings H2/H3, lists, bold and links. Link to site pages with
-              a path like /rinkiniai. The HTML tab edits the source; tags the
-              editor does not support are dropped once you edit in Write.
+              Use headings H2/H3, lists, tables, bold and links. Link to site
+              pages with a path like /rinkiniai. The HTML tab edits the source;
+              tags the editor does not support are dropped once you edit in
+              Write.
             </span>
           </div>
 

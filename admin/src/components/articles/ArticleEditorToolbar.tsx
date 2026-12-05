@@ -14,6 +14,7 @@ import {
   Undo2Icon,
 } from "lucide-react"
 
+import { ArticleTableMenu } from "@/components/articles/ArticleTableMenu"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -120,6 +121,7 @@ export function ArticleEditorToolbar({ editor }: { editor: Editor }) {
       ))}
       <Separator orientation="vertical" className="h-5" />
       <LinkButton editor={editor} />
+      <ArticleTableMenu editor={editor} />
       <div className="ml-auto flex items-center gap-1">
         <ToolbarButton
           label="Undo"

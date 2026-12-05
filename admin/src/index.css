@@ -177,5 +177,18 @@
     & img {
       @apply max-w-full rounded-md;
     }
+    & table {
+      @apply w-full border-collapse;
+    }
+    & th,
+    & td {
+      @apply border border-border px-2 py-1.5 text-start align-top;
+    }
+    & th {
+      @apply bg-muted font-semibold;
+    }
+    & .selectedCell {
+      @apply bg-accent-foreground/10;
+    }
   }
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react"
 import { EditorContent, useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import Image from "@tiptap/extension-image"
+import { TableKit } from "@tiptap/extension-table"
 
 import { ArticleEditorToolbar } from "@/components/articles/ArticleEditorToolbar"
 import { toCleanArticleHtml } from "@/lib/article-html"
@@ -27,6 +28,8 @@ const EXTENSIONS = [
     },
   }),
   Image,
+  // Column resizing would store pixel widths the storefront does not use.
+  TableKit.configure({ table: { resizable: false } }),
 ]
 
 interface ArticleBodyEditorProps {
