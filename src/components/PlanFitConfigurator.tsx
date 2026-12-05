@@ -3,6 +3,7 @@ import { XIcon } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { ImagePlaceholder } from "@/components/ImagePlaceholder"
 import type { Tier } from "@/components/ProductCard"
+import { StorageImage } from "@/components/StorageImage"
 
 interface LiteProduct {
   id: number
@@ -127,8 +128,9 @@ export function PlanFitConfigurator({
                 >
                   <div className="size-10 shrink-0 overflow-hidden rounded-lg border-2 border-ink/10 bg-white">
                     {p.imageUrl && (
-                      <img
+                      <StorageImage
                         src={p.imageUrl}
+                        resizeWidth={400}
                         alt={p.title}
                         className="h-full w-full object-contain p-1"
                       />
@@ -220,8 +222,9 @@ export function PlanFitConfigurator({
                 >
                   <div className="relative aspect-square w-full overflow-hidden rounded-lg border-2 border-ink/10 bg-white">
                     {p.imageUrl ? (
-                      <img
+                      <StorageImage
                         src={p.imageUrl}
+                        resizeWidth={400}
                         alt={p.title}
                         className="h-full w-full object-contain p-2"
                       />

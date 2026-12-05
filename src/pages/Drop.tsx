@@ -41,6 +41,7 @@ import {
   dbToProduct,
   type Product,
 } from "@/components/ProductCard"
+import { StorageImage } from "@/components/StorageImage"
 
 type FaqItem = { q: string; a: string }
 type BagItem = { num: string; label: string; desc: string; bg: string }
@@ -392,8 +393,9 @@ export default function Drop() {
                             style={{ background: t.bg }}
                             aria-label={t.label}
                           >
-                            <img
+                            <StorageImage
                               src={t.image}
+                              resizeWidth={1200}
                               alt={t.label}
                               width={800}
                               height={800}
@@ -448,9 +450,10 @@ export default function Drop() {
                     onClick={() => activeImage && setLightboxOpen(true)}
                   >
                     {activeImage && (
-                      <img
+                      <StorageImage
                         key={activeThumb}
                         src={activeImage.image}
+                        resizeWidth={1200}
                         alt={activeImage.label}
                         width={800}
                         height={800}
@@ -479,8 +482,9 @@ export default function Drop() {
                           ].join(" ")}
                           style={{ background: t.bg }}
                         >
-                          <img
+                          <StorageImage
                             src={t.image}
+                            resizeWidth={300}
                             alt={t.label}
                             width={800}
                             height={800}
@@ -1050,8 +1054,9 @@ export default function Drop() {
             className="relative mx-16 max-h-[90vh] max-w-[90vw]"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
+            <StorageImage
               src={activeImage.image}
+              resizeWidth={1600}
               alt={activeImage.label}
               className="max-h-[90vh] max-w-[90vw] rounded-2xl border-2 border-paper/20 object-contain shadow-[0_32px_80px_rgba(0,0,0,.6)]"
             />

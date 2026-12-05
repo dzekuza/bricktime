@@ -7,6 +7,11 @@ updated: 2026-12-02
 
 Chronological log of notable changes to the project. Newest first.
 
+## 2026-12-05 — faster home page (not merged)
+
+- **Added:** `StorageImage`, `lib/storage-image.ts`, `lib/readable-color.ts`, `useFirstInteraction`.
+- **Changed:** promo video loads after the first interaction; plan card text falls back to brand ink when contrast is below 4.5:1; avatars 240 px; `BricolageGrotesque.woff2` subset to Latin and Latin Extended.
+
 ## 2026-12-02 — architecture docs sync (`c43de4e` → `ebf212f`)
 
 - **Docs:** `createShelfScene` click handler ignores clicks not on the canvas; no interface change. Updated [[codebase-map]].

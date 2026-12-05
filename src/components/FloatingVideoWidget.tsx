@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react"
 import { XIcon } from "lucide-react"
 import { PROMO_VIDEO_URL } from "@/lib/media"
-import { useAfterPageLoad } from "@/hooks/useAfterPageLoad"
+import { useFirstInteraction } from "@/hooks/useFirstInteraction"
 import { supabase } from "@/lib/supabase"
 
 export default function FloatingVideoWidget() {
@@ -9,14 +9,16 @@ export default function FloatingVideoWidget() {
   const [dismissed, setDismissed] = useState(false)
   const [expanded, setExpanded] = useState(false)
   const [videoUrl, setVideoUrl] = useState<string>()
-  const isPageLoaded = useAfterPageLoad()
+  // The clip is several MB, so it waits until the visitor starts using the page.
+  const hasInteracted = useFirstInteraction()
   const [videoLoaded, setVideoLoaded] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 2200)
+    if (!hasInteracted) return
+    const t = setTimeout(() => setVisible(true), 1200)
     return () => clearTimeout(t)
-  }, [])
+  }, [hasInteracted])
 
   useEffect(() => {
     supabase
@@ -40,7 +42,7 @@ export default function FloatingVideoWidget() {
     setTimeout(() => setDismissed(true), 400)
   }
 
-  if (dismissed) return null
+  if (dismissed || !hasInteracted) return null
 
   return (
     <div
@@ -84,7 +86,7 @@ export default function FloatingVideoWidget() {
         <video
           ref={videoRef}
           key={videoUrl}
-          src={isPageLoaded ? videoUrl : undefined}
+          src={videoUrl}
           autoPlay
           loop
           muted

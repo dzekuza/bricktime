@@ -32,6 +32,7 @@ import {
   COUPON_SCOPE_COLUMNS,
   couponAppliesTo,
 } from "@/lib/coupon-scope"
+import { readableTextColor } from "@/lib/readable-color"
 
 // ── static data ────────────────────────────────────────────────────────────
 
@@ -541,7 +542,12 @@ export default function Subscribe() {
                       <div className="flex items-start justify-between gap-4">
                         <h3
                           className="heading-display text-d-xs"
-                          style={{ color: plan.text_color }}
+                          style={{
+                            color: readableTextColor(
+                              plan.bg_color,
+                              plan.text_color
+                            ),
+                          }}
                         >
                           Užsakymo suvestinė
                         </h3>
@@ -556,7 +562,12 @@ export default function Subscribe() {
                       <div className="mt-5 flex flex-col gap-3 border-b border-dashed border-ink/30 pb-5">
                         <div
                           className="flex justify-between text-[15px]"
-                          style={{ color: plan.text_color }}
+                          style={{
+                            color: readableTextColor(
+                              plan.bg_color,
+                              plan.text_color
+                            ),
+                          }}
                         >
                           <span>
                             {plan.name} prenumerata (
@@ -581,7 +592,12 @@ export default function Subscribe() {
                         {billing === "annual" && (
                           <div
                             className="flex justify-between text-[13px]"
-                            style={{ color: `${plan.text_color}70` }}
+                            style={{
+                              color: readableTextColor(
+                                plan.bg_color,
+                                plan.text_color
+                              ),
+                            }}
                           >
                             <span>Mokama metiškai (10 mėnesių)</span>
                             <span>
@@ -591,14 +607,24 @@ export default function Subscribe() {
                         )}
                         <div
                           className="flex justify-between text-[13px]"
-                          style={{ color: `${plan.text_color}70` }}
+                          style={{
+                            color: readableTextColor(
+                              plan.bg_color,
+                              plan.text_color
+                            ),
+                          }}
                         >
                           <span>Produktas № 26 (šis mėnuo)</span>
                           <span>Įskaičiuota</span>
                         </div>
                         <div
                           className="flex justify-between text-[13px]"
-                          style={{ color: `${plan.text_color}70` }}
+                          style={{
+                            color: readableTextColor(
+                              plan.bg_color,
+                              plan.text_color
+                            ),
+                          }}
                         >
                           <span>
                             {deliveryFee > 0
@@ -626,13 +652,23 @@ export default function Subscribe() {
                             <div className="flex flex-col gap-0.5">
                               <span
                                 className="text-[13px] font-semibold"
-                                style={{ color: plan.text_color }}
+                                style={{
+                                  color: readableTextColor(
+                                    plan.bg_color,
+                                    plan.text_color
+                                  ),
+                                }}
                               >
                                 Pristatymas kurjeriu
                               </span>
                               <span
                                 className="font-mono text-[11px]"
-                                style={{ color: `${plan.text_color}60` }}
+                                style={{
+                                  color: readableTextColor(
+                                    plan.bg_color,
+                                    plan.text_color
+                                  ),
+                                }}
                               >
                                 +€{HOME_DELIVERY_FEE}/mėn.
                               </span>
@@ -714,7 +750,12 @@ export default function Subscribe() {
                       </div>
                       <div
                         className="mt-4 flex items-baseline justify-between"
-                        style={{ color: plan.text_color }}
+                        style={{
+                          color: readableTextColor(
+                            plan.bg_color,
+                            plan.text_color
+                          ),
+                        }}
                       >
                         <span className="text-[15px] font-bold">
                           Mokėti šiandien (su PVM)
@@ -784,7 +825,12 @@ export default function Subscribe() {
                           >
                             <span
                               className="font-display text-[15px] leading-tight uppercase md:text-[18px]"
-                              style={{ color: p.text_color }}
+                              style={{
+                                color: readableTextColor(
+                                  p.bg_color,
+                                  p.text_color
+                                ),
+                              }}
                             >
                               {p.name}
                             </span>

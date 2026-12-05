@@ -40,3 +40,5 @@ There is no `app/`, `views/` or `utils/` folder; this repo is Vite, not Next.js.
 ## Related
 
 [[routing]] · [[component-conventions]] · [[codebase-map]]
+
+- 2026-12-05: `components/StorageImage.tsx`, `lib/storage-image.ts` (resized Storage image URLs), `lib/readable-color.ts`, `hooks/useFirstInteraction.ts`.

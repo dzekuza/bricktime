@@ -17,6 +17,7 @@ import { readFunctionError } from "@/lib/function-error"
 import { RENTAL_COURIER_FEE, toRentalErrorMessage } from "@/lib/rental"
 import { isFirstReport, trackItems } from "@/lib/analytics"
 import { supabase } from "@/lib/supabase"
+import { StorageImage } from "@/components/StorageImage"
 
 type CartProduct = {
   id: number
@@ -277,8 +278,9 @@ export function RentalCartSection() {
               >
                 <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl border-2 border-ink bg-white md:size-24">
                   {row.product?.image_url ? (
-                    <img
+                    <StorageImage
                       src={row.product.image_url}
+                      resizeWidth={240}
                       alt={row.product.title}
                       className="absolute inset-0 h-full w-full object-contain p-2"
                     />

@@ -13,6 +13,7 @@ import {
 } from "@/lib/subscription-branding"
 import { formatReleaseMonth } from "@/lib/vilnius-time"
 import { getDisplayPlan } from "@/lib/product-filters"
+import { StorageImage } from "@/components/StorageImage"
 
 export type Tier =
   | "nano"
@@ -200,8 +201,9 @@ function StudBg({
       className={`relative overflow-hidden bg-white ${className}`}
     >
       {image ? (
-        <img
+        <StorageImage
           src={image}
+          resizeWidth={800}
           alt={alt}
           loading="lazy"
           decoding="async"
