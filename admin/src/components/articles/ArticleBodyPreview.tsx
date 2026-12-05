@@ -6,6 +6,8 @@ const PREVIEW_STYLES = `
   h3 { font-size: 1.2em; margin: 1.4em 0 .4em; }
   img { max-width: 100%; border-radius: 12px; }
   a { color: inherit; text-decoration-thickness: 2px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
 `
 
 export function ArticleBodyPreview({ html }: { html: string }) {
