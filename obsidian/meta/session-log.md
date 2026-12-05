@@ -1,3 +1,9 @@
+## 2026-12-05 — rental keywords on the home page
+
+- **Changed:** three `home_content` texts (live); `feat/home-rental-copy`: `RentalLinks` section, FAQ heading, code defaults, prerender H1.
+- **Status:** typecheck and build pass; checked at 375 px in a browser. PR #249 is merged and live.
+- **Next:** merge the new PR, request indexing in GSC.
+
 ## 2026-12-05 — Lighthouse fixes on the home page
 
 - **Changed:** `fix/lighthouse-perf` (PR, not merged): resized Storage images, deferred promo video, plan card contrast, smaller avatars and font, Supabase preconnect.

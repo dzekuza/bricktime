@@ -39,7 +39,7 @@ const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`
 const STATIC_ROUTES = [
   {
     path: "/",
-    heading: "Brick Time – LEGO® rinkinių prenumerata",
+    heading: "LEGO® rinkinių nuoma ir prenumerata",
     ...STATIC_SEO["/"],
     priority: "1.0",
   },

@@ -1,11 +1,16 @@
 ---
 tags: [meta, changelog]
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 
 # Changelog
 
 Chronological log of notable changes to the project. Newest first.
+
+## 2026-12-05 — rental keywords on the home page (not merged)
+
+- **Added:** `components/RentalLinks.tsx`.
+- **Changed:** home hero, how-it-works and FAQ headings use "nuoma"; `home_content` updated in the live database.
 
 ## 2026-12-05 — faster home page (not merged)
 

@@ -28,7 +28,7 @@ const DEFAULT_STEPS = [
 ]
 
 const DEFAULT_HEADING = {
-  heading: "Kaip tai veikia?\n==Pradėk== konstruoti",
+  heading: "Kaip veikia\n==LEGO®== nuoma?",
   subtitle:
     "Vos keli paprasti žingsniai iki naujo konstravimo projekto tavo namuose.",
 }
