@@ -7,7 +7,7 @@ const PREVIEW_STYLES = `
   img { max-width: 100%; border-radius: 12px; }
   a { color: inherit; text-decoration-thickness: 2px; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: start; vertical-align: top; }
 `
 
 export function ArticleBodyPreview({ html }: { html: string }) {

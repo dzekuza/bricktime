@@ -182,7 +182,7 @@
     }
     & th,
     & td {
-      @apply border border-border px-2 py-1.5 text-left align-top;
+      @apply border border-border px-2 py-1.5 text-start align-top;
     }
     & th {
       @apply bg-muted font-semibold;

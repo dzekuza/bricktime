@@ -45,6 +45,9 @@ function moveHeaderRows(table: HTMLTableElement) {
   const firstDataRow = rows.findIndex((row) =>
     Array.from(row.cells).some((cell) => cell.tagName !== "TH")
   )
-  if (firstDataRow < 1) return
-  table.createTHead().append(...rows.slice(0, firstDataRow))
+  // No data row means the whole table is its header.
+  const headerCount = firstDataRow === -1 ? rows.length : firstDataRow
+  if (headerCount === 0) return
+  table.createTHead().append(...rows.slice(0, headerCount))
+  if (body.rows.length === 0) body.remove()
 }
