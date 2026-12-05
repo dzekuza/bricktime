@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
-// A hung request must resolve to "gate on" rather than leave visitors on a blank page.
+// A hung request must resolve rather than leave visitors on a blank page.
 const LOAD_TIMEOUT_MS = 5000
 const CHECK_INTERVAL_MS = 1000
 
@@ -9,7 +9,8 @@ const GATE_KEY = "coming_soon_gate"
 const OPEN_AT_KEY = "store_open_at"
 
 /**
- * Whether the coming-soon gate is on; null while loading. Fails closed (gate stays on) on any error.
+ * Whether the coming-soon gate is on; null while loading. Fails open on a request error: the gate
+ * page carries noindex, so a failed load in a crawler would drop real pages from search.
  * The gate also lifts by itself once the admin's store open time (the countdown) has passed.
  */
 export function useSiteGateEnabled() {
@@ -33,7 +34,7 @@ export function useSiteGateEnabled() {
         const openTime =
           typeof open?.value === "string" ? Date.parse(open.value) : NaN
         setOpenAt(Number.isNaN(openTime) ? null : openTime)
-        setIsSwitchOn(error ? true : gate?.value !== false)
+        setIsSwitchOn(error ? false : gate?.value !== false)
       })
     return () => {
       cancelled = true
