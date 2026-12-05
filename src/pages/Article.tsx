@@ -17,6 +17,12 @@ import {
 
 const SITE_URL = "https://www.bricktime.lt"
 
+// Wide tables scroll inside their own box instead of widening the page.
+const wrapTables = (html: string) =>
+  html
+    .replace(/<table\b/g, '<div class="article-table"><table')
+    .replace(/<\/table>/g, "</table></div>")
+
 export default function Article() {
   const { slug = "" } = useParams<{ slug: string }>()
   const { setLabel } = useBreadcrumbLabel()
@@ -52,7 +58,7 @@ export default function Article() {
   }, [slug, setLabel])
 
   const bodyHtml = useMemo(
-    () => (article ? DOMPurify.sanitize(article.body) : ""),
+    () => (article ? wrapTables(DOMPurify.sanitize(article.body)) : ""),
     [article]
   )
 
