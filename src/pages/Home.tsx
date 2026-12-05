@@ -4,6 +4,7 @@ import Nav from "@/components/Nav"
 import Hero from "@/components/Hero"
 import Marquee from "@/components/Marquee"
 import { NextDrop } from "@/components/NextDrop"
+import { RentalLinks } from "@/components/RentalLinks"
 import { Seo } from "@/components/Seo"
 import { STATIC_SEO } from "../../scripts/seo-shared.mjs"
 
@@ -37,6 +38,7 @@ export default function Home() {
               navigate(`/apmokejimas?plan=${plan.id}&billing=${billing}`)
             }
           />
+          <RentalLinks />
           <FAQ />
           <ArticlesSection />
         </Suspense>

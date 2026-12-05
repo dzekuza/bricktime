@@ -181,7 +181,8 @@ export default function FAQ(props: FAQProps) {
                 Dažniausi
               </span>
               <br />
-              klausimai.
+              klausimai
+              <span className="text-d-xs mt-2 block">apie LEGO® nuomą</span>
             </h2>
 
             <Accordion

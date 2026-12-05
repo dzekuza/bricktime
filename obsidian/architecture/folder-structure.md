@@ -1,6 +1,6 @@
 ---
 tags: [architecture]
-updated: 2026-11-18
+updated: 2026-12-05
 ---
 
 # Folder Structure
@@ -42,3 +42,4 @@ There is no `app/`, `views/` or `utils/` folder; this repo is Vite, not Next.js.
 [[routing]] · [[component-conventions]] · [[codebase-map]]
 
 - 2026-12-05: `components/StorageImage.tsx`, `lib/storage-image.ts` (resized Storage image URLs), `lib/readable-color.ts`, `hooks/useFirstInteraction.ts`.
+- 2026-12-05: `components/RentalLinks.tsx` (home page theme links and gift voucher block).

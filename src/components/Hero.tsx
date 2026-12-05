@@ -74,9 +74,9 @@ const FLOAT_AMP = 12
 const DEFAULT_HERO_VIDEO = HERO_VIDEO_URL
 
 const DEFAULT_COPY = {
-  headline: "Lego® Rinkinių\n==Prenumerata==\nVisiems",
+  headline: "LEGO® rinkinių\n==Nuoma==\nVisiems",
   subtext:
-    "Konstruok įspūdingiausius originalius LEGO® rinkinius be didelių išlaidų. Pasirink prenumeratą, išsirink norimą rinkinį, mėgaukis konstravimo procesu ir, baigęs, rinkis kitą projektą.",
+    "Išsinuomok originalius LEGO® rinkinius už mėnesinį mokestį. Pasirink prenumeratą, konstruok, grąžink ir keisk į naują. Pristatome visoje Lietuvoje.",
   ctaPrimaryLabel: "Prenumeruoti",
   ctaSecondaryLabel: "Peržiūrėti rinkinius",
 }
