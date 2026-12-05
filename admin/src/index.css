@@ -188,7 +188,7 @@
       @apply bg-muted font-semibold;
     }
     & .selectedCell {
-      @apply bg-accent;
+      @apply bg-accent-foreground/10;
     }
   }
 }
