@@ -10,7 +10,7 @@ const OPEN_AT_KEY = "store_open_at"
 
 /**
  * Whether the coming-soon gate is on; null while loading. Fails open on a request error: the gate
- * page carries noindex, so a failed load in a crawler would drop real pages from search.
+ * is noindex on every path but home, so a failed load in a crawler would drop real pages from search.
  * The gate also lifts by itself once the admin's store open time (the countdown) has passed.
  */
 export function useSiteGateEnabled() {
