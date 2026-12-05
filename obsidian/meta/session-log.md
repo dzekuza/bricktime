@@ -1,3 +1,9 @@
+## 2026-12-05 — Lighthouse fixes on the home page
+
+- **Changed:** `fix/lighthouse-perf` (PR, not merged): resized Storage images, deferred promo video, plan card contrast, smaller avatars and font, Supabase preconnect.
+- **Status:** typecheck and build pass; local Lighthouse and browser checks done on home and one set page.
+- **Next:** merge the PR when approved; check the transformation quota; upload compressed videos.
+
 ## 2026-12-02 — architecture docs sync to `21981aa`
 
 - **Changed:** vault only. `synced_commit` `ebf212f` → `21981aa`: shelf built from LEGO-style bricks, new `brick-geometry.ts` and `build-screen.ts`, `ShelfStage` props `onWideChange`/`notice`, 2/3-column layout. Shelf section in `storefront-pages.md` updated.

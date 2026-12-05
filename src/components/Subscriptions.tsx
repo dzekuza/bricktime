@@ -16,6 +16,7 @@ const BRICK_BY_COLOR: Record<string, string> = {
   "#5c4ade": "/bricks/brick-purple.svg",
 }
 import { useSubscriptions, type DbSubscription } from "@/hooks/useSubscriptions"
+import { readableTextColor } from "@/lib/readable-color"
 
 // Gap between the pinned billing toggle and the first card; matches the toggle's top gap.
 const BRICK_OVERHANG = 24
@@ -200,127 +201,133 @@ export default function Subscriptions({
                       </div>
                     </div>
                   ))
-                : subscriptions.map((plan, i) => (
-                    <div
-                      key={plan.id}
-                      className="reveal brick-card sticky flex min-w-0 flex-1 flex-col p-4 pt-3 shadow-[6px_6px_0_rgba(245,241,235,.15)] transition-[transform,box-shadow] duration-300 ease-out [--card-step:44px] hover:z-10 hover:-translate-y-3 hover:shadow-[10px_10px_0_rgba(245,241,235,.25)] lg:relative lg:!top-0 lg:p-5 lg:pt-10"
-                      style={{
-                        background: plan.bg_color,
-                        transitionDelay: `${i * 80}ms`,
-                        zIndex: CARD_Z_BASE + i,
-                        top: `calc(${112 + headerHeight + BRICK_OVERHANG}px + ${i} * var(--card-step))`,
-                      }}
-                      onMouseEnter={onCardEnter}
-                      onMouseLeave={onCardLeave}
-                    >
-                      {(() => {
-                        const src =
-                          plan.brick_image ??
-                          BRICK_BY_COLOR[plan.bg_color.toLowerCase()]
-                        return src ? (
-                          <img
-                            src={src}
-                            alt=""
-                            className="pointer-events-none absolute -top-9 right-6 h-16 w-auto object-contain select-none lg:right-8 lg:h-[72px]"
-                          />
-                        ) : null
-                      })()}
-
-                      <div className="flex items-baseline gap-1">
-                        <AnimatedPrice
-                          value={
-                            billing === "yearly"
-                              ? (plan.annual_price ?? plan.price * 0.85)
-                              : Number(plan.price)
-                          }
-                          color={plan.text_color}
-                        />
-                        <span
-                          className="font-mono text-[12px] tracking-[.06em] uppercase"
-                          style={{ color: `${plan.text_color}90` }}
-                        >
-                          {billing === "yearly" ? "/mėn. (metinis)" : "/mėn."}
-                        </span>
-                      </div>
-                      <h3
-                        className="heading-display mt-2 min-h-8 text-[28px] uppercase md:text-base"
-                        style={{ color: plan.text_color }}
-                      >
-                        {plan.name}
-                      </h3>
+                : subscriptions.map((plan, i) => {
+                    const textColor = readableTextColor(
+                      plan.bg_color,
+                      plan.text_color
+                    )
+                    return (
                       <div
-                        className={
-                          plan.featured
-                            ? "mt-3 h-7"
-                            : "hidden lg:mt-3 lg:block lg:h-7"
-                        }
+                        key={plan.id}
+                        className="reveal brick-card sticky flex min-w-0 flex-1 flex-col p-4 pt-3 shadow-[6px_6px_0_rgba(245,241,235,.15)] transition-[transform,box-shadow] duration-300 ease-out [--card-step:44px] hover:z-10 hover:-translate-y-3 hover:shadow-[10px_10px_0_rgba(245,241,235,.25)] lg:relative lg:!top-0 lg:p-5 lg:pt-10"
+                        style={{
+                          background: plan.bg_color,
+                          transitionDelay: `${i * 80}ms`,
+                          zIndex: CARD_Z_BASE + i,
+                          top: `calc(${112 + headerHeight + BRICK_OVERHANG}px + ${i} * var(--card-step))`,
+                        }}
+                        onMouseEnter={onCardEnter}
+                        onMouseLeave={onCardLeave}
                       >
-                        {plan.featured && (
-                          <Badge className="rotate-2 rounded border-2 border-ink bg-ink px-3 py-1 font-mono text-[11px] tracking-[.08em] text-primary-foreground uppercase">
-                            Populiariausias
-                          </Badge>
+                        {(() => {
+                          const src =
+                            plan.brick_image ??
+                            BRICK_BY_COLOR[plan.bg_color.toLowerCase()]
+                          return src ? (
+                            <img
+                              src={src}
+                              alt=""
+                              className="pointer-events-none absolute -top-9 right-6 h-16 w-auto object-contain select-none lg:right-8 lg:h-[72px]"
+                            />
+                          ) : null
+                        })()}
+
+                        <div className="flex items-baseline gap-1">
+                          <AnimatedPrice
+                            value={
+                              billing === "yearly"
+                                ? (plan.annual_price ?? plan.price * 0.85)
+                                : Number(plan.price)
+                            }
+                            color={textColor}
+                          />
+                          <span
+                            className="font-mono text-[12px] tracking-[.06em] uppercase"
+                            style={{ color: textColor }}
+                          >
+                            {billing === "yearly" ? "/mėn. (metinis)" : "/mėn."}
+                          </span>
+                        </div>
+                        <h3
+                          className="heading-display mt-2 min-h-8 text-[28px] uppercase md:text-base"
+                          style={{ color: textColor }}
+                        >
+                          {plan.name}
+                        </h3>
+                        <div
+                          className={
+                            plan.featured
+                              ? "mt-3 h-7"
+                              : "hidden lg:mt-3 lg:block lg:h-7"
+                          }
+                        >
+                          {plan.featured && (
+                            <Badge className="rotate-2 rounded border-2 border-ink bg-ink px-3 py-1 font-mono text-[11px] tracking-[.08em] text-primary-foreground uppercase">
+                              Populiariausias
+                            </Badge>
+                          )}
+                        </div>
+
+                        <ul className="mt-3 flex flex-1 flex-col gap-1 lg:gap-2">
+                          {plan.perks.map((perk) => (
+                            <li
+                              key={perk.label}
+                              className="flex items-start gap-2.5 text-[14px]"
+                            >
+                              <span
+                                className="mt-[4px] size-2 flex-none rounded-full border-2"
+                                style={{
+                                  background: plan.accent_color,
+                                  borderColor: textColor,
+                                }}
+                              />
+                              <span style={{ color: textColor }}>
+                                {perk.label}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {profile?.plan === plan.id &&
+                        profile.status === "active" ? (
+                          <Button
+                            disabled
+                            className="mt-6 w-full cursor-default rounded-full border-2 border-ink text-[14px] font-bold tracking-[.02em] opacity-60"
+                            style={{
+                              background: plan.cta_bg,
+                              color: plan.cta_text,
+                            }}
+                          >
+                            Tavo prenumerata ✓
+                          </Button>
+                        ) : onSubscribe ? (
+                          <Button
+                            className="mt-6 w-full rounded-full border-2 border-ink text-[14px] font-bold tracking-[.02em] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[5px_5px_0_#001B21]"
+                            style={{
+                              background: plan.cta_bg,
+                              color: plan.cta_text,
+                            }}
+                            onClick={() => onSubscribe(plan, billing)}
+                          >
+                            {plan.cta_label ?? "Pradėti"}
+                          </Button>
+                        ) : (
+                          <Button
+                            asChild
+                            className="mt-6 w-full rounded-full border-2 border-ink text-[14px] font-bold tracking-[.02em] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[5px_5px_0_#001B21]"
+                            style={{
+                              background: plan.cta_bg,
+                              color: plan.cta_text,
+                            }}
+                          >
+                            <a href="/prenumerata">
+                              {plan.cta_label ?? "Pradėti"}
+                            </a>
+                          </Button>
                         )}
                       </div>
-
-                      <ul className="mt-3 flex flex-1 flex-col gap-1 lg:gap-2">
-                        {plan.perks.map((perk) => (
-                          <li
-                            key={perk.label}
-                            className="flex items-start gap-2.5 text-[14px]"
-                          >
-                            <span
-                              className="mt-[4px] size-2 flex-none rounded-full border-2"
-                              style={{
-                                background: plan.accent_color,
-                                borderColor: plan.text_color,
-                              }}
-                            />
-                            <span style={{ color: `${plan.text_color}cc` }}>
-                              {perk.label}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {profile?.plan === plan.id &&
-                      profile.status === "active" ? (
-                        <Button
-                          disabled
-                          className="mt-6 w-full cursor-default rounded-full border-2 border-ink text-[14px] font-bold tracking-[.02em] opacity-60"
-                          style={{
-                            background: plan.cta_bg,
-                            color: plan.cta_text,
-                          }}
-                        >
-                          Tavo prenumerata ✓
-                        </Button>
-                      ) : onSubscribe ? (
-                        <Button
-                          className="mt-6 w-full rounded-full border-2 border-ink text-[14px] font-bold tracking-[.02em] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[5px_5px_0_#001B21]"
-                          style={{
-                            background: plan.cta_bg,
-                            color: plan.cta_text,
-                          }}
-                          onClick={() => onSubscribe(plan, billing)}
-                        >
-                          {plan.cta_label ?? "Pradėti"}
-                        </Button>
-                      ) : (
-                        <Button
-                          asChild
-                          className="mt-6 w-full rounded-full border-2 border-ink text-[14px] font-bold tracking-[.02em] transition-all hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[5px_5px_0_#001B21]"
-                          style={{
-                            background: plan.cta_bg,
-                            color: plan.cta_text,
-                          }}
-                        >
-                          <a href="/prenumerata">
-                            {plan.cta_label ?? "Pradėti"}
-                          </a>
-                        </Button>
-                      )}
-                    </div>
-                  ))}
+                    )
+                  })}
             </div>
             <VatNote className="mt-6 text-center" />
           </div>
